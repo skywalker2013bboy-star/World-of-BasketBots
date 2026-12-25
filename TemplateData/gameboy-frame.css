@@ -1,0 +1,80 @@
+/*!
+ * GS GamePad UI Framework — blank-slated Game Boy / retro handheld frame.
+ * Extracted from Bird Box 3D (src/head.html: #device / #bezel / #screen / #pad / #speaker, v4.1 clean palette).
+ * Ships with ZERO buttons and ZERO baked-in titles. Bots mount their own screen and buttons.
+ */
+:root{
+  --gsgp-page-1:#e9ebef; --gsgp-page-2:#d7dbe1;                 /* Bird Box v4.1 page background */
+  --gsgp-shell-1:#f6f6f4; --gsgp-shell-2:#e7e7e3; --gsgp-shell-3:#dcdcd7; /* off-white shell */
+  --gsgp-shell-ink:#9a9a93;                                      /* topline text tone (unused unless a bot adds text) */
+  --gsgp-bezel:#3f444e;                                          /* dark screen bezel */
+  --gsgp-screen-bg:#000; --gsgp-screen-edge:#222;                /* recessed screen lens */
+  --gsgp-led-on:#62d38f; --gsgp-led-off:#5a6068;                 /* power LED */
+  --gsgp-speaker:#cfd0cb;                                        /* speaker grill bars */
+  --gsgp-max-w:920px;
+}
+
+/* Optional page styling: add class "gsgp-page" to <body> to get Bird Box's centred backdrop. */
+body.gsgp-page{margin:0;height:100%;height:100dvh;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,var(--gsgp-page-1),var(--gsgp-page-2));
+  font-family:"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+
+/* ---------- Outer shell (Bird Box #device) ---------- */
+.gsgp-device{--w:min(96vw,calc((100dvh - 16px) * 0.84),var(--gsgp-max-w));
+  width:var(--w);box-sizing:border-box;position:relative;
+  padding:calc(var(--w)*0.04) calc(var(--w)*0.045) calc(var(--w)*0.03);
+  background:linear-gradient(165deg,var(--gsgp-shell-1),var(--gsgp-shell-2) 60%,var(--gsgp-shell-3));
+  border-radius:calc(var(--w)*0.035) calc(var(--w)*0.035) calc(var(--w)*0.16) calc(var(--w)*0.035);
+  box-shadow:0 18px 40px rgba(20,28,40,.22),inset 0 -3px 0 rgba(0,0,0,.06),inset 0 2px 0 #fff}
+
+/* Top strip (Bird Box .topline) — kept as an empty band; its height is reserved. */
+.gsgp-topline{position:relative;height:calc(var(--w)*0.017);margin-bottom:calc(var(--w)*0.015)}
+
+/* ---------- Screen bezel (Bird Box #bezel) ---------- */
+.gsgp-bezel{background:var(--gsgp-bezel);
+  border-radius:calc(var(--w)*0.02) calc(var(--w)*0.02) calc(var(--w)*0.09) calc(var(--w)*0.02);
+  padding:calc(var(--w)*0.035) calc(var(--w)*0.05) calc(var(--w)*0.02);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.gsgp-led-row{display:flex;align-items:center;gap:6px;height:calc(var(--w)*0.013);margin:-1.6% 0 1.2% -3%}
+.gsgp-led{display:block;width:calc(var(--w)*0.012);height:calc(var(--w)*0.012);border-radius:50%;
+  background:var(--gsgp-led-on);box-shadow:0 0 5px rgba(98,211,143,.7);transition:background .2s,box-shadow .2s}
+.gsgp-device.gsgp-led-off .gsgp-led,.gsgp-led.off{background:var(--gsgp-led-off);box-shadow:none}
+
+/* Recessed screen lens (Bird Box #screen) */
+.gsgp-screen{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;background:var(--gsgp-screen-bg);
+  border-radius:4px;box-shadow:0 0 0 3px var(--gsgp-screen-edge),inset 0 0 30px rgba(0,0,0,.6)}
+.gsgp-viewport{position:absolute;inset:0;overflow:hidden;container-type:size}
+.gsgp-viewport>canvas,.gsgp-viewport>iframe,.gsgp-viewport>video{display:block;width:100%;height:100%;border:0}
+
+/* Chin under the screen (Bird Box .bezelLabel band) — intentionally blank. */
+.gsgp-chin{height:calc(var(--w)*0.024);margin-top:calc(var(--w)*0.012)}
+
+/* ---------- Control deck (Bird Box #pad) — blank zones for the bot's own buttons ---------- */
+.gsgp-deck{position:relative;height:calc(var(--w)*0.42)}
+.gsgp-slot{position:absolute;box-sizing:border-box}
+.gsgp-slot-left{left:4%;top:16%;width:calc(var(--w)*0.24);height:calc(var(--w)*0.24)}          /* D-pad area */
+.gsgp-slot-right{right:4%;top:14%;width:calc(var(--w)*0.30);height:calc(var(--w)*0.20)}         /* A/B area */
+.gsgp-slot-bottom{left:50%;bottom:12%;transform:translateX(-50%);width:calc(var(--w)*0.30);height:calc(var(--w)*0.06)} /* SELECT/START area */
+.gsgp-slot-top{position:absolute;inset:0}                                                        /* inside the top strip */
+.gsgp-slot-overlay{position:absolute;inset:0;pointer-events:none;z-index:6}                        /* over the screen */
+.gsgp-slot-overlay>*{pointer-events:auto}
+
+/* Speaker grill (Bird Box #speaker) — decorative, 6 slanted bars */
+.gsgp-speaker{position:absolute;right:3%;bottom:2%;display:flex;gap:calc(var(--w)*0.016);transform:rotate(-30deg);pointer-events:none}
+.gsgp-speaker i{display:block;width:calc(var(--w)*0.012);height:calc(var(--w)*0.11);border-radius:8px;
+  background:var(--gsgp-speaker);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+
+/* Optional helper classes for buttons a bot adds (never applied automatically). */
+.gsgp-btn{cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.gsgp-btn.down,.gsgp-btn:active{filter:brightness(.94);translate:0 1px}
+
+/* ---------- Compact / portrait layout (Bird Box body.mobile framing) ---------- */
+@media (max-width:600px), (max-aspect-ratio:3/4){
+  .gsgp-device{--w:100vw;width:100vw;height:100dvh;display:flex;flex-direction:column;padding:6px 8px 8px;border-radius:14px 14px 34px 14px}
+  .gsgp-topline{height:11px;margin-bottom:4px;flex:0 0 auto}
+  .gsgp-bezel{flex:0 0 auto;padding:6px 6px 4px;border-radius:10px 10px 28px 10px;display:flex;flex-direction:column}
+  .gsgp-led-row{margin:0 0 4px 0}
+  .gsgp-screen{aspect-ratio:4/3;flex:0 0 auto}
+  .gsgp-chin{height:6px;margin-top:4px}
+  .gsgp-deck{flex:1 1 auto;min-height:0;height:auto}
+}
