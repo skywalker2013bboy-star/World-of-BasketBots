@@ -686,13 +686,13 @@ class BasketBotsGame {
     this.ball.mesh.scale.setScalar(1.22);
 
     // Smooth cinematic showcase framing showing full stickman + spinning ball above PLAY button
-    const camR = 4.95;
+    const camR = 7.9;
     this.camera.position.set(
       Math.sin(this.menuOrbitAngle) * 1.15,
       1.68 + Math.sin(this.menuOrbitAngle * 0.7) * 0.10,
       camR
     );
-    this.camera.lookAt(0.08, 0.98, 0);
+    this.camera.lookAt(0.08, 0.36, 0);
   }
 
   _updateScored(dt, realDt) {

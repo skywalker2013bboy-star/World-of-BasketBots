@@ -80,7 +80,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 7px;
       width: 100%;
     }
     .bb-play-btn {
@@ -99,9 +99,52 @@
     }
     .bb-play-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .bb-play-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #090d16; }
+    .bb-play-btn .bb-play-main { display: block; line-height: 1; }
+    .bb-play-btn .bb-play-sub {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.5em;
+      font-weight: 800;
+      letter-spacing: 0.34em;
+      text-indent: 0.34em;
+      opacity: 0.82;
+      line-height: 1;
+    }
+    #bb-play-btn { padding: 9px 48px 8px; }
+    /* Grayed-out placeholder: 1v1 Online Quick Match (coming soon) */
+    .bb-quickmatch-btn {
+      pointer-events: none;
+      cursor: not-allowed;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      border: 2px solid rgba(148, 163, 184, 0.38);
+      background: rgba(71, 85, 105, 0.55);
+      color: rgba(203, 213, 225, 0.7);
+      font-family: inherit;
+      font-size: clamp(10px, 1.45vw, 13px);
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      padding: 6px 16px;
+      border-radius: 999px;
+      box-shadow: none;
+      filter: grayscale(1);
+      opacity: 0.78;
+    }
+    .bb-quickmatch-btn:disabled { opacity: 0.78; }
+    .bb-quickmatch-btn .bb-soon-tag {
+      font-size: 0.72em;
+      letter-spacing: 0.14em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(203, 213, 225, 0.32);
+      color: rgba(226, 232, 240, 0.6);
+      background: rgba(15, 23, 42, 0.35);
+    }
     .bb-controls-hint {
-      font-size: clamp(10px, 1.3vw, 12px);
+      font-size: clamp(9px, 1.15vw, 11px);
       font-weight: 600;
+      white-space: nowrap;
       color: rgba(241, 245, 249, 0.9);
       background: rgba(9, 13, 24, 0.7);
       border: 1px solid rgba(255,255,255,0.14);
@@ -363,7 +406,8 @@ setTimeout(done,20000);
         <h1 class="bb-title">A WORLD OF <span>BASKETBOTS</span></h1>
       </div>
       <div class="bb-menu-bottom">
-        <button id="bb-play-btn" class="bb-play-btn" type="button">PLAY</button>
+        <button id="bb-play-btn" class="bb-play-btn" type="button"><span class="bb-play-main">PLAY</span><span class="bb-play-sub">5V5</span></button>
+        <button id="bb-quickmatch-btn" class="bb-quickmatch-btn" type="button" disabled aria-disabled="true" tabindex="-1" title="1v1 Online Quick Match — coming soon"><span>1V1 ONLINE QUICK MATCH</span><span class="bb-soon-tag">COMING SOON</span></button>
         <div class="bb-controls-hint">
           WASD Move • SHIFT Sprint • HOLD SPACE Slow-Mo Shot / Run-Up Dunk • C Spin Combo • E Pass • F Steal
         </div>
