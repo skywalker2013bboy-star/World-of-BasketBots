@@ -348,32 +348,358 @@ export function buildArena(scene, gltfLoader) {
     }
   }
 
-  // Stylized instanced cheering crowd heads (cel dots in team/arena colors!)
-  const crowdGeo = new THREE.SphereGeometry(0.24, 10, 8);
-  const crowdMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const crowdPositions = [];
-  const crowdColors = [];
-  const palette = [0x38bdf8, 0xfb923c, 0xf8fafc, 0x818cf8, 0xf472b6, 0xfacc15, 0x34d399];
+  // 4b. 3D Cel-Shaded Stickman Spectators (instanced heads, torsos, colored scarves & raised arms!)
+  const crowdGroup = new THREE.Group();
+  arenaGroup.add(crowdGroup);
+
+  const crowdEntries = [];
+  const scarfPalette = [0x1d9bf0, 0x06b6d4, 0xf97316, 0xef4444, 0xeab308, 0x10b981, 0xa855f7, 0xf43f5e, 0x3b82f6];
+  // Back bleachers (4 tiers)
   for (let t = 0; t < 4; t++) {
-    const z = -11.2 - t * 1.9;
-    const y = 2.0 + t * 1.25;
-    for (let x = -17.5; x <= 17.5; x += 1.05) {
+    const z = -11.15 - t * 1.9;
+    const y = 1.80 + t * 1.25;
+    for (let x = -17.0; x <= 17.0; x += 1.25) {
       if ((Math.abs(Math.round(x * 7 + t * 13)) % 5) === 0) continue;
-      crowdPositions.push(new THREE.Vector3(x + ((t % 2) * 0.35), y, z));
-      crowdColors.push(new THREE.Color(palette[(Math.abs(Math.round(x * 3)) + t * 2) % palette.length]));
+      crowdEntries.push({
+        x: x + (t % 2) * 0.42,
+        y,
+        z,
+        rotY: 0,
+        color: scarfPalette[(Math.abs(Math.round(x * 3)) + t * 2) % scarfPalette.length],
+        phase: Math.random() * Math.PI * 2,
+      });
     }
   }
-  const crowdInst = new THREE.InstancedMesh(crowdGeo, crowdMat, crowdPositions.length);
-  const dummy = new THREE.Object3D();
-  crowdPositions.forEach((p, i) => {
-    dummy.position.copy(p);
-    dummy.updateMatrix();
-    crowdInst.setMatrixAt(i, dummy.matrix);
-    crowdInst.setColorAt(i, crowdColors[i]);
+  // Courtside front-row stickman fans along sideline!
+  for (let x = -14.5; x <= 14.5; x += 1.65) {
+    if (Math.abs(x) < 1.2) continue;
+    crowdEntries.push({
+      x,
+      y: 0.45,
+      z: -9.1,
+      rotY: 0,
+      color: scarfPalette[Math.abs(Math.round(x * 5)) % scarfPalette.length],
+      phase: Math.random() * Math.PI * 2,
+    });
+  }
+
+  const N_CROWD = crowdEntries.length;
+  const headInst = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.21, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0xf8fafc }),
+    N_CROWD
+  );
+  const headOutlineInst = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.24, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0x090d16, side: THREE.BackSide }),
+    N_CROWD
+  );
+  const bodyInst = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.11, 0.14, 0.56, 8),
+    new THREE.MeshStandardMaterial({ color: 0x0b0e14, roughness: 0.3 }),
+    N_CROWD
+  );
+  const scarfInst = new THREE.InstancedMesh(
+    new THREE.TorusGeometry(0.16, 0.065, 6, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffffff }),
+    N_CROWD
+  );
+  const leftArmInst = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.045, 0.045, 0.46, 6),
+    new THREE.MeshBasicMaterial({ color: 0x0b0e14 }),
+    N_CROWD
+  );
+  const rightArmInst = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.045, 0.045, 0.46, 6),
+    new THREE.MeshBasicMaterial({ color: 0x0b0e14 }),
+    N_CROWD
+  );
+
+  const cDummy = new THREE.Object3D();
+  const cColor = new THREE.Color();
+  crowdEntries.forEach((e, i) => {
+    cColor.setHex(e.color);
+    scarfInst.setColorAt(i, cColor);
   });
-  crowdInst.instanceMatrix.needsUpdate = true;
-  if (crowdInst.instanceColor) crowdInst.instanceColor.needsUpdate = true;
-  arenaGroup.add(crowdInst);
+  if (scarfInst.instanceColor) scarfInst.instanceColor.needsUpdate = true;
+
+  crowdGroup.add(headInst, headOutlineInst, bodyInst, scarfInst, leftArmInst, rightArmInst);
+
+  let crowdState = "idle"; // "idle" | "gasp" | "cheer"
+  let crowdCheerBoost = 0;
+  let crowdRise = 0; // 0 seated/normal -> 1 standing & gasping in unison!
+
+  function updateCrowdInstances(time) {
+    const targetRise = crowdState === "gasp" ? 1.0 : (crowdCheerBoost > 0 ? 0.95 : 0.0);
+    crowdRise += (targetRise - crowdRise) * 0.16;
+
+    for (let i = 0; i < N_CROWD; i++) {
+      const e = crowdEntries[i];
+      const hop = crowdCheerBoost > 0
+        ? Math.abs(Math.sin(time * 13 + e.phase)) * 0.34 * Math.min(1, crowdCheerBoost)
+        : (crowdState === "gasp" ? 0.36 : Math.sin(time * 2.6 + e.phase) * 0.04);
+      const leanZ = crowdState === "gasp" ? 0.24 : 0;
+      const baseY = e.y + crowdRise * 0.24 + hop;
+
+      // Torso
+      cDummy.position.set(e.x, baseY, e.z + leanZ);
+      cDummy.rotation.set(crowdState === "gasp" ? 0.22 : 0, e.rotY, 0);
+      cDummy.scale.set(1, 1, 1);
+      cDummy.updateMatrix();
+      bodyInst.setMatrixAt(i, cDummy.matrix);
+
+      // Head + bold cel outline
+      cDummy.position.set(e.x, baseY + 0.46, e.z + leanZ + (crowdState === "gasp" ? 0.08 : 0));
+      cDummy.rotation.set(0, 0, 0);
+      cDummy.updateMatrix();
+      headInst.setMatrixAt(i, cDummy.matrix);
+      headOutlineInst.setMatrixAt(i, cDummy.matrix);
+
+      // Vibrant scarf collar
+      cDummy.position.set(e.x, baseY + 0.24, e.z + leanZ);
+      cDummy.rotation.set(Math.PI / 2, 0, 0);
+      cDummy.updateMatrix();
+      scarfInst.setMatrixAt(i, cDummy.matrix);
+
+      // Arms (throw straight up in unison during gasp or cheer!)
+      const armUp = crowdState === "gasp"
+        ? 2.75
+        : (crowdCheerBoost > 0 ? 2.5 + Math.sin(time * 18 + e.phase) * 0.45 : 0.35 + Math.sin(time * 2.5 + e.phase) * 0.15);
+      const armY = baseY + 0.16 + (armUp > 1.5 ? 0.18 : 0);
+
+      cDummy.position.set(e.x - 0.22, armY, e.z + leanZ);
+      cDummy.rotation.set(0, 0, armUp);
+      cDummy.updateMatrix();
+      leftArmInst.setMatrixAt(i, cDummy.matrix);
+
+      cDummy.position.set(e.x + 0.22, armY, e.z + leanZ);
+      cDummy.rotation.set(0, 0, -armUp);
+      cDummy.updateMatrix();
+      rightArmInst.setMatrixAt(i, cDummy.matrix);
+    }
+    headInst.instanceMatrix.needsUpdate = true;
+    headOutlineInst.instanceMatrix.needsUpdate = true;
+    bodyInst.instanceMatrix.needsUpdate = true;
+    scarfInst.instanceMatrix.needsUpdate = true;
+    leftArmInst.instanceMatrix.needsUpdate = true;
+    rightArmInst.instanceMatrix.needsUpdate = true;
+  }
+  updateCrowdInstances(0);
+
+  // 4c. Live 4-Sided Suspended 3D Arena Jumbotron (scores, player close-up portrait & replay flashes!)
+  const jumboCanvas = document.createElement("canvas");
+  jumboCanvas.width = 512;
+  jumboCanvas.height = 256;
+  const jctx = jumboCanvas.getContext("2d");
+  const jumboTex = new THREE.CanvasTexture(jumboCanvas);
+  jumboTex.colorSpace = THREE.SRGBColorSpace;
+
+  const jumboState = {
+    blue: 0,
+    orange: 0,
+    clock: "2:00",
+    banner: "5V5 LIVE",
+    bannerColor: "#38bdf8",
+    bannerTimer: 0,
+    replayFlash: 0,
+    featured: { name: "BLUE BOLT", scarfCss: "#1d9bf0", headStyle: "classic", team: "blue" },
+  };
+
+  function renderJumbotron() {
+    const w = 512, h = 256;
+    // Deep stadium LED screen background
+    const bg = jctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#0b142c");
+    bg.addColorStop(1, "#050914");
+    jctx.fillStyle = bg;
+    jctx.fillRect(0, 0, w, h);
+
+    // Subtle scanlines
+    jctx.fillStyle = "rgba(56, 189, 248, 0.05)";
+    for (let y = 0; y < h; y += 6) jctx.fillRect(0, y, w, 2);
+
+    // Glowing neon border
+    jctx.strokeStyle = jumboState.bannerTimer > 0 ? jumboState.bannerColor : "#38bdf8";
+    jctx.lineWidth = 8;
+    jctx.strokeRect(6, 6, w - 12, h - 12);
+
+    // Top Header Bar
+    jctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+    jctx.fillRect(10, 10, w - 20, 40);
+    jctx.fillStyle = "#facc15";
+    jctx.font = "900 20px Impact, sans-serif";
+    jctx.textAlign = "left";
+    jctx.fillText("BASKETBOTS ARENA", 24, 37);
+    jctx.fillStyle = "#e2e8f0";
+    jctx.font = "900 22px monospace";
+    jctx.textAlign = "right";
+    jctx.fillText(jumboState.clock, w - 24, 38);
+
+    // Left Box: LIVE SCOREBOARD
+    jctx.fillStyle = "rgba(29, 155, 240, 0.22)";
+    jctx.fillRect(20, 62, 132, 94);
+    jctx.fillStyle = "#38bdf8";
+    jctx.font = "900 18px sans-serif";
+    jctx.textAlign = "center";
+    jctx.fillText("BLUE", 86, 86);
+    jctx.fillStyle = "#ffffff";
+    jctx.font = "900 54px Impact, sans-serif";
+    jctx.fillText(String(jumboState.blue), 86, 142);
+
+    jctx.fillStyle = "rgba(249, 115, 22, 0.22)";
+    jctx.fillRect(162, 62, 132, 94);
+    jctx.fillStyle = "#fb923c";
+    jctx.font = "900 18px sans-serif";
+    jctx.fillText("ORANGE", 228, 86);
+    jctx.fillStyle = "#ffffff";
+    jctx.font = "900 54px Impact, sans-serif";
+    jctx.fillText(String(jumboState.orange), 228, 142);
+
+    // Right Box: PLAYER CLOSE-UP PORTRAIT (stickman head + scarf + accessory!)
+    const px = 310, py = 62, pw = 182, ph = 114;
+    jctx.fillStyle = "#111b36";
+    jctx.fillRect(px, py, pw, ph);
+    jctx.strokeStyle = jumboState.featured.scarfCss || "#38bdf8";
+    jctx.lineWidth = 4;
+    jctx.strokeRect(px, py, pw, ph);
+
+    // Draw stylized cel-shaded stickman close-up inside portrait
+    const cx = px + pw * 0.5;
+    const cy = py + 54;
+    // Shoulders
+    jctx.fillStyle = "#0b0e14";
+    jctx.beginPath();
+    jctx.arc(cx, py + ph + 10, 44, Math.PI, 0);
+    jctx.fill();
+    // Vibrant scarf wrap
+    jctx.fillStyle = jumboState.featured.scarfCss || "#1d9bf0";
+    jctx.fillRect(cx - 32, cy + 20, 64, 18);
+    jctx.fillRect(cx + 12, cy + 32, 16, 22);
+    // White spherical head + bold outline
+    jctx.beginPath();
+    jctx.arc(cx, cy, 26, 0, Math.PI * 2);
+    jctx.fillStyle = "#f8fafc";
+    jctx.fill();
+    jctx.lineWidth = 5;
+    jctx.strokeStyle = "#090d16";
+    jctx.stroke();
+
+    // Head style details
+    const hs = jumboState.featured.headStyle || "classic";
+    if (hs === "visor") {
+      jctx.fillStyle = "#090d16";
+      jctx.fillRect(cx - 20, cy - 8, 40, 13);
+      jctx.fillStyle = "#38bdf8";
+      jctx.fillRect(cx - 17, cy - 5, 34, 7);
+    } else if (hs === "headband") {
+      jctx.fillStyle = jumboState.featured.scarfCss || "#1d9bf0";
+      jctx.fillRect(cx - 24, cy - 18, 48, 9);
+      jctx.fillStyle = "#090d16";
+      jctx.fillRect(cx - 12, cy - 1, 24, 4);
+    } else if (hs === "stars") {
+      jctx.fillStyle = "#facc15";
+      jctx.font = "900 18px sans-serif";
+      jctx.fillText("★ ★", cx, cy + 6);
+    } else {
+      jctx.fillStyle = "#090d16";
+      jctx.fillRect(cx - 13, cy - 2, 26, 5);
+    }
+
+    // Player Name plate
+    jctx.fillStyle = "rgba(9, 13, 22, 0.85)";
+    jctx.fillRect(px + 2, py + ph - 22, pw - 4, 20);
+    jctx.fillStyle = "#ffffff";
+    jctx.font = "900 13px sans-serif";
+    jctx.fillText(jumboState.featured.name || "BLUE BOLT", cx, py + ph - 7);
+
+    // Bottom Hype / Replay Banner
+    jctx.fillStyle = jumboState.bannerTimer > 0 ? jumboState.bannerColor : "#1e293b";
+    jctx.fillRect(20, 186, w - 40, 52);
+    jctx.fillStyle = jumboState.bannerTimer > 0 ? "#090d16" : "#38bdf8";
+    jctx.font = "900 28px Impact, sans-serif";
+    jctx.textAlign = "center";
+    jctx.fillText(jumboState.banner, w * 0.5, 222);
+
+    // Replay flash strobe overlay
+    if (jumboState.replayFlash > 0) {
+      jctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.65, jumboState.replayFlash * 0.8)})`;
+      jctx.fillRect(0, 0, w, h);
+    }
+    jumboTex.needsUpdate = true;
+  }
+
+  const jumboGroup = new THREE.Group();
+  // Positioned high above back court so it's clearly visible in gameplay cam without blocking action!
+  jumboGroup.position.set(0, 5.55, -11.4);
+  jumboGroup.rotation.x = 0.14;
+  arenaGroup.add(jumboGroup);
+
+  const housingMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.65 });
+  const jumboHousing = new THREE.Mesh(new THREE.BoxGeometry(6.6, 3.1, 2.8), housingMat);
+  jumboGroup.add(jumboHousing);
+
+  // Glowing top & bottom LED accent trim
+  const trimMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+  const topTrim = new THREE.Mesh(new THREE.BoxGeometry(6.75, 0.14, 2.95), trimMat);
+  topTrim.position.y = 1.56;
+  const botTrim = new THREE.Mesh(new THREE.BoxGeometry(6.75, 0.14, 2.95), trimMat);
+  botTrim.position.y = -1.56;
+  jumboGroup.add(topTrim, botTrim);
+
+  // 4-sided screen faces (front, back, left, right)
+  const screenMat = new THREE.MeshBasicMaterial({ map: jumboTex });
+  const frontScr = new THREE.Mesh(new THREE.PlaneGeometry(6.1, 2.75), screenMat);
+  frontScr.position.set(0, 0, 1.42);
+  const backScr = new THREE.Mesh(new THREE.PlaneGeometry(6.1, 2.75), screenMat);
+  backScr.position.set(0, 0, -1.42);
+  backScr.rotation.y = Math.PI;
+  const leftScr = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.55), screenMat);
+  leftScr.position.set(-3.32, 0, 0);
+  leftScr.rotation.y = -Math.PI / 2;
+  const rightScr = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.55), screenMat);
+  rightScr.position.set(3.32, 0, 0);
+  rightScr.rotation.y = Math.PI / 2;
+  jumboGroup.add(frontScr, backScr, leftScr, rightScr);
+
+  // Support truss cables up to arena rafters
+  const cableMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.3 });
+  [-2.6, 2.6].forEach((cx) => {
+    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 7.5, 8), cableMat);
+    cable.position.set(cx, 5.2, 0);
+    jumboGroup.add(cable);
+  });
+  renderJumbotron();
+
+  // 4d. Pooled Court Dust / Scuff Puffs & Hit Sparks Particles (Items 5 & 15)
+  const particles = [];
+  const partGeo = new THREE.SphereGeometry(0.11, 6, 5);
+  for (let i = 0; i < 48; i++) {
+    const m = new THREE.Mesh(
+      partGeo,
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })
+    );
+    m.visible = false;
+    arenaGroup.add(m);
+    particles.push({ mesh: m, vel: new THREE.Vector3(), life: 0, maxLife: 0.35, grow: 1.5 });
+  }
+  let partCursor = 0;
+
+  function spawnParticles(x, y, z, count, colorHex, speed, maxLife, grow = 1.6) {
+    for (let i = 0; i < count; i++) {
+      const p = particles[partCursor % particles.length];
+      partCursor++;
+      p.mesh.visible = true;
+      p.mesh.position.set(x + (Math.random() - 0.5) * 0.25, y, z + (Math.random() - 0.5) * 0.25);
+      p.mesh.scale.setScalar(0.65 + Math.random() * 0.45);
+      p.mesh.material.color.setHex(colorHex);
+      p.mesh.material.opacity = 0.85;
+      const a = Math.random() * Math.PI * 2;
+      p.vel.set(Math.cos(a) * speed * (0.5 + Math.random()), speed * (0.35 + Math.random() * 0.65), Math.sin(a) * speed * (0.5 + Math.random()));
+      p.life = maxLife;
+      p.maxLife = maxLife;
+      p.grow = grow;
+    }
+  }
 
   // 5. Overhead Stadium Spotlight Cones (subtle additive volumetric glow!)
   const coneGeo = new THREE.ConeGeometry(5.6, 13.5, 20, 1, true);
@@ -427,12 +753,6 @@ export function buildArena(scene, gltfLoader) {
   arenaGroup.add(hoops.right.net.mesh);
   arenaGroup.add(hoops.left.net.mesh);
 
-  // Load hoop.glb from Blender!
-  // In hoop.glb (glTF Y-up), rim is at (0, 3.05, +1.25).
-  // Rotating by -PI/2 around Y puts rim at (+1.25, 3.05, 0) -> so place Left hoop root at (-13.90, 0, 0) with rotY = +PI/2?
-  // Wait: let's check rotation: local (0, 3.05, +1.25):
-  // rotY = +PI/2 => x' = +z = +1.25, z' = -x = 0 => rim at rootX + 1.25. So for Left hoop (rim at -12.65), rootX = -13.90, rotY = +PI/2!
-  // rotY = -PI/2 => x' = -z = -1.25, z' = +x = 0 => rim at rootX - 1.25. So for Right hoop (rim at +12.65), rootX = +13.90, rotY = -PI/2!
   const hoopReady = new Promise((resolve) => {
     gltfLoader.load(
       "./assets/hoop.glb",
@@ -464,22 +784,49 @@ export function buildArena(scene, gltfLoader) {
     );
   });
 
-  let crowdCheerBoost = 0;
   let elapsed = 0;
+  let jumboRedrawAccum = 0;
 
   return {
     hoops,
     hoopReady,
-    triggerCheer() {
-      crowdCheerBoost = 1.6;
+    jumbotron: jumboGroup,
+    getCrowdCount: () => N_CROWD,
+    getCrowdState: () => crowdState,
+    setCrowdState(st) {
+      crowdState = st;
+    },
+    triggerCheer(massive = false) {
+      crowdCheerBoost = massive ? 2.6 : 1.5;
+      crowdState = "cheer";
     },
     triggerRimFlex(side, strength = 0.28) {
       const h = hoops[side];
       if (h) h.rimFlex = Math.max(h.rimFlex, strength);
     },
+    spawnCourtDust(x, z, count = 6) {
+      spawnParticles(x, 0.08, z, count, 0xe2e8f0, 1.8, 0.36, 2.2);
+    },
+    spawnHitSparks(x, y, z, colorHex = 0xfacc15, count = 10) {
+      spawnParticles(x, y, z, count, colorHex, 4.2, 0.32, 0.6);
+    },
+    updateJumbotron({ blue, orange, clock, banner, bannerColor, featured, replayFlash }) {
+      if (blue != null) jumboState.blue = blue;
+      if (orange != null) jumboState.orange = orange;
+      if (clock != null) jumboState.clock = clock;
+      if (featured) jumboState.featured = featured;
+      if (banner) {
+        jumboState.banner = banner;
+        jumboState.bannerColor = bannerColor || "#38bdf8";
+        jumboState.bannerTimer = 2.4;
+      }
+      if (replayFlash) {
+        jumboState.replayFlash = 0.65;
+      }
+      renderJumbotron();
+    },
     update(dt) {
       elapsed += dt;
-      // Scroll LED ribbon banner smoothly
       ribbonTex.offset.x = (ribbonTex.offset.x + dt * 0.08) % 1;
 
       // Update dynamic swish nets & rim spring-flex
@@ -487,22 +834,55 @@ export function buildArena(scene, gltfLoader) {
         const h = hoops[side];
         h.net.update(dt);
         if (h.rimFlex > 0.001) {
-          h.rimFlex = Math.max(0, h.rimFlex - dt * 1.4);
+          h.rimFlex = Math.max(0, h.rimFlex - dt * 1.15);
           if (h.rimGroup) {
-            h.rimGroup.rotation.x = Math.sin(elapsed * 38) * h.rimFlex * 0.55;
+            h.rimGroup.rotation.x = Math.sin(elapsed * 44) * h.rimFlex * 0.72;
           }
         } else if (h.rimGroup) {
           h.rimGroup.rotation.x = 0;
         }
       }
 
-      // Subtle cheering bounce on crowd
+      // Crowd cheering/gasping animation
       if (crowdCheerBoost > 0) {
         crowdCheerBoost = Math.max(0, crowdCheerBoost - dt);
-        const hop = Math.abs(Math.sin(elapsed * 14)) * 0.22 * Math.min(1, crowdCheerBoost);
-        crowdInst.position.y = hop;
-      } else {
-        crowdInst.position.y = Math.sin(elapsed * 2.4) * 0.03;
+        if (crowdCheerBoost <= 0 && crowdState === "cheer") crowdState = "idle";
+      }
+      updateCrowdInstances(elapsed);
+
+      // Jumbotron replay flash & banner decay
+      let needsJumboRedraw = false;
+      if (jumboState.replayFlash > 0) {
+        jumboState.replayFlash = Math.max(0, jumboState.replayFlash - dt * 1.6);
+        needsJumboRedraw = true;
+      }
+      if (jumboState.bannerTimer > 0) {
+        jumboState.bannerTimer = Math.max(0, jumboState.bannerTimer - dt);
+        if (jumboState.bannerTimer <= 0) {
+          jumboState.banner = "5V5 LIVE";
+          jumboState.bannerColor = "#38bdf8";
+          needsJumboRedraw = true;
+        }
+      }
+      jumboRedrawAccum += dt;
+      if (needsJumboRedraw && jumboRedrawAccum > 0.05) {
+        jumboRedrawAccum = 0;
+        renderJumbotron();
+      }
+
+      // Update pooled court dust & hit spark particles
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        if (p.life > 0) {
+          p.life = Math.max(0, p.life - dt);
+          const ratio = p.life / p.maxLife;
+          p.mesh.position.addScaledVector(p.vel, dt);
+          p.vel.y -= 4.5 * dt;
+          if (p.mesh.position.y < 0.04) p.mesh.position.y = 0.04;
+          p.mesh.scale.setScalar(0.6 + (1 - ratio) * p.grow);
+          p.mesh.material.opacity = ratio * 0.8;
+          if (p.life <= 0) p.mesh.visible = false;
+        }
       }
     },
   };

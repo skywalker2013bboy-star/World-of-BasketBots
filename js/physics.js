@@ -15,6 +15,56 @@ export class BasketballPhysics {
     this.group.add(this.mesh);
     scene.add(this.group);
 
+    // 3D Fire Ball Aura & Rising Flame Particles (Item 12: Ball ignites into roaring fire on dunk!)
+    this.fireCore = new THREE.Mesh(
+      new THREE.SphereGeometry(BALL_R * 1.65, 14, 12),
+      new THREE.MeshBasicMaterial({
+        color: 0xff7b00,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    this.group.add(this.fireCore);
+
+    this.fireOuter = new THREE.Mesh(
+      new THREE.SphereGeometry(BALL_R * 2.25, 12, 10),
+      new THREE.MeshBasicMaterial({
+        color: 0xffe066,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    this.group.add(this.fireOuter);
+
+    this.fireParticles = [];
+    const flameGeo = new THREE.ConeGeometry(0.15, 0.48, 7);
+    const flameColors = [0xff4500, 0xff7b00, 0xffb703, 0xfff3b0];
+    for (let i = 0; i < 18; i++) {
+      const fm = new THREE.Mesh(
+        flameGeo,
+        new THREE.MeshBasicMaterial({
+          color: flameColors[i % flameColors.length],
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        })
+      );
+      scene.add(fm);
+      this.fireParticles.push({
+        mesh: fm,
+        phase: (i / 18) * Math.PI * 2,
+        angle: (i * 2.39996),
+        radius: 0.08 + (i % 4) * 0.045,
+        speed: 3.4 + (i % 3) * 1.2,
+      });
+    }
+    this.fireTimer = 0;
+
     // Ball ground shadow
     const sh = new THREE.Mesh(
       new THREE.CircleGeometry(0.18, 16),
@@ -25,14 +75,14 @@ export class BasketballPhysics {
     scene.add(sh);
     this.shadow = sh;
 
-    // Glowing trail spheres for charged shots, dunks & combos!
-    this.trailCount = 14;
+    // Glowing trail spheres for charged shots, dunks, specials & combos!
+    this.trailCount = 16;
     this.trailMeshes = [];
     this.trailHistory = [];
     for (let i = 0; i < this.trailCount; i++) {
       const t = 1 - i / this.trailCount;
       const tm = new THREE.Mesh(
-        new THREE.SphereGeometry(BALL_R * (0.28 + t * 0.58), 10, 8),
+        new THREE.SphereGeometry(BALL_R * (0.28 + t * 0.65), 10, 8),
         new THREE.MeshBasicMaterial({
           color: 0x38bdf8,
           transparent: true,
@@ -48,11 +98,11 @@ export class BasketballPhysics {
     this.trailActive = 0;
     this.trailColor = new THREE.Color(0x38bdf8);
 
-    // Shockwave ring for dunks!
+    // Shockwave ring for dunks & specials!
     this.shockRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.2, 0.42, 32),
+      new THREE.RingGeometry(0.2, 0.48, 32),
       new THREE.MeshBasicMaterial({
-        color: 0x38bdf8,
+        color: 0xff7b00,
         transparent: true,
         opacity: 0,
         side: THREE.DoubleSide,
@@ -68,7 +118,7 @@ export class BasketballPhysics {
     this.pos = new THREE.Vector3(0, 1.5, 0);
     this.vel = new THREE.Vector3();
     this.angVel = new THREE.Vector3(0, 8, 0);
-    this.holder = null;       // StickmanBot or null
+    this.holder = null;
     this.lastShooter = null;
     this.shotTeam = null;
     this.shotPoints = 2;
@@ -76,10 +126,20 @@ export class BasketballPhysics {
     this.isPassInFlight = false;
     this.passTarget = null;
     this.scoredThisFlight = false;
+    this.wasDunkFlight = false;
     this.prevY = 1.5;
     this.squash = 0;
     this.pickupLockout = 0;
     this.lastBounceSfx = 0;
+  }
+
+  get isOnFire() {
+    return this.fireTimer > 0.01;
+  }
+
+  setFire(duration = 1.8) {
+    this.fireTimer = Math.max(this.fireTimer, duration);
+    this.setTrail(duration, 0xff5a00);
   }
 
   setTrail(duration, hexColor = 0x38bdf8) {
@@ -90,11 +150,33 @@ export class BasketballPhysics {
   triggerShockwave(pos, hexColor = 0x38bdf8) {
     this.shockRing.position.set(pos.x, pos.y, pos.z);
     this.shockRing.material.color.setHex(hexColor);
-    this.shockTimer = 0.45;
+    this.shockTimer = 0.52;
+  }
+
+  // Knock ball loose on defender poke / strip!
+  knockLoose(fromBot, pushX, pushZ) {
+    this.holder = null;
+    this.isShotInFlight = false;
+    this.isPassInFlight = false;
+    this.passTarget = null;
+    this.wasDunkFlight = false;
+    this.pickupLockout = 0.30;
+    const len = Math.hypot(pushX, pushZ) || 1;
+    this.vel.set(
+      (pushX / len) * (5.2 + Math.random() * 2.2),
+      3.8 + Math.random() * 1.4,
+      (pushZ / len) * (5.2 + Math.random() * 2.2)
+    );
+    this.angVel.set(14, 16, -12);
+    this.setTrail(0.45, 0xfacc15);
+    this.sound.playSlap();
+    if (this.arena && this.arena.spawnHitSparks) {
+      this.arena.spawnHitSparks(this.pos.x, this.pos.y, this.pos.z, 0xfacc15, 12);
+    }
   }
 
   // Solve ballistic velocity to reach target hoop with clean high arc
-  launchShot(shooter, targetRimPos, accuracyError = 0, isThree = false, isPerfect = false) {
+  launchShot(shooter, targetRimPos, accuracyError = 0, isThree = false, isPerfect = false, trailHex = null) {
     this.holder = null;
     this.lastShooter = shooter;
     this.shotTeam = shooter.team;
@@ -103,10 +185,10 @@ export class BasketballPhysics {
     this.isPassInFlight = false;
     this.passTarget = null;
     this.scoredThisFlight = false;
+    this.wasDunkFlight = false;
     this.pickupLockout = 0.35;
 
     const start = this.pos.clone();
-    // Apply slight realistic error offset when not a perfect green release
     const aim = targetRimPos.clone();
     if (!isPerfect && Math.abs(accuracyError) > 0.001) {
       const dirToRim = new THREE.Vector3(aim.x - start.x, 0, aim.z - start.z).normalize();
@@ -116,8 +198,8 @@ export class BasketballPhysics {
     }
 
     const dist = Math.hypot(aim.x - start.x, aim.z - start.z);
-    const peakY = Math.max(start.y + 1.2, COURT.RIM_Y + 1.35 + Math.min(1.6, dist * 0.14));
-    const g = -GRAVITY; // positive 21.5
+    const peakY = Math.max(start.y + 1.3, COURT.RIM_Y + 1.45 + Math.min(1.8, dist * 0.15));
+    const g = -GRAVITY;
     const vy = Math.sqrt(2 * g * Math.max(0.4, peakY - start.y));
     const tUp = vy / g;
     const tDown = Math.sqrt(2 * Math.max(0.15, peakY - aim.y) / g);
@@ -129,15 +211,11 @@ export class BasketballPhysics {
       (aim.z - start.z) / T
     );
 
-    // Crisp backspin around horizontal perpendicular axis!
     const horiz = new THREE.Vector3(this.vel.x, 0, this.vel.z).normalize();
     this.angVel.set(-horiz.z * 16, 0, horiz.x * 16);
 
-    if (isPerfect) {
-      this.setTrail(T + 0.35, 0x38bdf8);
-    } else {
-      this.setTrail(T * 0.75, 0xfb923c);
-    }
+    const tCol = trailHex != null ? trailHex : (isPerfect ? 0x38bdf8 : 0xfb923c);
+    this.setTrail(T + 0.35, tCol);
   }
 
   launchPass(passer, targetBot) {
@@ -146,14 +224,14 @@ export class BasketballPhysics {
     this.isShotInFlight = false;
     this.isPassInFlight = true;
     this.passTarget = targetBot;
+    this.wasDunkFlight = false;
     this.pickupLockout = 0.14;
 
     const start = this.pos.clone();
     const targetPos = targetBot.pos.clone().add(new THREE.Vector3(0, 1.15, 0));
-    // Lead target slightly
-    targetPos.addScaledVector(targetBot.vel, 0.22);
+    targetPos.addScaledVector(targetBot.vel, 0.20);
     const dist = start.distanceTo(targetPos);
-    const T = Math.max(0.18, Math.min(0.55, dist / 16.5));
+    const T = Math.max(0.16, Math.min(0.48, dist / 18.0));
     const g = -GRAVITY;
     this.vel.set(
       (targetPos.x - start.x) / T,
@@ -165,7 +243,7 @@ export class BasketballPhysics {
     this.sound.playPass();
   }
 
-  slamDunk(dunker, rimSide) {
+  slamDunk(dunker, rimSide, igniteFire = true) {
     const hoop = this.arena.hoops[rimSide];
     this.holder = null;
     this.lastShooter = dunker;
@@ -174,15 +252,24 @@ export class BasketballPhysics {
     this.isShotInFlight = true;
     this.isPassInFlight = false;
     this.scoredThisFlight = false;
+    this.wasDunkFlight = true;
     this.pickupLockout = 0.55;
 
     this.pos.set(hoop.rimPos.x, hoop.rimPos.y + 0.18, hoop.rimPos.z);
-    this.vel.set(0, -10.5, 0);
-    this.angVel.set(14, 0, 14);
-    this.arena.triggerRimFlex(rimSide, 0.42);
+    this.vel.set(0, -11.5, 0);
+    this.angVel.set(18, 0, 18);
+    this.arena.triggerRimFlex(rimSide, 0.65);
     hoop.net.triggerSwish(0, 0);
-    this.triggerShockwave(hoop.rimPos, dunker.team === "blue" ? 0x38bdf8 : 0xf97316);
-    this.setTrail(0.55, 0xfacc15);
+    if (igniteFire) {
+      this.setFire(2.1);
+      this.triggerShockwave(hoop.rimPos, 0xff6a00);
+      if (this.arena.spawnHitSparks) {
+        this.arena.spawnHitSparks(hoop.rimPos.x, hoop.rimPos.y, hoop.rimPos.z, 0xff7b00, 16);
+      }
+    } else {
+      this.triggerShockwave(hoop.rimPos, dunker.team === "blue" ? 0x38bdf8 : 0xf97316);
+      this.setTrail(0.55, 0xfacc15);
+    }
     this.sound.playDunkBoom();
   }
 
@@ -190,7 +277,7 @@ export class BasketballPhysics {
     if (this.pickupLockout > 0) this.pickupLockout = Math.max(0, this.pickupLockout - dt);
     if (this.lastBounceSfx > 0) this.lastBounceSfx = Math.max(0, this.lastBounceSfx - dt);
 
-    // Update squash-and-stretch recovery
+    // Squash-and-stretch recovery
     if (this.squash > 0.001) {
       this.squash = Math.max(0, this.squash - dt * 5.5);
       const sy = 1 - this.squash * 0.24;
@@ -200,27 +287,27 @@ export class BasketballPhysics {
       this.mesh.scale.set(1, 1, 1);
     }
 
-    // Update shockwave ring
+    // Shockwave ring
     if (this.shockTimer > 0) {
       this.shockTimer = Math.max(0, this.shockTimer - dt);
-      const p = 1 - this.shockTimer / 0.45;
-      this.shockRing.scale.setScalar(1 + p * 6.5);
-      this.shockRing.material.opacity = (1 - p) * 0.85;
+      const p = 1 - this.shockTimer / 0.52;
+      this.shockRing.scale.setScalar(1 + p * 7.8);
+      this.shockRing.material.opacity = (1 - p) * 0.9;
     } else {
       this.shockRing.material.opacity = 0;
     }
 
-    // If held by a player, position is driven by game loop (dribble / spin / dunk); still spin mesh!
+    // Held by a player
     if (this.holder) {
       this.mesh.rotation.x += this.angVel.x * dt;
       this.mesh.rotation.y += this.angVel.y * dt;
       this.mesh.rotation.z += this.angVel.z * dt;
       this.group.position.copy(this.pos);
-      this._updateShadowAndTrail(dt);
+      this._updateShadowTrailAndFire(dt);
       return;
     }
 
-    // Free-flight physics with substeps for rock-solid rim/backboard collision
+    // Free-flight physics with 3 substeps
     const subSteps = 3;
     const sdt = dt / subSteps;
     for (let s = 0; s < subSteps; s++) {
@@ -249,7 +336,7 @@ export class BasketballPhysics {
         this.isPassInFlight = false;
       }
 
-      // Soft court boundary containment so ball never leaves arena
+      // Soft court containment
       const maxX = COURT.HALF_W + 0.8;
       const maxZ = COURT.HALF_D + 0.8;
       if (this.pos.x > maxX) { this.pos.x = maxX; this.vel.x = -Math.abs(this.vel.x) * 0.65; }
@@ -257,12 +344,11 @@ export class BasketballPhysics {
       if (this.pos.z > maxZ) { this.pos.z = maxZ; this.vel.z = -Math.abs(this.vel.z) * 0.65; }
       if (this.pos.z < -maxZ) { this.pos.z = -maxZ; this.vel.z = Math.abs(this.vel.z) * 0.65; }
 
-      // Backboard & Rim Collisions for both hoops
+      // Backboard & Rim Collisions
       for (const side of ["right", "left"]) {
         const hoop = this.arena.hoops[side];
         const sign = side === "right" ? 1 : -1;
 
-        // 1. Backboard plane collision (X = ±13.02, Y in [2.82, 3.90], Z in [-0.91, 0.91])
         if (this.pos.y >= 2.75 && this.pos.y <= 3.98 && Math.abs(this.pos.z) <= 0.96) {
           const boardFaceX = sign * (COURT.BACKBOARD_X - 0.04);
           const distToBoard = (this.pos.x - boardFaceX) * sign;
@@ -274,14 +360,12 @@ export class BasketballPhysics {
           }
         }
 
-        // 2. Torus Rim Collision
         const rx = this.pos.x - hoop.rimPos.x;
         const ry = this.pos.y - hoop.rimPos.y;
         const rz = this.pos.z - hoop.rimPos.z;
         const horizDist = Math.hypot(rx, rz);
 
         if (Math.abs(ry) < 0.35 && horizDist < COURT.RIM_R + BALL_R + 0.06) {
-          // Nearest point on the rim circle of radius RIM_R
           const nx = horizDist > 0.0001 ? rx / horizDist : 1;
           const nz = horizDist > 0.0001 ? rz / horizDist : 0;
           const nearestX = hoop.rimPos.x + nx * COURT.RIM_R;
@@ -306,7 +390,7 @@ export class BasketballPhysics {
               this.vel.x -= (1 + e) * vn * cx;
               this.vel.y -= (1 + e) * vn * cy;
               this.vel.z -= (1 + e) * vn * cz;
-              this.arena.triggerRimFlex(side, Math.min(0.24, Math.abs(vn) * 0.03));
+              this.arena.triggerRimFlex(side, Math.min(0.28, Math.abs(vn) * 0.035));
               if (this.lastBounceSfx <= 0) {
                 this.sound.playRimClank(Math.min(1, Math.abs(vn) / 8));
                 this.lastBounceSfx = 0.10;
@@ -315,42 +399,74 @@ export class BasketballPhysics {
           }
         }
 
-        // 3. Score Detection: ball passes downward through rim plane inside hoop cylinder!
+        // Score Detection
         if (!this.scoredThisFlight && this.prevY >= hoop.rimPos.y - 0.05 && this.pos.y < hoop.rimPos.y - 0.05) {
           if (horizDist < COURT.RIM_R - 0.02 && this.vel.y < 0) {
             this.scoredThisFlight = true;
             this.isShotInFlight = false;
             hoop.net.triggerSwish(this.vel.x, this.vel.z);
             this.sound.playSwish();
-            this.sound.playCheer();
-            this.arena.triggerCheer();
-            // Slow ball slightly as it passes through the net
+            const isFireDunk = this.wasDunkFlight || this.fireTimer > 0.1;
+            this.sound.playCrowdCheer(isFireDunk);
+            this.arena.triggerCheer(isFireDunk);
             this.vel.x *= 0.35;
             this.vel.z *= 0.35;
             this.vel.y = Math.max(this.vel.y, -4.5);
             if (onScoreCallback) {
               const scoringTeam = side === "right" ? "blue" : "orange";
-              onScoreCallback(scoringTeam, this.shotPoints, side);
+              onScoreCallback(scoringTeam, this.shotPoints, side, isFireDunk);
             }
           }
         }
       }
     }
 
-    // Apply visible 3D spin!
     this.mesh.rotation.x += this.angVel.x * dt;
     this.mesh.rotation.y += this.angVel.y * dt;
     this.mesh.rotation.z += this.angVel.z * dt;
     this.group.position.copy(this.pos);
-    this._updateShadowAndTrail(dt);
+    this._updateShadowTrailAndFire(dt);
   }
 
-  _updateShadowAndTrail(dt) {
+  _updateShadowTrailAndFire(dt) {
     this.shadow.position.set(this.pos.x, 0.014, this.pos.z);
     const s = Math.max(0.35, 1 - this.pos.y * 0.14);
     this.shadow.scale.setScalar(s);
     this.shadow.material.opacity = 0.34 * s;
 
+    // 3D Fire Ball flames & glow!
+    if (this.fireTimer > 0) {
+      this.fireTimer = Math.max(0, this.fireTimer - dt);
+      const intensity = Math.min(1, this.fireTimer * 1.4);
+      const flicker = 0.88 + Math.sin(performance.now() * 0.045) * 0.16;
+      this.fireCore.material.opacity = 0.68 * intensity;
+      this.fireCore.scale.setScalar(flicker);
+      this.fireOuter.material.opacity = 0.38 * intensity;
+      this.fireOuter.scale.setScalar(1.0 + (1 - flicker) * 0.35);
+
+      const nowSec = performance.now() * 0.001;
+      for (let i = 0; i < this.fireParticles.length; i++) {
+        const fp = this.fireParticles[i];
+        const cycle = (nowSec * fp.speed + fp.phase) % 1;
+        const ang = fp.angle + nowSec * 4.5;
+        const r = fp.radius * (1 - cycle * 0.5);
+        fp.mesh.position.set(
+          this.pos.x + Math.cos(ang) * r,
+          this.pos.y + cycle * 0.55 - 0.05,
+          this.pos.z + Math.sin(ang) * r
+        );
+        fp.mesh.scale.setScalar((1 - cycle * 0.65) * 1.15);
+        fp.mesh.material.opacity = (1 - cycle) * 0.88 * intensity;
+      }
+    } else {
+      this.fireCore.material.opacity = 0;
+      this.fireOuter.material.opacity = 0;
+      for (let i = 0; i < this.fireParticles.length; i++) {
+        this.fireParticles[i].mesh.material.opacity = 0;
+      }
+    }
+
+    // Glowing ball trail
     if (this.trailActive > 0) {
       this.trailActive = Math.max(0, this.trailActive - dt);
       for (let i = this.trailCount - 1; i > 0; i--) {
@@ -362,7 +478,7 @@ export class BasketballPhysics {
         tm.position.copy(this.trailHistory[i]);
         tm.material.color.copy(this.trailColor);
         const fade = (1 - i / this.trailCount) * Math.min(1, this.trailActive * 2.5);
-        tm.material.opacity = fade * 0.48;
+        tm.material.opacity = fade * 0.55;
       }
     } else {
       for (let i = 0; i < this.trailCount; i++) {

@@ -73,9 +73,7 @@
       text-shadow: 0 3px 0 #0a0f1d, 0 8px 24px rgba(0,0,0,0.65);
       line-height: 1.05;
     }
-    .bb-title span {
-      color: #fb923c;
-    }
+    .bb-title span { color: #fb923c; }
     .bb-menu-bottom {
       display: flex;
       flex-direction: column;
@@ -89,10 +87,10 @@
       border: 3px solid #090d16;
       background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
       color: #ffffff;
-      font-size: clamp(16px, 2.4vw, 22px);
+      font-size: clamp(15px, 2.3vw, 21px);
       font-weight: 900;
       letter-spacing: 0.14em;
-      padding: 11px 44px;
+      padding: 10px 42px;
       border-radius: 999px;
       box-shadow: 0 5px 0 #090d16, 0 10px 24px rgba(2,132,199,0.45);
       transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
@@ -111,7 +109,6 @@
       line-height: 1;
     }
     #bb-play-btn { padding: 9px 48px 8px; }
-    /* Grayed-out placeholder: 1v1 Online Quick Match (coming soon) */
     .bb-quickmatch-btn {
       pointer-events: none;
       cursor: not-allowed;
@@ -142,16 +139,244 @@
       background: rgba(15, 23, 42, 0.35);
     }
     .bb-controls-hint {
-      font-size: clamp(9px, 1.15vw, 11px);
+      font-size: clamp(8.5px, 1.1vw, 10.5px);
       font-weight: 600;
       white-space: nowrap;
       color: rgba(241, 245, 249, 0.9);
-      background: rgba(9, 13, 24, 0.7);
+      background: rgba(9, 13, 24, 0.72);
       border: 1px solid rgba(255,255,255,0.14);
-      padding: 5px 14px;
+      padding: 4px 12px;
       border-radius: 999px;
       text-align: center;
       backdrop-filter: blur(4px);
+    }
+
+    /* CHARACTER SELECT & CUSTOM CREATOR (Over Live 3D Spinning Stage!) */
+    #bb-char-select {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(8px, 2%, 14px);
+      background: linear-gradient(90deg, rgba(7,12,26,0.88) 0%, rgba(7,12,26,0.52) 46%, rgba(7,12,26,0.08) 68%, rgba(7,12,26,0.58) 100%);
+      pointer-events: auto;
+      color: #f8fafc;
+    }
+    .bb-cs-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bb-cs-tabs {
+      display: inline-flex;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .bb-cs-tab {
+      border: 0;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: clamp(10px, 1.3vw, 12px);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .bb-cs-tab.active {
+      background: #38bdf8;
+      color: #090d16;
+    }
+    .bb-cs-back {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 42, 0.78);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .bb-cs-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: 1;
+      min-height: 0;
+      gap: 10px;
+      margin: 6px 0;
+    }
+    .bb-cs-panel {
+      width: min(50%, 360px);
+      max-height: 100%;
+      overflow-y: auto;
+      background: rgba(9, 14, 28, 0.84);
+      border: 1.5px solid rgba(255,255,255,0.16);
+      border-radius: 14px;
+      padding: 7px 10px;
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .bb-roster-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+    .bb-bot-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 5px 3px;
+      border-radius: 9px;
+      border: 2px solid rgba(255,255,255,0.14);
+      background: rgba(30, 41, 59, 0.72);
+      color: #f8fafc;
+      cursor: pointer;
+      font-size: 9px;
+      font-weight: 800;
+      transition: transform 0.08s ease, border-color 0.1s ease;
+    }
+    .bb-bot-chip:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.45); }
+    .bb-bot-chip.selected { border-color: #facc15; background: rgba(56, 189, 248, 0.24); box-shadow: 0 0 10px rgba(250,204,21,0.35); }
+    .bb-swatch-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #090d16;
+      box-shadow: inset 0 2px 3px rgba(255,255,255,0.35);
+    }
+    .bb-cs-selected-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .bb-cs-bot-name {
+      font-size: clamp(14px, 2vw, 18px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+    .bb-cs-role-pill {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.22);
+      color: #38bdf8;
+    }
+    .bb-stat-row {
+      display: grid;
+      grid-template-columns: 36px 1fr 24px;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+    .bb-stat-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      overflow: hidden;
+    }
+    .bb-stat-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
+    }
+    .bb-special-box {
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      border-radius: 9px;
+      padding: 6px 8px;
+    }
+    .bb-special-title {
+      font-size: 11px;
+      font-weight: 900;
+      color: #facc15;
+      letter-spacing: 0.06em;
+    }
+    .bb-special-desc {
+      font-size: 10px;
+      color: #e2e8f0;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+    /* Custom Creator controls */
+    .bb-cust-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .bb-cust-lbl {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+    .bb-cust-input, .bb-cust-select {
+      width: 100%;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255,255,255,0.2);
+      background: rgba(15, 23, 42, 0.9);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: inherit;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .bb-swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .bb-color-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #090d16;
+      cursor: pointer;
+      padding: 0;
+    }
+    .bb-color-swatch.active { outline: 2px solid #facc15; transform: scale(1.12); }
+    .bb-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .bb-mini-pill {
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(30, 41, 59, 0.8);
+      color: #e2e8f0;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .bb-mini-pill.active { background: #38bdf8; color: #090d16; border-color: #38bdf8; }
+    .bb-cs-footer {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+    }
+    #bb-tipoff-btn {
+      padding: 8px 28px;
+      font-size: clamp(13px, 1.9vw, 17px);
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      box-shadow: 0 4px 0 #090d16, 0 8px 18px rgba(22,163,74,0.45);
     }
 
     /* IN-GAME BROADCAST HUD */
@@ -162,7 +387,7 @@
     }
     .bb-scoreboard {
       position: absolute;
-      top: 10px;
+      top: 8px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
@@ -171,49 +396,109 @@
       background: rgba(9, 14, 28, 0.88);
       border: 2px solid rgba(255,255,255,0.18);
       border-radius: 999px;
-      padding: 5px 16px;
+      padding: 4px 15px;
       color: #f8fafc;
       font-weight: 800;
-      font-size: clamp(12px, 1.7vw, 15px);
+      font-size: clamp(11px, 1.6vw, 14px);
       box-shadow: 0 6px 20px rgba(0,0,0,0.45);
       backdrop-filter: blur(6px);
     }
-    .bb-team-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .bb-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: 2px solid #090d16;
-    }
+    .bb-team-tag { display: inline-flex; align-items: center; gap: 6px; }
+    .bb-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #090d16; }
     .bb-dot.blue { background: #38bdf8; }
     .bb-dot.orange { background: #fb923c; }
-    .bb-score-num {
-      font-size: clamp(15px, 2.2vw, 20px);
-      min-width: 24px;
-      text-align: center;
-    }
+    .bb-score-num { font-size: clamp(14px, 2.1vw, 19px); min-width: 22px; text-align: center; }
     .bb-clock-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 2px 10px;
+      padding: 2px 9px;
       border-radius: 999px;
       background: rgba(255,255,255,0.09);
       font-variant-numeric: tabular-nums;
     }
     #bb-shotclock { color: #facc15; font-size: 0.9em; }
 
+    /* Music Mute/Unmute icon button in HUD top-right */
+    #bb-music-btn {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      pointer-events: auto;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.25);
+      background: rgba(9, 14, 28, 0.82);
+      color: #38bdf8;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #bb-music-btn.muted { color: #64748b; opacity: 0.7; }
+
+    /* HYPE / SPECIAL METER HUD (bottom-left) */
+    .bb-hype-hud {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      width: clamp(150px, 24vw, 210px);
+      background: rgba(9, 14, 28, 0.82);
+      border: 1.5px solid rgba(255,255,255,0.18);
+      border-radius: 10px;
+      padding: 5px 8px;
+      color: #f8fafc;
+      backdrop-filter: blur(5px);
+    }
+    .bb-hype-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      margin-bottom: 3px;
+    }
+    #bb-active-name { color: #38bdf8; }
+    #bb-special-lbl { color: #facc15; }
+    .bb-hype-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      overflow: hidden;
+    }
+    #bb-hype-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #facc15, #f97316);
+      transition: width 0.12s ease;
+    }
+    .bb-hype-hud.ready {
+      border-color: #facc15;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+    }
+
+    /* SCORE FLASH OVERLAY (Fire Dunk & Big Buckets!) */
+    #bb-score-flash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle, rgba(255,165,0,0.55) 0%, rgba(255,69,0,0.22) 60%, transparent 100%);
+      transition: opacity 0.25s ease-out;
+    }
+    #bb-score-flash.flash { opacity: 1; }
+
     /* ACTION CALLOUT BANNER */
     #bb-callout {
       position: absolute;
-      top: 56px;
+      top: 52px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: clamp(16px, 2.8vw, 26px);
+      font-size: clamp(15px, 2.7vw, 25px);
       font-weight: 900;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -240,11 +525,7 @@
       justify-content: center;
       filter: drop-shadow(0 6px 16px rgba(0,0,0,0.7));
     }
-    #bb-charge-wrap svg {
-      width: 100%;
-      height: 100%;
-      transform: rotate(-90deg);
-    }
+    #bb-charge-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     #bb-charge-label {
       position: absolute;
       font-size: clamp(11px, 1.5vw, 14px);
@@ -267,66 +548,62 @@
       gap: 14px;
       pointer-events: auto;
     }
-    #bb-winner-title {
-      margin: 0;
-      font-size: clamp(24px, 4vw, 38px);
-      font-weight: 900;
-      text-shadow: 0 3px 0 #090d16;
-    }
-    #bb-final-score {
-      font-size: clamp(16px, 2.4vw, 22px);
-      font-weight: 800;
-      color: #e2e8f0;
-      letter-spacing: 0.08em;
-    }
+    #bb-winner-title { margin: 0; font-size: clamp(24px, 4vw, 38px); font-weight: 900; text-shadow: 0 3px 0 #090d16; }
+    #bb-final-score { font-size: clamp(16px, 2.4vw, 22px); font-weight: 800; color: #e2e8f0; letter-spacing: 0.08em; }
 
-    /* HANDHELD DECK CONTROLS (GSGamepadUI Slots) */
-    .bb-dpad {
+    /* ============================================================
+       HANDHELD DECK CONTROLS — 360° ANALOG JOYSTICK + ACTION CLUSTER
+       ============================================================ */
+    .bb-joystick-base {
       position: relative;
-      width: 112px;
-      height: 112px;
-    }
-    .bb-dpad-btn {
-      position: absolute;
-      width: 38px;
-      height: 38px;
-      border-radius: 9px;
-      background: #232a3b;
-      color: #cbd5e1;
-      border: 2px solid #0f1420;
-      font-size: 13px;
-      font-weight: 900;
-      box-shadow: 0 3px 0 #0f1420;
-      cursor: pointer;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 42%, #242d42 0%, #141a28 72%, #0c101b 100%);
+      border: 3px solid #0f1420;
+      box-shadow: inset 0 6px 14px rgba(0,0,0,0.7), 0 3px 0 rgba(255,255,255,0.45);
+      touch-action: none;
+      cursor: grab;
       display: flex;
       align-items: center;
       justify-content: center;
-      touch-action: none;
     }
-    .bb-dpad-btn.down { transform: translateY(2px); box-shadow: 0 1px 0 #0f1420; background: #38bdf8; color: #090d16; }
-    .bb-dpad-up    { top: 0; left: 37px; }
-    .bb-dpad-down  { bottom: 0; left: 37px; }
-    .bb-dpad-left  { top: 37px; left: 0; }
-    .bb-dpad-right { top: 37px; right: 0; }
-    .bb-dpad-center {
+    .bb-joystick-base.dragging { cursor: grabbing; border-color: #38bdf8; }
+    .bb-joystick-ring {
       position: absolute;
-      top: 37px; left: 37px;
-      width: 38px; height: 38px;
-      background: #1b2232;
-      border-radius: 6px;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(148, 163, 184, 0.28);
+      pointer-events: none;
+    }
+    .bb-joystick-nub {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #7dd3fc 0%, #0284c7 62%, #0c4a6e 100%);
+      border: 3px solid #090d16;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.55), inset 0 2px 4px rgba(255,255,255,0.45);
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.14s cubic-bezier(0.22, 1.4, 0.36, 1);
+      pointer-events: none;
+    }
+    .bb-joystick-base.dragging .bb-joystick-nub {
+      transition: none;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.8), inset 0 2px 4px rgba(255,255,255,0.6);
     }
 
     .bb-ab-cluster {
       display: grid;
-      grid-template-columns: repeat(2, 54px);
-      gap: 8px;
+      grid-template-columns: repeat(2, 56px);
+      gap: 6px;
+      align-items: center;
     }
     .bb-act-btn {
-      width: 54px;
-      height: 44px;
+      width: 56px;
+      height: 38px;
       border-radius: 999px;
       border: 2px solid #0f1420;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 900;
       letter-spacing: 0.04em;
       color: #ffffff;
@@ -334,11 +611,28 @@
       cursor: pointer;
       touch-action: none;
     }
-    .bb-act-btn.down { transform: translateY(2px); box-shadow: 0 1px 0 #0f1420; filter: brightness(1.15); }
+    .bb-act-btn.down { transform: translateY(2px); box-shadow: 0 1px 0 #0f1420; filter: brightness(1.18); }
     .bb-btn-shoot  { background: linear-gradient(180deg, #f97316, #c2410c); }
     .bb-btn-pass   { background: linear-gradient(180deg, #0ea5e9, #0369a1); }
     .bb-btn-combo  { background: linear-gradient(180deg, #8b5cf6, #6d28d9); }
     .bb-btn-sprint { background: linear-gradient(180deg, #334155, #1e293b); }
+    .bb-btn-special {
+      grid-column: span 2;
+      width: 118px;
+      height: 32px;
+      background: linear-gradient(180deg, #475569, #334155);
+      color: rgba(255,255,255,0.72);
+    }
+    .bb-btn-special.ready {
+      background: linear-gradient(180deg, #facc15, #ea580c);
+      color: #090d16;
+      box-shadow: 0 3px 0 #0f1420, 0 0 16px rgba(250, 204, 21, 0.85);
+      animation: bbPulse 0.9s infinite alternate;
+    }
+    @keyframes bbPulse {
+      from { filter: brightness(1.0); }
+      to { filter: brightness(1.22); }
+    }
 
     .bb-pill-btn {
       padding: 5px 12px;
@@ -409,18 +703,88 @@ setTimeout(done,20000);
         <button id="bb-play-btn" class="bb-play-btn" type="button"><span class="bb-play-main">PLAY</span><span class="bb-play-sub">5V5</span></button>
         <button id="bb-quickmatch-btn" class="bb-quickmatch-btn" type="button" disabled aria-disabled="true" tabindex="-1" title="1v1 Online Quick Match — coming soon"><span>1V1 ONLINE QUICK MATCH</span><span class="bb-soon-tag">COMING SOON</span></button>
         <div class="bb-controls-hint">
-          WASD Move • SHIFT Sprint • HOLD SPACE Slow-Mo Shot / Run-Up Dunk • C Spin Combo • E Pass • F Steal
+          JOYSTICK/WASD Move • SHIFT Run • HOLD SPACE Slow-Mo Shot/Dunk • C Combo • E Pass/Call • R Special
         </div>
       </div>
     </div>
 
+    <!-- CHARACTER SELECT & CUSTOM CREATOR (Over Live 3D Spinning Stage) -->
+    <div id="bb-char-select" class="hidden">
+      <div class="bb-cs-top">
+        <div class="bb-cs-tabs">
+          <button id="bb-tab-roster" class="bb-cs-tab active" type="button">10 SCARF ROSTER</button>
+          <button id="bb-tab-custom" class="bb-cs-tab" type="button">+ CUSTOM BOT</button>
+        </div>
+        <button id="bb-cs-back" class="bb-cs-back" type="button">◀ MENU</button>
+      </div>
+
+      <div class="bb-cs-body">
+        <!-- Roster Panel -->
+        <div id="bb-roster-panel" class="bb-cs-panel">
+          <div id="bb-roster-grid" class="bb-roster-grid"></div>
+          <div class="bb-cs-selected-head">
+            <span id="bb-cs-name" class="bb-cs-bot-name">BLUE BOLT</span>
+            <span id="bb-cs-role" class="bb-cs-role-pill">PG</span>
+          </div>
+          <div id="bb-cs-stats"></div>
+          <div class="bb-special-box">
+            <div id="bb-cs-spec-name" class="bb-special-title">⚡ LIGHTNING DASH</div>
+            <div id="bb-cs-spec-desc" class="bb-special-desc">Electric cyan turbo burst + ankle-breaker aura</div>
+          </div>
+        </div>
+
+        <!-- Custom Character Creator Panel -->
+        <div id="bb-custom-panel" class="bb-cs-panel hidden">
+          <div class="bb-cust-row">
+            <span class="bb-cust-lbl">Name Tag</span>
+            <input id="bb-cust-name" class="bb-cust-input" type="text" maxlength="14" value="GIO CUSTOM" placeholder="BOT NAME">
+          </div>
+          <div class="bb-cust-row">
+            <span class="bb-cust-lbl">Head Style</span>
+            <div id="bb-cust-heads" class="bb-pill-row"></div>
+          </div>
+          <div class="bb-cust-row">
+            <span class="bb-cust-lbl">Scarf Color</span>
+            <div id="bb-cust-scarves" class="bb-swatch-row"></div>
+          </div>
+          <div class="bb-cust-row">
+            <span class="bb-cust-lbl">Body Accent</span>
+            <div id="bb-cust-accents" class="bb-swatch-row"></div>
+          </div>
+          <div class="bb-cust-row">
+            <span class="bb-cust-lbl">Archetype</span>
+            <div id="bb-cust-arch" class="bb-pill-row"></div>
+          </div>
+          <div class="bb-cust-row">
+            <span class="bb-cust-lbl">Power-Up Special</span>
+            <select id="bb-cust-special" class="bb-cust-select"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="bb-cs-footer">
+        <button id="bb-tipoff-btn" class="bb-play-btn" type="button">TIP OFF! 5V5</button>
+      </div>
+    </div>
+
     <div id="bb-hud" class="hidden">
+      <div id="bb-score-flash"></div>
       <div class="bb-scoreboard">
         <span class="bb-team-tag"><i class="bb-dot blue"></i>BLUE <span id="bb-score-blue" class="bb-score-num">0</span></span>
         <span class="bb-clock-pill"><span id="bb-clock">2:00</span><span id="bb-shotclock">:24</span></span>
         <span class="bb-team-tag"><span id="bb-score-orange" class="bb-score-num">0</span> ORANGE<i class="bb-dot orange"></i></span>
       </div>
+      <button id="bb-music-btn" type="button" title="Toggle Retro Arena Music">🎵</button>
       <div id="bb-callout" class="hidden"></div>
+
+      <div id="bb-hype-hud" class="bb-hype-hud">
+        <div class="bb-hype-top">
+          <span id="bb-active-name">BLUE BOLT</span>
+          <span id="bb-special-lbl">⚡ 0%</span>
+        </div>
+        <div class="bb-hype-bar"><div id="bb-hype-fill"></div></div>
+      </div>
+
       <div id="bb-charge-wrap" class="hidden">
         <svg viewBox="0 0 120 120">
           <circle cx="60" cy="60" r="50" fill="rgba(9,14,28,0.78)" stroke="rgba(255,255,255,0.16)" stroke-width="6"></circle>
