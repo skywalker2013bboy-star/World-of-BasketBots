@@ -1,7 +1,7 @@
 import * as THREE from "../vendor/three.module.js";
 import { COURT } from "./arena.js";
 
-export const BALL_R = 0.145;
+export const BALL_R = 0.145 * 1.68; // ~1.68x larger, still fits the rim
 export const GRAVITY = -21.5;
 
 export class BasketballPhysics {
@@ -12,7 +12,32 @@ export class BasketballPhysics {
 
     this.group = new THREE.Group();
     this.mesh = ballTemplate.clone(true);
+    this.mesh.scale.setScalar(1.68);
+    this.mesh.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach((m) => {
+        if (m.color && m.color.getHex() < 0x222222) return; // keep existing black seam/outline
+        if (m.color) m.color.setHex(0xf97316); // bright orange ball
+      });
+    });
     this.group.add(this.mesh);
+    this.ballOutline = null;
+
+    this.floorRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.72, 1.05, 40),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false })
+    );
+    this.floorRing.rotation.x = -Math.PI / 2;
+    this.floorRing.position.y = 0.025;
+    scene.add(this.floorRing);
+    this.floorRingGlow = new THREE.Mesh(
+      new THREE.RingGeometry(0.40, 1.12, 40),
+      new THREE.MeshBasicMaterial({ color: 0xfb923c, side: THREE.DoubleSide, transparent: true, opacity: 0.38, depthWrite: false })
+    );
+    this.floorRingGlow.rotation.x = -Math.PI / 2;
+    this.floorRingGlow.position.y = 0.02;
+    scene.add(this.floorRingGlow);
     scene.add(this.group);
 
     // 3D Fire Ball Aura & Rising Flame Particles (Item 12: Ball ignites into roaring fire on dunk!)
@@ -293,8 +318,9 @@ export class BasketballPhysics {
       const sxz = 1 + this.squash * 0.14;
       this.mesh.scale.set(sxz, sy, sxz);
     } else {
-      this.mesh.scale.set(1, 1, 1);
+      this.mesh.scale.setScalar(1.68);
     }
+
 
     // Shockwave ring
     if (this.shockTimer > 0) {
@@ -439,6 +465,13 @@ export class BasketballPhysics {
 
   _updateShadowTrailAndFire(dt) {
     this.shadow.position.set(this.pos.x, 0.014, this.pos.z);
+    if (this.floorRing) {
+      this.floorRing.position.set(this.pos.x, 0.028, this.pos.z);
+      this.floorRingGlow.position.set(this.pos.x, 0.022, this.pos.z);
+      const pulse = 1 + Math.sin(performance.now() * 0.007) * 0.08;
+      this.floorRing.scale.setScalar(pulse);
+      this.floorRingGlow.scale.setScalar(pulse * 1.05);
+    }
     const s = Math.max(0.35, 1 - this.pos.y * 0.14);
     this.shadow.scale.setScalar(s);
     this.shadow.material.opacity = 0.34 * s;

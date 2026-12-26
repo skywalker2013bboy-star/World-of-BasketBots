@@ -673,17 +673,14 @@ class BasketBotsGame {
       () => { this.padButtons.shoot = true; this.handleShootDown(); },
       () => { this.padButtons.shoot = false; this.handleShootUp(); }
     );
-    mkAct("bb-btn-pass", "✋", "PASS", () => this.handlePass());
-    mkAct("bb-btn-call", "📣", "CALL", () => this.handleCallForPass());
-    this.btnCombo = mkAct("bb-btn-combo", "🏀", "DRIBBLE COMBO", () => this.handleCombo());
+    this.btnPass = mkAct("bb-btn-pass", "✋", "PASS", () => this.handlePass());
+    this.btnSpecial = mkAct("bb-btn-special", "⚡", "POWER", () => this.handleSpecial());
+    this.btnCombo = mkAct("bb-btn-combo", "🔀", "DRIBBLE COMBO", () => this.handleCombo());
     mkAct("bb-btn-sprint", "💨", "SPRINT",
       () => { this.padButtons.sprint = true; },
       () => { this.padButtons.sprint = false; }
     );
-    mkAct("bb-btn-steal", "🧤", "STEAL", () => this.handleSteal());
-    mkAct("bb-btn-block", "🛡️", "BLOCK", () => this.handleBlockJump());
-    mkAct("bb-btn-switch", "🔄", "SWITCH", () => this.handleSwitchOrScreen());
-    this.btnSpecial = mkAct("bb-btn-special", "⚡", "POWER", () => this.handleSpecial());
+    this.btnDefend = mkAct("bb-btn-defend", "🛡️", "DEFEND", () => this.handleDefend());
 
     this.pad.addToSlot("right", ab);
 
@@ -775,19 +772,19 @@ class BasketBotsGame {
       }
       if (this.state !== "playing") return;
 
-      if (code === "Space") this.handleShootDown();
-      else if (code === "KeyE" || code === "KeyX") this.handlePass();
+      if (code === "Space" || code === "KeyJ") this.handleShootDown();
+      else if (code === "KeyK" || code === "KeyX") this.handlePass();
       else if (code === "KeyG") this.handleCallForPass();
-      else if (code === "KeyC" || code === "KeyQ") this.handleCombo();
-      else if (code === "KeyF") this.handleSteal();
+      else if (code === "KeyL" || code === "KeyC" || code === "KeyQ") this.handleCombo();
+      else if (code === "KeyI" || code === "KeyF") this.handleDefend();
       else if (code === "KeyB") this.handleBlockJump();
       else if (code === "Tab") this.handleSwitchOrScreen();
-      else if (code === "KeyR" || code === "KeyV") this.handleSpecial();
+      else if (code === "KeyE" || code === "KeyR" || code === "KeyV") this.handleSpecial();
     });
 
     window.addEventListener("keyup", (e) => {
       this.keys.delete(e.code);
-      if (e.code === "Space") this.handleShootUp();
+      if (e.code === "Space" || e.code === "KeyJ") this.handleShootUp();
     });
   }
 
@@ -848,6 +845,8 @@ class BasketBotsGame {
         humanBotName: this.humanBot ? this.humanBot.name : null,
         passTargetId: this.currentPassTarget ? this.currentPassTarget.id : null,
         botCount: this.bots.length,
+        ballScale: this.ball && this.ball.mesh ? +this.ball.mesh.scale.x.toFixed(2) : 0,
+        botScale: this.humanBot && this.humanBot.model ? +this.humanBot.model.scale.x.toFixed(2) : 0,
         courtW: COURT.W,
         courtD: COURT.D,
         ballRotY: this.ball.mesh.rotation.y,
@@ -1373,6 +1372,36 @@ class BasketBotsGame {
     }
   }
 
+  handleDefend() {
+    if (this.state !== "playing") return;
+    const hb = this.humanBot;
+    const holder = this.ball.holder;
+    const opponentShot = this.ball.isShotInFlight || (holder && holder.team !== hb.team && (!holder.onGround || holder.animMode === "shoot" || holder.animMode === "dunk" || holder.animMode === "jump"));
+    if (opponentShot) {
+      this.handleBlockJump();
+      return;
+    }
+    if (holder && holder.team !== hb.team) {
+      const dist = Math.hypot(holder.pos.x - hb.pos.x, holder.pos.z - hb.pos.z);
+      if (dist < 3.4) {
+        this.handleSteal();
+        return;
+      }
+    }
+    this.handleSwitchOrScreen();
+  }
+
+  _syncOverlayActionLabels() {
+    if (!this.btnPass) return;
+    const holder = this.ball && this.ball.holder;
+    const teammateHasBall = holder && holder.team === "blue" && holder !== this.humanBot;
+    const ico = this.btnPass.querySelector(".bb-act-ico");
+    const lbl = this.btnPass.querySelector(".bb-act-lbl");
+    if (ico) ico.textContent = teammateHasBall ? "📣" : "✋";
+    if (lbl) lbl.textContent = teammateHasBall ? "CALL" : "PASS";
+    this.btnPass.setAttribute("aria-label", teammateHasBall ? "CALL" : "PASS");
+  }
+
   handleCallForPass() {
     if (this.state !== "playing") return;
     const hb = this.humanBot;
@@ -1768,6 +1797,7 @@ class BasketBotsGame {
       }
     }
 
+    document.body.classList.toggle("bb-playing", this.state === "playing" || this.state === "scored");
     if (this.state === "menu" || this.state === "charselect") {
       this._updateMenu(realDt);
     } else if (this.state === "intro_cutscene") {
@@ -1813,6 +1843,7 @@ class BasketBotsGame {
     this.scoredPauseTimer -= realDt;
     this.ball.update(dt, null);
     for (const b of this.bots) b.updateAnimation(dt, false, false, false);
+    this._syncOverlayActionLabels();
     this._updateGameplayCamera(realDt);
     if (this.scoredPauseTimer <= 0) {
       this.state = "playing";
@@ -2228,12 +2259,12 @@ class BasketBotsGame {
       desiredPos = new THREE.Vector3(this.ball.pos.x - 2.1, Math.max(2.4, this.ball.pos.y + 0.85), this.ball.pos.z + 3.6);
       desiredLook = new THREE.Vector3(this.ball.pos.x, Math.max(1.8, this.ball.pos.y), this.ball.pos.z);
     } else {
-      // High overhead / high-corner broadcast follow camera.
-      const corner = 6.5 + Math.sin(this.camOrbitPhase * 0.35) * 1.6;
+      // Closer high overhead / high-corner follow so bigger bots and ball stay readable.
+      const corner = 4.2 + Math.sin(this.camOrbitPhase * 0.35) * 0.8;
       desiredPos = new THREE.Vector3(
-        THREE.MathUtils.clamp(focusX * 0.72 + corner, -16, 18),
-        20.2,
-        16.8 + THREE.MathUtils.clamp(focusZ * 0.22, -2.2, 2.4)
+        THREE.MathUtils.clamp(focusX * 0.78 + corner, -14, 16),
+        14.6,
+        12.4 + THREE.MathUtils.clamp(focusZ * 0.18, -1.6, 1.8)
       );
       desiredLook = new THREE.Vector3(
         THREE.MathUtils.clamp(focusX, -16, 16),

@@ -925,6 +925,160 @@
       margin: 0 4px;
     }
     .bb-pill-btn.down { transform: translateY(1px); }
+
+    /* Fullscreen 3D viewport: drop the handheld shell and float translucent controls over the court. */
+    html, body.gsgp-page {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      overflow: hidden;
+      display: block;
+      background: #07101f;
+    }
+    #bb-host, .gsgp-device {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      max-width: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    .gsgp-topline, .gsgp-led-row, .gsgp-chin, .gsgp-speaker { display: none !important; }
+    .gsgp-bezel {
+      position: absolute !important;
+      inset: 0 !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    .gsgp-screen {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      aspect-ratio: auto !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    #bb-canvas {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+    }
+    body:not(.bb-playing) .gsgp-deck .gsgp-slot-left,
+    body:not(.bb-playing) .gsgp-deck .gsgp-slot-right { visibility: hidden; pointer-events: none; }
+    .gsgp-deck {
+      position: absolute !important;
+      inset: 0 !important;
+      height: auto !important;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .gsgp-slot-left {
+      position: absolute !important;
+      left: 18px !important;
+      bottom: 18px !important;
+      top: auto !important;
+      width: 132px !important;
+      height: 132px !important;
+      pointer-events: auto;
+    }
+    .gsgp-slot-right {
+      position: absolute !important;
+      right: 18px !important;
+      bottom: 16px !important;
+      left: auto !important;
+      top: auto !important;
+      width: 292px !important;
+      height: 196px !important;
+      pointer-events: auto;
+    }
+    .gsgp-slot-bottom {
+      position: fixed !important;
+      top: 12px !important;
+      right: 12px !important;
+      left: auto !important;
+      bottom: auto !important;
+      transform: none !important;
+      width: auto !important;
+      height: auto !important;
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+      z-index: 9;
+    }
+    .bb-joystick-base {
+      width: 124px;
+      height: 124px;
+      background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.22), rgba(15,23,42,0.28) 70%);
+      border: 3px solid rgba(255,255,255,0.78);
+      box-shadow: 0 0 0 2px rgba(8,12,22,0.35), inset 0 0 18px rgba(255,255,255,0.12);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .bb-joystick-nub {
+      background: radial-gradient(circle at 35% 30%, rgba(186,230,253,0.85), rgba(2,132,199,0.62));
+      border: 3px solid rgba(255,255,255,0.9);
+    }
+    .bb-ab-cluster {
+      display: grid;
+      grid-template-columns: repeat(3, 84px);
+      grid-template-rows: repeat(2, 84px);
+      gap: 13px;
+      width: 100%;
+      height: 100%;
+      justify-content: end;
+      align-content: end;
+    }
+    .bb-act-btn, .bb-btn-combo, .bb-btn-special {
+      position: relative !important;
+      left: auto !important;
+      right: auto !important;
+      top: auto !important;
+      width: 84px !important;
+      height: 84px !important;
+      border: 3px solid rgba(255,255,255,0.88);
+      background: rgba(15, 23, 42, 0.34) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 0 0 2px rgba(8,12,22,0.28), inset 0 1px 0 rgba(255,255,255,0.35);
+      color: #ffffff;
+    }
+    .bb-btn-shoot { background: rgba(249, 115, 22, 0.42) !important; border-color: #fdba74; }
+    .bb-btn-pass { background: rgba(14, 165, 233, 0.40) !important; border-color: #7dd3fc; }
+    .bb-btn-special { background: rgba(217, 70, 239, 0.40) !important; border-color: #f0abfc; }
+    .bb-btn-combo { background: rgba(139, 92, 246, 0.40) !important; border-color: #c4b5fd; }
+    .bb-btn-sprint { background: rgba(234, 179, 8, 0.42) !important; border-color: #fde047; color: #fff7cc; text-shadow: 0 1px 2px rgba(0,0,0,0.7); }
+    .bb-btn-defend { background: rgba(16, 185, 129, 0.40) !important; border-color: #6ee7b7; }
+    .bb-act-ico { font-size: 20px; }
+    .bb-act-lbl, .bb-btn-combo .bb-act-lbl { font-size: 9px; max-width: 74px; }
+    .bb-pill-btn {
+      padding: 4px 9px;
+      font-size: 9px;
+      background: rgba(8, 16, 32, 0.38);
+      border: 1.5px solid rgba(255,255,255,0.7);
+      backdrop-filter: blur(6px);
+      box-shadow: none;
+      margin: 0;
+    }
+    #bb-buff-diagram { display: none !important; }
+    #bb-charselect { overflow: hidden; }
+    .bb-cs-panel {
+      overflow: hidden !important;
+      max-height: 100%;
+      width: min(62%, 560px);
+    }
+    .bb-cs-footer { margin-top: auto; }
+
   </style>
 <style id="gs-madeby-splash-style">
 #gs-madeby-splash{position:fixed;inset:0;z-index:2147483647;background:#000;display:flex;align-items:center;justify-content:center;opacity:1}
@@ -1100,7 +1254,7 @@ setTimeout(done,20000);
       <div id="bb-callout">ANKLE BREAKER!!</div>
 
       <!-- ITEM 17: COMPACT DOCKED IN-GAME CLICKABLE POWER BUFF DIAGRAM (NO FULL-SCREEN OVERLAY!) -->
-      <div id="bb-buff-diagram">
+      <div id="bb-buff-diagram" class="hidden" hidden>
         <div id="bb-buff-strip" class="bb-buff-strip"></div>
         <div id="bb-buff-desc">⚡ LIGHTNING DASH: Electric cyan turbo burst and ankle-breaker aura.</div>
       </div>

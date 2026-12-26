@@ -57,11 +57,30 @@ with sync_playwright() as p:
       });
     }""")
     page.screenshot(path=os.path.join(SHOTS, "02_menu.png"))
+    canvas_box = page.evaluate("""() => {
+      const c = document.getElementById('bb-canvas').getBoundingClientRect();
+      const shell = document.querySelector('.gsgp-device');
+      const cs = shell ? getComputedStyle(shell) : null;
+      return { w: c.width, h: c.height, vw: window.innerWidth, vh: window.innerHeight, shellBg: cs ? cs.backgroundImage : "", pills: Array.from(document.querySelectorAll('.bb-pill-btn')).map(b => { const r = b.getBoundingClientRect(); return { t: b.textContent.trim(), x: r.x, y: r.y }; }) };
+    }""")
 
     # 2. Character Select & Custom Creator
     page.click("#bb-play-btn")
     time.sleep(0.45)
     cs_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
+    cs_layout = page.evaluate("""() => {
+      const tip = document.getElementById('bb-tipoff-btn').getBoundingClientRect();
+      const panel = document.querySelector('.bb-cs-panel');
+      const cards = document.querySelectorAll('.bb-roster-card').length;
+      const tabs = document.querySelectorAll('.bb-tab-btn').length;
+      return {
+        cards, tabs,
+        tipTop: tip.top, tipBottom: tip.bottom, tipLeft: tip.left, tipRight: tip.right,
+        vw: window.innerWidth, vh: window.innerHeight,
+        panelScroll: panel ? panel.scrollHeight - panel.clientHeight : 0,
+        pageScroll: document.documentElement.scrollHeight - window.innerHeight,
+      };
+    }""")
     page.screenshot(path=os.path.join(SHOTS, "02b_char_select.png"))
 
     # 3. 3-Beat Pre-Game Cutscene (Exterior -> Announcers -> Lineup + Randomized Trash Talk)
@@ -105,13 +124,15 @@ with sync_playwright() as p:
     after_pass_bot = page.evaluate("() => window.__BASKETBOTS__.getState().humanBotId")
     page.evaluate("() => window.__BASKETBOTS__.setAimDir(0, 0)")
 
-    # 6. Clickable In-Game Power Buff Diagram test (NO full-screen overlay!)
-    buff_rect = page.evaluate("() => { const r = document.getElementById('bb-buff-diagram').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; }")
+    buff_visible = page.evaluate("""() => {
+      const d = document.getElementById('bb-buff-diagram');
+      if (!d) return false;
+      const cs = getComputedStyle(d);
+      const r = d.getBoundingClientRect();
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 2 && r.height > 2;
+    }""")
     power_cards = page.evaluate("""() => Array.from(document.querySelectorAll('.bb-buff-card')).map(c => ({ id: c.dataset.buffId, text: c.textContent.trim() }))""")
-    second_power = power_cards[1]["id"] if len(power_cards) > 1 else power_cards[0]["id"]
-    page.click(f".bb-buff-card[data-buff-id='{second_power}']")
-    time.sleep(0.15)
-    buff_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
+    scales = page.evaluate("() => window.__BASKETBOTS__.getState()")
 
     quick_shot = page.evaluate("() => window.__BASKETBOTS__.triggerQuickShot()")
     time.sleep(0.25)
@@ -176,15 +197,18 @@ report = {
     "shot_follow": {"holder": shot_follow["holder"], "timeScale": shot_follow["timeScale"]},
     "combo_move": {"before": before_combo, "after": after_combo, "cd1": round(combo_cd_1, 2), "cd2": round(combo_cd_2, 2), "btn": combo_btn},
     "court_size": [play_state["courtW"], play_state["courtD"]],
+    "ball_scale": play_state.get("ballScale"),
+    "bot_scale": play_state.get("botScale"),
+    "cam_y": play_state.get("camPos", {}).get("y"),
+    "canvas": canvas_box,
+    "char_select": cs_layout,
+    "buff_visible": buff_visible,
     "win_target": play_state["winTarget"],
     "blue_spacing": play_state["blueSpacing"],
     "orange_spacing": play_state["orangeSpacing"],
     "dribble_bounces": play_state["dribbleBounceCount"],
     "intro_beats": [beat1_state["introBeat"], beat2_state["introBeat"], beat3_state["introBeat"]],
     "pass_targets": {"up": t_up, "down": t_down, "switched_to": after_pass_bot},
-    "buff_diagram_rect": buff_rect,
-    "active_buff_after_click": buff_state["activeBuffId"],
-    "spoken_buff_text": buff_state["lastSpokenText"],
     "ankle_cutscene": {"timer": round(ankle_state["ankleCutsceneTimer"], 2), "slipped": ankle_state["slippedCount"]},
     "dunk_charge": {"active": dunk_charge["chargeActive"], "isDunk": dunk_charge["chargeIsDunk"], "onFire": dunk_charge["ballOnFire"], "crowdState": dunk_charge["crowdState"]},
     "post_dunk": {"score": post_dunk["score"], "crowdState": post_dunk["crowdState"], "crowdJump": round(post_dunk["crowdMetrics"]["avgJumpY"], 2)},
@@ -196,8 +220,15 @@ print(json.dumps(report, indent=2))
 assert len(console_errors) == 0, f"Console errors: {console_errors}"
 assert len(page_errors) == 0, f"Page errors: {page_errors}"
 assert len(failed_requests) == 0, f"Failed requests: {failed_requests}"
-assert report["round_buttons_count"] == 9 and report["all_buttons_round"], f"Buttons not 9 round circles: {btn_info}"
+assert report["round_buttons_count"] == 6 and report["all_buttons_round"], f"Buttons not 6 round circles: {btn_info}"
+assert abs(canvas_box["w"] - canvas_box["vw"]) <= 2 and abs(canvas_box["h"] - canvas_box["vh"]) <= 2, f"Canvas not fullscreen: {canvas_box}"
+assert cs_layout["cards"] == 10 and cs_layout["tabs"] >= 2, f"Character select roster incomplete: {cs_layout}"
+assert cs_layout["tipTop"] >= 0 and cs_layout["tipBottom"] <= cs_layout["vh"] + 1 and cs_layout["tipLeft"] >= 0 and cs_layout["tipRight"] <= cs_layout["vw"] + 1, f"Tip Off not in viewport: {cs_layout}"
+assert cs_layout["panelScroll"] <= 2 and cs_layout["pageScroll"] <= 2, f"Character select requires scrolling: {cs_layout}"
+assert not buff_visible, "On-screen power cards should be removed during gameplay"
 assert report["court_size"] == [44, 26], f"Court not expanded: {report['court_size']}"
+assert report["ball_scale"] >= 1.6, f"Basketball not enlarged: {report['ball_scale']}"
+assert report["bot_scale"] >= 1.3, f"BasketBots not enlarged: {report['bot_scale']}"
 assert report["win_target"] == 21, "Win target must be 21"
 assert report["cloud_count"] >= 8, "Needs moving cel-shaded clouds"
 assert report["menu_clearance"] >= 0.42, f"Menu ball too close to head: {report['menu_clearance']}"
@@ -205,14 +236,11 @@ assert report["blue_spacing"]["min"] >= 2.0 and report["blue_spacing"]["avg"] >=
 assert report["orange_spacing"]["min"] >= 2.0 and report["orange_spacing"]["avg"] >= 5.0, f"Orange clumping: {report['orange_spacing']}"
 assert t_up != t_down and after_pass_bot == t_down, f"Intentional pass failed: {report['pass_targets']}"
 labels = report["button_labels"]
-assert "POWER" in labels and "DRIBBLE COMBO" in labels and "SPEC" not in labels and "COMBO" not in labels, f"Button labels wrong: {labels}"
+assert labels == ["SHOOT", "PASS", "POWER", "DRIBBLE COMBO", "SPRINT", "DEFEND"] or set(labels) == {"SHOOT", "PASS", "POWER", "DRIBBLE COMBO", "SPRINT", "DEFEND"}, f"Button labels wrong: {labels}"
 assert min(report["button_sizes"]) >= 64, f"Buttons not enlarged: {report['button_sizes']}"
 xs = [p[0] for p in report["button_positions"]]
 assert max(xs) - min(xs) >= 180, f"Buttons not spread out: {report['button_positions']}"
-assert len(power_cards) == 3, f"Expected 3 per-character powers: {power_cards}"
-assert all("MAGNET" not in c["text"].upper() and c["id"] != "magnet" for c in power_cards), f"Random magnet on Blue Bolt: {power_cards}"
-assert report["active_buff_after_click"] == second_power and len(report["spoken_buff_text"]) > 10, "Per-character power click failed"
-assert report["buff_diagram_rect"]["w"] < 520 and report["buff_diagram_rect"]["h"] < 180, f"Buff diagram too large: {buff_rect}"
+
 assert quick_shot["holder"] is None and quick_shot["shotInFlight"] and quick_shot["ballVy"] > 4, f"Quick shot dropped: {quick_shot}"
 assert quick_shot["shotCamTimer"] > 1.0, f"Shot camera not tracking: {quick_shot}"
 moved = ((after_combo["x"] - before_combo["x"]) ** 2 + (after_combo["z"] - before_combo["z"]) ** 2) ** 0.5

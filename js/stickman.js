@@ -330,6 +330,7 @@ export class StickmanBot {
     this.group = new THREE.Group();
     this.model = template.clone(true);
     this.mats = styleStickmanClone(this.model, this.scarfHex, this.accentHex, gradientMap);
+    this.model.scale.setScalar(1.35);
     this.group.add(this.model);
 
     // Grab articulated bone pivots created in Blender
@@ -367,10 +368,19 @@ export class StickmanBot {
       opacity: isHuman ? 0.96 : 0.72,
       depthWrite: false,
     });
-    this.ringMesh = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.66, 32), ringMat);
+    this.ringMesh = new THREE.Mesh(new THREE.RingGeometry(isHuman ? 0.62 : 0.50, isHuman ? 0.92 : 0.70, 36), ringMat);
     this.ringMesh.rotation.x = -Math.PI / 2;
     this.ringMesh.position.y = 0.02;
     this.group.add(this.ringMesh);
+
+    this.holderHalo = new THREE.Mesh(
+      new THREE.RingGeometry(0.78, 1.08, 36),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.0, depthWrite: false })
+    );
+    this.holderHalo.rotation.x = -Math.PI / 2;
+    this.holderHalo.position.y = 0.03;
+    this.holderHalo.visible = false;
+    this.group.add(this.holderHalo);
 
     // Item 4: Neon Green PASS TARGET floor ring + floating chevron sprite!
     const passRingMat = new THREE.MeshBasicMaterial({
@@ -416,7 +426,8 @@ export class StickmanBot {
     });
     this.nameTagSprite = new THREE.Sprite(this.nameTagMat);
     this.nameTagSprite.scale.set(1.92, 0.52, 1);
-    this.nameTagSprite.position.set(0, 2.38, 0);
+    this.nameTagSprite.position.set(0, 3.05, 0);
+    this.nameTagSprite.scale.set(2.35, 0.64, 1);
     this.group.add(this.nameTagSprite);
 
     // Shocked "!" sprite above head during slow-mo!
@@ -692,6 +703,11 @@ export class StickmanBot {
   }
 
   updateAnimation(dt, hasBall, isChargingShot, isDunking, dunkProgress = 0) {
+    if (this.holderHalo) {
+      this.holderHalo.visible = !!hasBall;
+      this.holderHalo.material.opacity = hasBall ? 0.82 + Math.sin(performance.now() * 0.008) * 0.14 : 0;
+      this.holderHalo.scale.setScalar(hasBall ? 1.05 + Math.sin(performance.now() * 0.006) * 0.08 : 1);
+    }
     this.group.position.set(this.pos.x, this.y, this.pos.z);
 
     if (this.comboTimer > 0) this.comboTimer = Math.max(0, this.comboTimer - dt);
@@ -745,6 +761,9 @@ export class StickmanBot {
     this.shadowMesh.scale.setScalar(shadowScale);
     this.shadowMesh.position.y = 0.012 - this.y;
     this.ringMesh.position.y = 0.02 - this.y;
+    if (this.holderHalo) {
+      this.holderHalo.position.y = 0.035 - this.y;
+    }
     this.passTargetMesh.position.y = 0.026 - this.y;
     this.auraMesh.position.y = 0.03 - this.y;
 
