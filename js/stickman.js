@@ -15,69 +15,74 @@ export function createToonGradient() {
   return tex;
 }
 
-// 10 Distinct Scarf-Variant BasketBots — each with their own unique Power-Up Special Move!
+export const TEAM_NAMES = {
+  blue: "COBALT COMETS",
+  orange: "SOLAR STRIKERS",
+};
+
+// Item 16: 10 Distinct Scarf-Variant BasketBots — every Power-Up has BOTH a clear Name AND Icon/Sign!
 export const ROSTER_BOTS = [
-  // BLUE SQUAD (0..4)
+  // COBALT COMETS (BLUE SQUAD 0..4)
   {
     key: "blue_bolt", team: "blue", name: "BLUE BOLT", role: "PG",
     scarf: 0x1d9bf0, scarfCss: "#1d9bf0", accent: 0xf9fafb, headStyle: "classic",
-    stats: { speed: 95, shot: 84, dunk: 78, def: 82 },
-    special: { id: "lightning_dash", name: "LIGHTNING DASH", desc: "Electric cyan turbo burst + ankle-breaker aura", color: 0x38bdf8 }
+    stats: { speed: 96, shot: 85, dunk: 78, def: 82 },
+    special: { id: "lightning_dash", icon: "⚡", name: "LIGHTNING DASH", desc: "Electric cyan turbo burst + ankle-breaker aura", color: 0x38bdf8 }
   },
   {
     key: "cyan_pulse", team: "blue", name: "CYAN PULSE", role: "SG",
     scarf: 0x06b6d4, scarfCss: "#06b6d4", accent: 0x67e8f9, headStyle: "visor",
-    stats: { speed: 84, shot: 96, dunk: 74, def: 80 },
-    special: { id: "zero_g_sniper", name: "ZERO-G SNIPER", desc: "Widened green sweet-spot + rainbow plasma 3PT", color: 0x22d3ee }
+    stats: { speed: 85, shot: 97, dunk: 75, def: 81 },
+    special: { id: "zero_g_sniper", icon: "🎯", name: "ZERO-G SNIPER", desc: "Widened green sweet-spot + plasma 3PT arc", color: 0x22d3ee }
   },
   {
     key: "cobalt_sky", team: "blue", name: "COBALT SKY", role: "SF",
     scarf: 0x3b82f6, scarfCss: "#3b82f6", accent: 0x93c5fd, headStyle: "headband",
-    stats: { speed: 88, shot: 82, dunk: 96, def: 84 },
-    special: { id: "meteor_dunk", name: "METEOR DUNK", desc: "Super-leap from deep straight into a fire slam!", color: 0x60a5fa }
+    stats: { speed: 90, shot: 82, dunk: 97, def: 85 },
+    special: { id: "meteor_dunk", icon: "☄️", name: "METEOR DUNK", desc: "Super-leap from deep straight into a fire slam!", color: 0x60a5fa }
   },
   {
     key: "indigo_phantom", team: "blue", name: "INDIGO PHANTOM", role: "PF",
     scarf: 0x6366f1, scarfCss: "#6366f1", accent: 0xc4b5fd, headStyle: "stars",
-    stats: { speed: 86, shot: 80, dunk: 88, def: 94 },
-    special: { id: "blink_spin", name: "BLINK SPIN", desc: "Phase-spin past defenders or magnetic ball-rip", color: 0x818cf8 }
+    stats: { speed: 87, shot: 81, dunk: 89, def: 95 },
+    special: { id: "blink_spin", icon: "🌀", name: "BLINK SPIN", desc: "Phase-spin past defenders or magnetic ball-rip", color: 0x818cf8 }
   },
   {
     key: "gold_titan", team: "blue", name: "GOLD TITAN", role: "C",
     scarf: 0xeab308, scarfCss: "#eab308", accent: 0xfef08a, headStyle: "headband",
-    stats: { speed: 76, shot: 76, dunk: 95, def: 96 },
-    special: { id: "shockwave_slam", name: "SHOCKWAVE SLAM", desc: "Golden shockwave knocks back defenders + rim power", color: 0xfacc15 }
+    stats: { speed: 78, shot: 77, dunk: 96, def: 97 },
+    special: { id: "shockwave_slam", icon: "💥", name: "SHOCKWAVE SLAM", desc: "Golden shockwave knocks back defenders + rim power", color: 0xfacc15 }
   },
-  // ORANGE SQUAD (5..9)
+  // SOLAR STRIKERS (ORANGE SQUAD 5..9)
   {
     key: "blaze_runner", team: "orange", name: "BLAZE RUNNER", role: "PG",
     scarf: 0xf97316, scarfCss: "#f97316", accent: 0xfdba74, headStyle: "headband",
-    stats: { speed: 94, shot: 85, dunk: 80, def: 80 },
-    special: { id: "inferno_cross", name: "INFERNO CROSS", desc: "Blazing double-crossover stumbles all defenders", color: 0xf97316 }
+    stats: { speed: 95, shot: 86, dunk: 81, def: 81 },
+    special: { id: "inferno_cross", icon: "🔥", name: "INFERNO CROSS", desc: "Blazing double-crossover stumbles all defenders", color: 0xf97316 }
   },
   {
     key: "crimson_viper", team: "orange", name: "CRIMSON VIPER", role: "SG",
     scarf: 0xef4444, scarfCss: "#ef4444", accent: 0xfca5a5, headStyle: "visor",
-    stats: { speed: 90, shot: 88, dunk: 82, def: 93 },
-    special: { id: "venom_steal", name: "VENOM STEAL", desc: "Wide-arc lunge strip + turbo breakaway burst", color: 0xef4444 }
+    stats: { speed: 91, shot: 89, dunk: 83, def: 94 },
+    special: { id: "venom_steal", icon: "🧲", name: "VENOM STEAL", desc: "Wide-arc lunge strip + turbo breakaway burst", color: 0xef4444 }
   },
   {
     key: "emerald_hawk", team: "orange", name: "EMERALD HAWK", role: "SF",
     scarf: 0x10b981, scarfCss: "#10b981", accent: 0x6ee7b7, headStyle: "stars",
-    stats: { speed: 88, shot: 84, dunk: 94, def: 88 },
-    special: { id: "skyline_leap", name: "SKYLINE LEAP", desc: "Gravity-defying super leap for dunks & blocks", color: 0x10b981 }
+    stats: { speed: 89, shot: 84, dunk: 95, def: 89 },
+    special: { id: "skyline_leap", icon: "🚀", name: "SKYLINE LEAP", desc: "Gravity-defying super leap for dunks & blocks", color: 0x10b981 }
   },
   {
     key: "rose_nova", team: "orange", name: "ROSE NOVA", role: "PF",
     scarf: 0xf43f5e, scarfCss: "#f43f5e", accent: 0xfda4af, headStyle: "visor",
-    stats: { speed: 85, shot: 95, dunk: 82, def: 83 },
-    special: { id: "starburst_fade", name: "STARBURST FADE", desc: "Unblockable high-arc fadeaway with hot hand", color: 0xf43f5e }
+    stats: { speed: 86, shot: 96, dunk: 83, def: 84 },
+    special: { id: "starburst_fade", icon: "⭐", name: "STARBURST FADE", desc: "Unblockable high-arc fadeaway with hot hand", color: 0xf43f5e }
   },
   {
     key: "violet_apex", team: "orange", name: "VIOLET APEX", role: "C",
     scarf: 0xa855f7, scarfCss: "#a855f7", accent: 0xd8b4fe, headStyle: "classic",
-    stats: { speed: 78, shot: 79, dunk: 93, def: 95 },
-    special: { id: "gravity_well", name: "GRAVITY WELL", desc: "Magnetic rebound pull + defender pushback", color: 0xa855f7 }
+    stats: { speed: 80, shot: 80, dunk: 94, def: 96 },
+    special: { id: "gravity_well", icon: "🪐", name: "GRAVITY WELL", desc: "Magnetic rebound pull + defender pushback", color: 0xa855f7 }
   },
 ];
 
@@ -116,10 +121,10 @@ export const CUSTOM_HEAD_STYLES = [
 ];
 
 export const CUSTOM_ARCHETYPES = {
-  balanced:     { label: "Balanced",     stats: { speed: 86, shot: 86, dunk: 86, def: 86 } },
-  speedster:    { label: "Speedster",    stats: { speed: 97, shot: 82, dunk: 80, def: 85 } },
-  sharpshooter: { label: "Sharpshooter", stats: { speed: 83, shot: 98, dunk: 74, def: 82 } },
-  dunker:       { label: "Sky Dunker",   stats: { speed: 88, shot: 76, dunk: 98, def: 86 } },
+  balanced:     { label: "Balanced",     stats: { speed: 88, shot: 88, dunk: 88, def: 88 } },
+  speedster:    { label: "Speedster",    stats: { speed: 98, shot: 83, dunk: 81, def: 86 } },
+  sharpshooter: { label: "Sharpshooter", stats: { speed: 85, shot: 99, dunk: 75, def: 83 } },
+  dunker:       { label: "Sky Dunker",   stats: { speed: 90, shot: 78, dunk: 99, def: 87 } },
 };
 
 const CUSTOM_STORAGE_KEY = "basketbots_custom_v1";
@@ -146,7 +151,6 @@ export function saveCustomBot(cfg) {
   } catch (_) {}
 }
 
-// Shared cel-shaded "!" shock pop-up texture
 let _shockTex = null;
 function getShockTexture() {
   if (_shockTex) return _shockTex;
@@ -154,7 +158,6 @@ function getShockTexture() {
   c.width = 128;
   c.height = 128;
   const ctx = c.getContext("2d");
-  // Comic starburst
   ctx.fillStyle = "#facc15";
   ctx.strokeStyle = "#090d16";
   ctx.lineWidth = 8;
@@ -169,7 +172,6 @@ function getShockTexture() {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-
   ctx.fillStyle = "#090d16";
   ctx.font = "900 66px Impact, sans-serif";
   ctx.textAlign = "center";
@@ -179,75 +181,116 @@ function getShockTexture() {
   return _shockTex;
 }
 
+let _passTargetTex = null;
+function getPassTargetTexture() {
+  if (_passTargetTex) return _passTargetTex;
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 96;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#16a34a";
+  ctx.strokeStyle = "#052e16";
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.roundRect(14, 10, 228, 62, 30);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 32px system-ui, Segoe UI, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("▼ PASS", 128, 42);
+  _passTargetTex = new THREE.CanvasTexture(c);
+  _passTargetTex.colorSpace = THREE.SRGBColorSpace;
+  return _passTargetTex;
+}
+
+function makeNameTagTexture(name, team, isHuman) {
+  const c = document.createElement("canvas");
+  c.width = 360;
+  c.height = 96;
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  const bg = isHuman ? "#facc15" : (team === "blue" ? "#0284c7" : "#ea580c");
+  const border = isHuman ? "#090d16" : (team === "blue" ? "#bae6fd" : "#fed7aa");
+  const ink = isHuman ? "#090d16" : "#ffffff";
+
+  ctx.fillStyle = bg;
+  ctx.strokeStyle = "#060911";
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.roundRect(14, 12, 332, 64, 32);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(19, 17, 322, 54, 27);
+  ctx.stroke();
+
+  const tag = isHuman ? "★ YOU ▼ " + name : name + (team === "blue" ? " • BLUE" : " • OPP");
+  ctx.fillStyle = ink;
+  ctx.font = "900 26px system-ui, Segoe UI, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(tag.slice(0, 20), 180, 45);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function styleStickmanClone(root, scarfHex, accentHex, gradientMap) {
-  const scarfMat = new THREE.MeshToonMaterial({
-    color: new THREE.Color(scarfHex),
-    gradientMap,
-  });
-  const headMat = new THREE.MeshToonMaterial({
-    color: 0xf9fafb,
-    gradientMap,
-  });
-  const accentMat = new THREE.MeshToonMaterial({
-    color: new THREE.Color(accentHex || 0xf9fafb),
-    gradientMap,
-  });
-  const bodyMat = new THREE.MeshStandardMaterial({
-    color: 0x0b0e14,
-    roughness: 0.22,
-    metalness: 0.18,
-  });
-  const outlineMat = new THREE.MeshBasicMaterial({
-    color: 0x080a0f,
-    side: THREE.FrontSide,
-  });
+  const scarfMat = new THREE.MeshToonMaterial({ color: new THREE.Color(scarfHex), gradientMap });
+  const headMat = new THREE.MeshToonMaterial({ color: 0xf9fafb, gradientMap });
+  const handMat = new THREE.MeshToonMaterial({ color: new THREE.Color(accentHex || 0xf9fafb), gradientMap });
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0b0e14, roughness: 0.24, metalness: 0.14 });
+  const outlineMat = new THREE.MeshBasicMaterial({ color: 0x06080d, side: THREE.FrontSide });
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x06080d });
 
   root.traverse((obj) => {
     if (!obj.isMesh) return;
-    const matName = obj.material ? obj.material.name || "" : "";
-    const objName = obj.name || "";
-    if (matName.includes("Outline") || objName.includes("Outline") || matName.includes("Eye") || objName.includes("Eye")) {
+    const matName = obj.material?.name || "";
+    const n = obj.name || "";
+    if (matName.includes("Outline") || n.includes("Outline")) {
       obj.material = outlineMat;
       obj.castShadow = false;
-      obj.receiveShadow = false;
-    } else if (matName.includes("Scarf") || objName.includes("Scarf")) {
+    } else if (matName.includes("Eye") || n.includes("Eye")) {
+      obj.material = eyeMat;
+    } else if (matName.includes("Scarf") || n.includes("Scarf")) {
       obj.material = scarfMat;
       obj.castShadow = true;
-      obj.receiveShadow = false;
-    } else if (matName.includes("HandWhite") || objName.includes("RightHandOrb")) {
-      obj.material = accentMat;
+    } else if (matName.includes("HandWhite") || n.includes("HandOrb")) {
+      obj.material = handMat;
       obj.castShadow = true;
-      obj.receiveShadow = false;
-    } else if (matName.includes("Head") || objName.includes("HeadSphere")) {
+    } else if (matName.includes("Head") || n.includes("HeadSphere")) {
       obj.material = headMat;
       obj.castShadow = true;
-      obj.receiveShadow = false;
     } else {
       obj.material = bodyMat;
       obj.castShadow = true;
-      obj.receiveShadow = false;
     }
+    obj.receiveShadow = true;
   });
 
-  return { scarfMat, accentMat, headMat, bodyMat };
+  return { scarfMat, handMat, bodyMat, outlineMat, headMat };
 }
 
 export function styleBasketball(ballScene, gradientMap) {
-  const orangeMat = new THREE.MeshToonMaterial({
-    color: 0xf96a14,
-    gradientMap,
-  });
-  const blackMat = new THREE.MeshBasicMaterial({
-    color: 0x0a0c10,
-    side: THREE.FrontSide,
-  });
+  const orangeMat = new THREE.MeshToonMaterial({ color: 0xf97316, gradientMap });
+  const seamMat = new THREE.MeshBasicMaterial({ color: 0x0a0d14 });
+  const outlineMat = new THREE.MeshBasicMaterial({ color: 0x080a0f, side: THREE.FrontSide });
 
   ballScene.traverse((obj) => {
     if (!obj.isMesh) return;
-    const n = (obj.name || "") + " " + (obj.material?.name || "");
-    if (n.includes("Seam") || n.includes("Outline")) {
-      obj.material = blackMat;
+    const n = obj.name || "";
+    if (n.includes("Outline")) {
+      obj.material = outlineMat;
       obj.castShadow = false;
+    } else if (n.includes("Seam")) {
+      obj.material = seamMat;
     } else {
       obj.material = orangeMat;
       obj.castShadow = true;
@@ -279,7 +322,7 @@ export class StickmanBot {
     this.scarfHex = info.scarf;
     this.accentHex = info.accent || 0xf9fafb;
     this.headStyle = info.headStyle || "classic";
-    this.stats = info.stats || { speed: 85, shot: 85, dunk: 85, def: 85 };
+    this.stats = info.stats || { speed: 88, shot: 86, dunk: 86, def: 86 };
     this.special = info.special || ROSTER_BOTS[0].special;
     this.isHuman = isHuman;
     this.gradientMap = gradientMap;
@@ -298,9 +341,11 @@ export class StickmanBot {
     this.rightArm = this.model.getObjectByName("RightArm");
     this.leftLeg = this.model.getObjectByName("LeftLeg");
     this.rightLeg = this.model.getObjectByName("RightLeg");
-    this.rightHandOrb = this.model.getObjectByName("RightHandOrb");
 
-    this.baseHipsY = this.hips ? this.hips.position.y : 0.88;
+    this.baseHipsY = this.hips ? this.hips.position.y : 0.78;
+
+    // Item 3: Upgrade all 4 limbs into true multi-joint articulated basketball rigs (knees + elbows + white orb hands!)
+    this._buildArticulatedLimbs();
 
     // Head accessory container (Visor, Headband, Star Eyes)
     this.headAccessoryGroup = new THREE.Group();
@@ -308,34 +353,48 @@ export class StickmanBot {
     this._buildHeadAccessory(this.headStyle);
 
     // Ground contact shadow
-    const shadowGeo = new THREE.CircleGeometry(0.46, 20);
-    const shadowMat = new THREE.MeshBasicMaterial({
-      color: 0x05070c,
-      transparent: true,
-      opacity: 0.38,
-      depthWrite: false,
-    });
-    this.shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
+    const shadowMat = new THREE.MeshBasicMaterial({ color: 0x05070c, transparent: true, opacity: 0.4, depthWrite: false });
+    this.shadowMesh = new THREE.Mesh(new THREE.CircleGeometry(0.48, 22), shadowMat);
     this.shadowMesh.rotation.x = -Math.PI / 2;
     this.shadowMesh.position.y = 0.012;
     this.group.add(this.shadowMesh);
 
-    // Floor indicator ring (team color, brighter/gold for controlled human bot)
-    const ringGeo = new THREE.RingGeometry(0.44, 0.56, 28);
+    // Item 1: Bright glowing team floor ring (Gold for controlled bot, Electric Blue for Blue, Fiery Orange for Opp!)
     const ringMat = new THREE.MeshBasicMaterial({
-      color: team === "blue" ? 0x38bdf8 : 0xf97316,
+      color: isHuman ? 0xfacc15 : (team === "blue" ? 0x38bdf8 : 0xf97316),
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: isHuman ? 0.92 : 0.32,
+      opacity: isHuman ? 0.96 : 0.72,
       depthWrite: false,
     });
-    this.ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    this.ringMesh = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.66, 32), ringMat);
     this.ringMesh.rotation.x = -Math.PI / 2;
-    this.ringMesh.position.y = 0.018;
+    this.ringMesh.position.y = 0.02;
     this.group.add(this.ringMesh);
 
+    // Item 4: Neon Green PASS TARGET floor ring + floating chevron sprite!
+    const passRingMat = new THREE.MeshBasicMaterial({
+      color: 0x22c55e,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.95,
+      depthWrite: false,
+    });
+    this.passTargetMesh = new THREE.Mesh(new THREE.RingGeometry(0.68, 0.92, 32), passRingMat);
+    this.passTargetMesh.rotation.x = -Math.PI / 2;
+    this.passTargetMesh.position.y = 0.026;
+    this.passTargetMesh.visible = false;
+    this.group.add(this.passTargetMesh);
+
+    this.passTargetSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: getPassTargetTexture(), transparent: true, depthTest: false })
+    );
+    this.passTargetSprite.scale.set(1.35, 0.52, 1);
+    this.passTargetSprite.position.set(0, 2.88, 0);
+    this.passTargetSprite.visible = false;
+    this.group.add(this.passTargetSprite);
+
     // Special Move Aura Ring
-    const auraGeo = new THREE.RingGeometry(0.58, 0.86, 32);
     const auraMat = new THREE.MeshBasicMaterial({
       color: this.special.color || 0x38bdf8,
       side: THREE.DoubleSide,
@@ -344,23 +403,28 @@ export class StickmanBot {
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
-    this.auraMesh = new THREE.Mesh(auraGeo, auraMat);
+    this.auraMesh = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.94, 32), auraMat);
     this.auraMesh.rotation.x = -Math.PI / 2;
-    this.auraMesh.position.y = 0.028;
+    this.auraMesh.position.y = 0.03;
     this.group.add(this.auraMesh);
 
-    // Call-for-pass pulse ring
-    this.callPulseTimer = 0;
-
-    // Shocked "!" sprite above head during slow-mo!
-    const shockMat = new THREE.SpriteMaterial({
-      map: getShockTexture(),
+    // Item 1: Crisp floating 3D Name & Team Tag Sprite directly above head!
+    this.nameTagMat = new THREE.SpriteMaterial({
+      map: makeNameTagTexture(this.name, this.team, this.isHuman),
       transparent: true,
       depthTest: false,
     });
-    this.shockSprite = new THREE.Sprite(shockMat);
-    this.shockSprite.scale.set(0.68, 0.68, 1);
-    this.shockSprite.position.set(0, 2.55, 0);
+    this.nameTagSprite = new THREE.Sprite(this.nameTagMat);
+    this.nameTagSprite.scale.set(1.92, 0.52, 1);
+    this.nameTagSprite.position.set(0, 2.38, 0);
+    this.group.add(this.nameTagSprite);
+
+    // Shocked "!" sprite above head during slow-mo!
+    this.shockSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: getShockTexture(), transparent: true, depthTest: false })
+    );
+    this.shockSprite.scale.set(0.72, 0.72, 1);
+    this.shockSprite.position.set(0, 2.85, 0);
     this.shockSprite.visible = false;
     this.group.add(this.shockSprite);
 
@@ -375,399 +439,546 @@ export class StickmanBot {
 
     // Animation & action state
     this.animMode = "idle";
+    this.isDefending = false;
     this.stridePhase = Math.random() * Math.PI * 2;
     this.dribblePhase = 0;
     this.dribbleHand = 1; // +1 right, -1 left
+    this.comboType = "crossover";
     this.comboTimer = 0;
-    this.comboDuration = 0.42;
-    this.comboType = "";
-    this.comboWindowTimer = 0; // timing window to chain next dribble move!
-    this.comboChain = 0;
+    this.comboDuration = 0.36;
     this.actionTimer = 0;
     this.stunTimer = 0;
-    this.stealCooldown = 0;
-
-    // Item 15: Plant-and-pivot & Defender slip/ankle-breaker state
     this.pivotTimer = 0;
     this.pivotSign = 1;
     this.slipTimer = 0;
     this.slipDir = 1;
-
-    // Item 10: Shock pose state during slow-mo
     this.shockTimer = 0;
-    this.shockFocusPos = new THREE.Vector3();
-
-    // Special Move active timer
+    this.shockLookAt = new THREE.Vector3();
     this.specialTimer = 0;
+    this.stealCooldown = 0;
+    this.callPulseTimer = 0;
+    this.hudVisible = true;
+    this.isPassTarget = false;
 
-    // Temp vectors
-    this._handWorld = new THREE.Vector3();
+    this._worldHand = new THREE.Vector3();
+    this._worldLeftHand = new THREE.Vector3();
+  }
+
+  _buildArticulatedLimbs() {
+    const bodyMat = this.mats.bodyMat;
+    const handMat = this.mats.handMat;
+    const outMat = this.mats.outlineMat;
+
+    const makeLimbSeg = (r, len) => {
+      const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 12), bodyMat);
+      m.position.y = -len * 0.5;
+      m.castShadow = true;
+      return m;
+    };
+
+    const makeHandOrb = (r) => {
+      const g = new THREE.Group();
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), handMat);
+      orb.castShadow = true;
+      const out = new THREE.Mesh(new THREE.SphereGeometry(r + 0.018, 16, 12), new THREE.MeshBasicMaterial({ color: 0x06080d, side: THREE.BackSide }));
+      g.add(orb, out);
+      return g;
+    };
+
+    // Rebuild LeftArm & RightArm with Shoulder -> UpperArm -> Elbow -> Forearm -> White Orb Hand!
+    const buildArm = (armPivot, isRight) => {
+      if (!armPivot) return { elbow: null, handOrb: null };
+      while (armPivot.children.length) armPivot.remove(armPivot.children[0]);
+      armPivot.add(makeLimbSeg(0.042, 0.24));
+      const elbow = new THREE.Group();
+      elbow.position.set(0, -0.25, 0);
+      armPivot.add(elbow);
+      elbow.add(makeLimbSeg(0.040, 0.24));
+      const handOrb = makeHandOrb(isRight ? 0.092 : 0.076);
+      handOrb.position.set(0, -0.27, 0);
+      elbow.add(handOrb);
+      return { elbow, handOrb };
+    };
+
+    const lArmRig = buildArm(this.leftArm, false);
+    const rArmRig = buildArm(this.rightArm, true);
+    this.leftElbow = lArmRig.elbow;
+    this.rightElbow = rArmRig.elbow;
+    this.leftHandOrb = lArmRig.handOrb;
+    this.rightHandOrb = rArmRig.handOrb;
+
+    // Rebuild LeftLeg & RightLeg with Hip -> UpperThigh -> Knee -> LowerShin -> Rounded Pill Foot!
+    const buildLeg = (legPivot) => {
+      if (!legPivot) return { knee: null };
+      while (legPivot.children.length) legPivot.remove(legPivot.children[0]);
+      legPivot.add(makeLimbSeg(0.048, 0.34));
+      const knee = new THREE.Group();
+      knee.position.set(0, -0.36, 0);
+      legPivot.add(knee);
+      knee.add(makeLimbSeg(0.044, 0.34));
+      const foot = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.14, 6, 10), bodyMat);
+      foot.rotation.x = Math.PI / 2;
+      foot.position.set(0, -0.36, 0.065);
+      foot.castShadow = true;
+      knee.add(foot);
+      return { knee };
+    };
+
+    this.leftKnee = buildLeg(this.leftLeg).knee;
+    this.rightKnee = buildLeg(this.rightLeg).knee;
   }
 
   _buildHeadAccessory(style) {
-    while (this.headAccessoryGroup.children.length > 0) {
+    while (this.headAccessoryGroup.children.length) {
       this.headAccessoryGroup.remove(this.headAccessoryGroup.children[0]);
     }
     this.headStyle = style || "classic";
     if (style === "visor") {
       const visor = new THREE.Mesh(
-        new THREE.BoxGeometry(0.42, 0.13, 0.22),
-        new THREE.MeshToonMaterial({ color: this.accentHex || 0x38bdf8, gradientMap: this.gradientMap })
+        new THREE.BoxGeometry(0.46, 0.11, 0.14),
+        new THREE.MeshBasicMaterial({ color: this.scarfHex })
       );
-      visor.position.set(0, 0.04, 0.20);
-      const rim = new THREE.Mesh(
-        new THREE.BoxGeometry(0.45, 0.16, 0.18),
-        new THREE.MeshBasicMaterial({ color: 0x090d16 })
+      visor.position.set(0, 0.34, 0.31);
+      const trim = new THREE.Mesh(
+        new THREE.BoxGeometry(0.50, 0.15, 0.11),
+        new THREE.MeshBasicMaterial({ color: 0x06080d })
       );
-      rim.position.set(0, 0.04, 0.18);
-      this.headAccessoryGroup.add(rim, visor);
+      trim.position.set(0, 0.34, 0.29);
+      this.headAccessoryGroup.add(trim, visor);
     } else if (style === "headband") {
       const band = new THREE.Mesh(
-        new THREE.TorusGeometry(0.245, 0.042, 8, 24),
-        new THREE.MeshToonMaterial({ color: this.scarfHex, gradientMap: this.gradientMap })
+        new THREE.TorusGeometry(0.345, 0.044, 8, 24),
+        new THREE.MeshBasicMaterial({ color: this.scarfHex })
       );
       band.rotation.x = Math.PI / 2;
-      band.position.set(0, 0.14, 0);
-      // Trailing headband tail
-      const tail = new THREE.Mesh(
-        new THREE.BoxGeometry(0.08, 0.04, 0.26),
-        new THREE.MeshToonMaterial({ color: this.scarfHex, gradientMap: this.gradientMap })
-      );
-      tail.position.set(0.05, 0.12, -0.32);
-      tail.rotation.x = -0.25;
-      this.headAccessoryGroup.add(band, tail);
+      band.position.set(0, 0.48, 0);
+      this.headAccessoryGroup.add(band);
     } else if (style === "stars") {
       const starMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-      [-0.095, 0.095].forEach((sx) => {
-        const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.058, 0), starMat);
-        star.position.set(sx, 0.04, 0.245);
-        star.scale.set(1, 1, 0.5);
+      [-0.10, 0.10].forEach((sx) => {
+        const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.055, 0), starMat);
+        star.position.set(sx, 0.34, 0.35);
         this.headAccessoryGroup.add(star);
       });
     }
   }
 
+  refreshNameTag() {
+    if (this.nameTagMat.map) this.nameTagMat.map.dispose();
+    this.nameTagMat.map = makeNameTagTexture(this.name, this.team, this.isHuman);
+    this.nameTagMat.needsUpdate = true;
+  }
+
+  setHudVisible(flag) {
+    this.hudVisible = flag;
+    this.nameTagSprite.visible = flag;
+    this.ringMesh.visible = flag;
+    if (!flag) {
+      this.passTargetMesh.visible = false;
+      this.passTargetSprite.visible = false;
+    }
+  }
+
+  setPassTarget(flag) {
+    this.isPassTarget = flag;
+    this.passTargetMesh.visible = flag && this.hudVisible;
+    this.passTargetSprite.visible = flag && this.hudVisible;
+  }
+
   applyCustomization(cfg) {
-    if (cfg.name) this.name = String(cfg.name).toUpperCase().slice(0, 14);
+    if (cfg.name) this.name = cfg.name;
     if (cfg.scarf != null) {
       this.scarfHex = cfg.scarf;
-      if (this.mats && this.mats.scarfMat) {
-        this.mats.scarfMat.color.setHex(cfg.scarf);
-      }
+      this.mats.scarfMat.color.setHex(cfg.scarf);
     }
     if (cfg.accent != null) {
       this.accentHex = cfg.accent;
-      if (this.mats && this.mats.accentMat) {
-        this.mats.accentMat.color.setHex(cfg.accent);
-      }
+      this.mats.handMat.color.setHex(cfg.accent);
     }
-    if (cfg.headStyle) {
-      this._buildHeadAccessory(cfg.headStyle);
-    }
-    if (cfg.stats) {
-      this.stats = { ...cfg.stats };
-    }
+    if (cfg.headStyle) this._buildHeadAccessory(cfg.headStyle);
+    if (cfg.stats) this.stats = { ...cfg.stats };
     if (cfg.special) {
       this.special = cfg.special;
-      this.auraMesh.material.color.setHex(cfg.special.color || this.scarfHex);
+      this.auraMesh.material.color.setHex(cfg.special.color || 0x38bdf8);
     }
+    this.refreshNameTag();
   }
 
   setHuman(flag) {
     this.isHuman = flag;
-    this.ringMesh.material.opacity = flag ? 0.96 : 0.30;
-    this.ringMesh.material.color.setHex(
-      flag ? 0x38bdf8 : (this.team === "blue" ? 0x0ea5e9 : 0xf97316)
-    );
-    this.ringMesh.scale.setScalar(flag ? 1.18 : 0.95);
+    this.ringMesh.material.color.setHex(flag ? 0xfacc15 : (this.team === "blue" ? 0x38bdf8 : 0xf97316));
+    this.ringMesh.material.opacity = flag ? 0.96 : 0.72;
+    this.ringMesh.scale.setScalar(flag ? 1.15 : 1.0);
+    this.refreshNameTag();
   }
 
   triggerCombo(type = "crossover") {
     this.comboType = type;
-    this.comboDuration = type === "spin360" ? 0.46 : 0.36;
+    this.comboDuration = type === "behindBack" ? 0.42 : 0.36;
     this.comboTimer = this.comboDuration;
-    this.comboWindowTimer = this.comboDuration + 0.32; // timing window to chain next move!
     this.dribbleHand *= -1;
+    this.animMode = "combo";
   }
 
   triggerPivot(sign = 1) {
-    this.pivotTimer = 0.20;
-    this.pivotSign = sign >= 0 ? 1 : -1;
+    this.pivotTimer = 0.24;
+    this.pivotSign = sign;
   }
 
   triggerSlip(awayDir = 1) {
-    this.slipTimer = 0.78;
-    this.stunTimer = Math.max(this.stunTimer, 0.72);
-    this.slipDir = awayDir >= 0 ? 1 : -1;
+    this.slipTimer = 0.85;
+    this.slipDir = awayDir;
+    this.animMode = "slip";
   }
 
-  triggerShock(focusPos, duration = 0.55) {
+  triggerShock(focusPos, duration = 0.65) {
     this.shockTimer = Math.max(this.shockTimer, duration);
-    this.shockFocusPos.copy(focusPos);
+    if (focusPos) this.shockLookAt.copy(focusPos);
   }
 
-  triggerSpecialVisual(duration = 4.2) {
-    this.specialTimer = duration;
-    this.auraMesh.material.color.setHex(this.special.color || this.scarfHex);
+  triggerSpecialVisual(duration = 4.5) {
+    this.specialTimer = Math.max(this.specialTimer, duration);
   }
 
   getRightHandWorldPos() {
     this.group.updateMatrixWorld(true);
     if (this.rightHandOrb) {
-      this.rightHandOrb.getWorldPosition(this._handWorld);
-      return this._handWorld;
+      this.rightHandOrb.getWorldPosition(this._worldHand);
+      return this._worldHand;
     }
-    this._handWorld.set(this.pos.x, this.y + 1.5, this.pos.z);
-    return this._handWorld;
+    return this._worldHand.set(this.pos.x, this.y + 1.1, this.pos.z);
   }
 
   getLeftHandWorldPos() {
     this.group.updateMatrixWorld(true);
-    if (this.leftArm) {
-      this.leftArm.getWorldPosition(this._handWorld);
-      this._handWorld.y -= 0.48;
-      return this._handWorld;
+    if (this.leftHandOrb) {
+      this.leftHandOrb.getWorldPosition(this._worldLeftHand);
+      return this._worldLeftHand;
     }
-    this._handWorld.set(this.pos.x, this.y + 1.2, this.pos.z);
-    return this._handWorld;
+    return this._worldLeftHand.set(this.pos.x, this.y + 1.1, this.pos.z);
+  }
+
+  // Item 14: Dedicated Menu Hero Pose — Right arm cleanly extended OUT to the side/front
+  // spinning the 3D basketball on the white orb hand, completely clear of the head!
+  poseMenuSpin(time) {
+    this.group.position.set(this.pos.x, this.y, this.pos.z);
+    this.group.rotation.set(0, this.yaw, 0);
+    if (!this.hips) return;
+
+    const bob = Math.sin(time * 3.0) * 0.03;
+    this.hips.position.y = this.baseHipsY - 0.06 + bob;
+    this.torso.rotation.set(0.06, -0.18, -0.05);
+    this.head.rotation.set(-0.04, 0.22, 0.04);
+
+    // Athletic relaxed wide stance with slight knee bend
+    this.leftLeg.rotation.set(-0.18, 0, 0.14);
+    if (this.leftKnee) this.leftKnee.rotation.set(0.32, 0, 0);
+    this.rightLeg.rotation.set(0.14, 0, -0.14);
+    if (this.rightKnee) this.rightKnee.rotation.set(0.24, 0, 0);
+
+    // Right arm extended cleanly OUT to the right (+X) and slightly forward (+Z), elbow slightly flexed upward!
+    // Hand orb ends up at approx (+0.52, 1.38, +0.26) — far clear of the head!
+    this.rightArm.rotation.set(-0.28, 0, 1.52 + Math.sin(time * 4.5) * 0.04);
+    if (this.rightElbow) this.rightElbow.rotation.set(-0.45, 0, 0.42);
+
+    // Left arm resting cool on hip / balance out to left
+    this.leftArm.rotation.set(0.18, 0, -0.52);
+    if (this.leftElbow) this.leftElbow.rotation.set(-0.85, 0, 0);
+
+    if (this.scarf) {
+      this.scarf.rotation.x = 0.14 + Math.sin(time * 3.4) * 0.08;
+      this.scarf.rotation.z = Math.cos(time * 2.8) * 0.08;
+    }
   }
 
   updateAnimation(dt, hasBall, isChargingShot, isDunking, dunkProgress = 0) {
-    if (this.stealCooldown > 0) this.stealCooldown = Math.max(0, this.stealCooldown - dt);
-    if (this.stunTimer > 0) this.stunTimer = Math.max(0, this.stunTimer - dt);
+    this.group.position.set(this.pos.x, this.y, this.pos.z);
+
+    if (this.comboTimer > 0) this.comboTimer = Math.max(0, this.comboTimer - dt);
     if (this.actionTimer > 0) this.actionTimer = Math.max(0, this.actionTimer - dt);
+    if (this.stunTimer > 0) this.stunTimer = Math.max(0, this.stunTimer - dt);
     if (this.pivotTimer > 0) this.pivotTimer = Math.max(0, this.pivotTimer - dt);
     if (this.slipTimer > 0) this.slipTimer = Math.max(0, this.slipTimer - dt);
     if (this.shockTimer > 0) this.shockTimer = Math.max(0, this.shockTimer - dt);
     if (this.specialTimer > 0) this.specialTimer = Math.max(0, this.specialTimer - dt);
+    if (this.stealCooldown > 0) this.stealCooldown = Math.max(0, this.stealCooldown - dt);
     if (this.callPulseTimer > 0) this.callPulseTimer = Math.max(0, this.callPulseTimer - dt);
-    if (this.comboWindowTimer > 0) {
-      this.comboWindowTimer = Math.max(0, this.comboWindowTimer - dt);
-      if (this.comboWindowTimer === 0) this.comboChain = 0;
-    }
 
-    // Sync world transform
-    this.group.position.set(this.pos.x, this.y, this.pos.z);
-
-    // Handle combo spin rotation smoothly
-    let spinOffset = 0;
-    if (this.comboTimer > 0) {
-      this.comboTimer = Math.max(0, this.comboTimer - dt);
-      const p = 1 - this.comboTimer / this.comboDuration;
-      if (this.comboType === "spin360") {
-        spinOffset = p * Math.PI * 2;
-      } else if (this.comboType === "behindBack") {
-        spinOffset = Math.sin(p * Math.PI) * 0.85 * this.dribbleHand;
-      } else if (this.comboType === "betweenLegs") {
-        spinOffset = Math.sin(p * Math.PI) * 0.55 * this.dribbleHand;
-      }
-    }
-
-    // Plant-and-pivot crisp torso/root twist
-    const pivotTwist = this.pivotTimer > 0 ? Math.sin((this.pivotTimer / 0.20) * Math.PI) * 0.52 * this.pivotSign : 0;
-    // Defender wrong-way slip twist
-    const slipTwist = this.slipTimer > 0 ? Math.sin((this.slipTimer / 0.78) * Math.PI) * 1.15 * this.slipDir : 0;
-
-    this.model.rotation.y = this.yaw + spinOffset + pivotTwist + slipTwist;
-
-    // Ground shadow stays on floor y=0 regardless of jump height
-    this.shadowMesh.position.y = -this.y + 0.012;
-    const airScale = Math.max(0.45, 1 - this.y * 0.22);
-    this.shadowMesh.scale.setScalar(airScale);
-    this.ringMesh.position.y = -this.y + 0.018;
-
-    // Call-for-pass ring pulse
+    // Pulse gold ring for controlled bot & neon green ring for pass target
+    const tNow = performance.now() * 0.008;
     if (this.callPulseTimer > 0) {
-      const p = 1 - this.callPulseTimer / 0.55;
-      this.ringMesh.scale.setScalar(1.2 + Math.sin(p * Math.PI) * 0.65);
-      this.ringMesh.material.color.setHex(0xfacc15);
-    } else if (this.isHuman) {
-      this.ringMesh.scale.setScalar(1.18);
       this.ringMesh.material.color.setHex(0x38bdf8);
+      this.ringMesh.scale.setScalar(1.2 + Math.sin(tNow * 3) * 0.25);
+    } else if (this.isHuman) {
+      this.ringMesh.scale.setScalar(1.12 + Math.sin(tNow) * 0.09);
+    }
+    if (this.isPassTarget && this.hudVisible) {
+      const p = 1.0 + Math.sin(tNow * 1.8) * 0.14;
+      this.passTargetMesh.scale.setScalar(p);
+      this.passTargetSprite.position.y = 2.88 + Math.sin(tNow * 1.8) * 0.1;
     }
 
     // Special Move Aura Ring
-    this.auraMesh.position.y = -this.y + 0.028;
     if (this.specialTimer > 0) {
-      const pulse = 1 + Math.sin(performance.now() * 0.014) * 0.16;
-      this.auraMesh.scale.setScalar(pulse);
-      this.auraMesh.material.opacity = Math.min(0.85, this.specialTimer * 0.6);
+      this.auraMesh.material.opacity = 0.58 + Math.sin(tNow * 1.6) * 0.26;
+      this.auraMesh.scale.setScalar(1.05 + Math.sin(tNow * 1.8) * 0.16);
       this.auraMesh.rotation.z += dt * 4.5;
     } else {
       this.auraMesh.material.opacity = 0;
     }
 
-    // Shocked "!" comic sprite visibility
-    if (this.shockTimer > 0 && !isChargingShot && !isDunking) {
-      this.shockSprite.visible = true;
-      this.shockSprite.position.y = 2.48 + Math.sin(performance.now() * 0.025) * 0.08;
+    this.shockSprite.visible = this.shockTimer > 0;
+
+    // Spin & yaw handling
+    const spinOffset = (this.comboTimer > 0 && this.comboType === "behindBack")
+      ? (1 - this.comboTimer / this.comboDuration) * Math.PI * 2 * this.dribbleHand
+      : (this.pivotTimer > 0 ? Math.sin((this.pivotTimer / 0.24) * Math.PI) * 0.65 * this.pivotSign : 0);
+
+    if (this.shockTimer > 0) {
+      const lookYaw = Math.atan2(this.shockLookAt.x - this.pos.x, this.shockLookAt.z - this.pos.z);
+      this.group.rotation.y = lookYaw;
     } else {
-      this.shockSprite.visible = false;
+      this.group.rotation.y = this.yaw + spinOffset;
     }
+
+    const shadowScale = Math.max(0.45, 1.0 - this.y * 0.16);
+    this.shadowMesh.scale.setScalar(shadowScale);
+    this.shadowMesh.position.y = 0.012 - this.y;
+    this.ringMesh.position.y = 0.02 - this.y;
+    this.passTargetMesh.position.y = 0.026 - this.y;
+    this.auraMesh.position.y = 0.03 - this.y;
 
     if (!this.hips) return;
 
-    // 1. MENU HERO POSE: Iconic cel-shaded stickman spinning basketball on raised right hand!
-    if (this.animMode === "menuSpin") {
-      this.stridePhase += dt * 2.2;
-      const sway = Math.sin(this.stridePhase) * 0.04;
-      this.hips.position.y = this.baseHipsY + Math.sin(this.stridePhase * 2) * 0.02;
-      this.torso.rotation.set(0.06, 0.16, -0.05 + sway);
-      this.head.rotation.set(-0.08, -0.10, sway * 0.5);
-      this.rightArm.rotation.set(-Math.PI * 0.96, 0.12, -0.16);
-      this.leftArm.rotation.set(0.28, 0.15, 0.42);
-      this.leftLeg.rotation.set(-0.14, 0, 0.16);
-      this.rightLeg.rotation.set(0.16, 0, -0.14);
-      if (this.scarf) {
-        this.scarf.rotation.x = 0.08 + Math.sin(this.stridePhase * 1.6) * 0.06;
-        this.scarf.rotation.z = Math.cos(this.stridePhase * 1.4) * 0.08;
+    const speed = Math.hypot(this.vel.x, this.vel.z);
+    const moveRatio = Math.min(1, speed / 9.2);
+
+    // 1. SHOCKED POSE during slow-mo shot/dunk!
+    if (this.shockTimer > 0) {
+      this.hips.position.y = this.baseHipsY - 0.12;
+      this.torso.rotation.set(-0.22, 0, Math.sin(tNow * 3) * 0.06);
+      this.head.rotation.set(-0.22, 0, 0);
+      this.leftArm.rotation.set(-2.35, 0, 0.35);
+      this.rightArm.rotation.set(-2.35, 0, -0.35);
+      if (this.leftElbow) this.leftElbow.rotation.set(-1.35, 0, 0);
+      if (this.rightElbow) this.rightElbow.rotation.set(-1.35, 0, 0);
+      this.leftLeg.rotation.set(-0.35, 0, 0.22);
+      this.rightLeg.rotation.set(-0.35, 0, -0.22);
+      if (this.leftKnee) this.leftKnee.rotation.set(0.68, 0, 0);
+      if (this.rightKnee) this.rightKnee.rotation.set(0.68, 0, 0);
+      return;
+    }
+
+    // 2. ANKLE-BREAKER TRIP / STUMBLE POSE (Item 22!)
+    if (this.slipTimer > 0) {
+      const p = Math.min(1, this.slipTimer / 0.85);
+      this.hips.position.y = this.baseHipsY - 0.34 * p;
+      this.torso.rotation.set(-0.55 * p, 0, 0.65 * this.slipDir * p);
+      this.head.rotation.set(0.28 * p, 0, -0.3 * this.slipDir * p);
+      this.leftArm.rotation.set(-1.85, 0, 0.95);
+      this.rightArm.rotation.set(-1.45, 0, -0.95);
+      if (this.leftElbow) this.leftElbow.rotation.set(-0.3, 0, 0);
+      if (this.rightElbow) this.rightElbow.rotation.set(-0.3, 0, 0);
+      this.leftLeg.rotation.set(-0.92 * p, 0, 0.42);
+      this.rightLeg.rotation.set(0.55 * p, 0, -0.42);
+      if (this.leftKnee) this.leftKnee.rotation.set(0.45, 0, 0);
+      if (this.rightKnee) this.rightKnee.rotation.set(0.95, 0, 0);
+      return;
+    }
+
+    // 3. OVERHEAD TOMAHAWK / TWO-HAND DUNK WINDUP & SLAM!
+    if (isDunking) {
+      const windup = Math.sin(Math.min(1, dunkProgress) * Math.PI);
+      this.hips.position.y = this.baseHipsY + 0.08;
+      this.torso.rotation.set(-0.36 * windup + 0.28 * dunkProgress, 0, 0);
+      this.head.rotation.set(0.14, 0, 0);
+      const armRot = -Math.PI * (0.98 - dunkProgress * 0.48);
+      this.rightArm.rotation.set(armRot, 0, -0.22);
+      this.leftArm.rotation.set(armRot * 0.85, 0, 0.28);
+      if (this.rightElbow) this.rightElbow.rotation.set(-0.45 * (1 - dunkProgress), 0, 0);
+      if (this.leftElbow) this.leftElbow.rotation.set(-0.55 * (1 - dunkProgress), 0, 0);
+      // Tucked high knees in flight!
+      this.leftLeg.rotation.set(-0.85 * windup, 0, 0.16);
+      this.rightLeg.rotation.set(-0.62 * windup, 0, -0.16);
+      if (this.leftKnee) this.leftKnee.rotation.set(1.25 * windup, 0, 0);
+      if (this.rightKnee) this.rightKnee.rotation.set(1.10 * windup, 0, 0);
+      if (this.scarf) this.scarf.rotation.x = 0.65;
+      return;
+    }
+
+    // 4. JUMP-SHOT COIL & HIGH RELEASE FOLLOW-THROUGH!
+    if (isChargingShot || (this.animMode === "shoot" && this.actionTimer > 0)) {
+      const coiled = isChargingShot;
+      this.hips.position.y = this.baseHipsY + (coiled ? -0.18 : 0.06);
+      this.torso.rotation.set(coiled ? 0.18 : -0.12, 0, 0);
+      this.head.rotation.set(-0.18, 0, 0);
+      if (coiled) {
+        this.rightArm.rotation.set(-1.95, 0, -0.14);
+        if (this.rightElbow) this.rightElbow.rotation.set(-1.35, 0, 0);
+        this.leftArm.rotation.set(-1.82, 0, 0.28);
+        if (this.leftElbow) this.leftElbow.rotation.set(-1.15, 0, 0);
+        this.leftLeg.rotation.set(-0.48, 0, 0.12);
+        this.rightLeg.rotation.set(-0.48, 0, -0.12);
+        if (this.leftKnee) this.leftKnee.rotation.set(0.95, 0, 0);
+        if (this.rightKnee) this.rightKnee.rotation.set(0.95, 0, 0);
+      } else {
+        // High goose-neck follow-through!
+        this.rightArm.rotation.set(-2.65, 0, -0.08);
+        if (this.rightElbow) this.rightElbow.rotation.set(-0.15, 0, 0);
+        this.leftArm.rotation.set(-1.95, 0, 0.24);
+        if (this.leftElbow) this.leftElbow.rotation.set(-0.55, 0, 0);
+        this.leftLeg.rotation.set(0.12, 0, 0.08);
+        this.rightLeg.rotation.set(0.12, 0, -0.08);
+        if (this.leftKnee) this.leftKnee.rotation.set(0.18, 0, 0);
+        if (this.rightKnee) this.rightKnee.rotation.set(0.18, 0, 0);
       }
       return;
     }
 
-    // 2. SLOW-MO RUN-UP DUNK POSE!
-    if (isDunking) {
-      const cockBack = Math.sin(Math.min(1, dunkProgress * 1.35) * Math.PI * 0.5);
-      this.hips.position.y = this.baseHipsY + 0.08;
-      this.torso.rotation.set(0.32 * cockBack, -0.22, -0.12);
-      this.head.rotation.set(-0.18, 0.1, 0);
-      this.rightArm.rotation.set(-Math.PI * (0.85 + 0.25 * cockBack), 0, -0.26);
-      this.leftArm.rotation.set(0.55, 0, 0.65);
-      this.leftLeg.rotation.set(-0.62, 0, 0.12);
-      this.rightLeg.rotation.set(0.52, 0, -0.10);
-      if (this.scarf) this.scarf.rotation.x = 0.52;
+    // 5. CHEST PASS PUSH!
+    if (this.animMode === "pass" && this.actionTimer > 0) {
+      this.hips.position.y = this.baseHipsY - 0.1;
+      this.torso.rotation.set(0.24, 0, 0);
+      this.rightArm.rotation.set(-1.42, 0, -0.18);
+      this.leftArm.rotation.set(-1.42, 0, 0.18);
+      if (this.rightElbow) this.rightElbow.rotation.set(-0.12, 0, 0);
+      if (this.leftElbow) this.leftElbow.rotation.set(-0.12, 0, 0);
+      this.leftLeg.rotation.set(-0.35, 0, 0.12);
+      this.rightLeg.rotation.set(0.32, 0, -0.12);
+      if (this.leftKnee) this.leftKnee.rotation.set(0.55, 0, 0);
+      if (this.rightKnee) this.rightKnee.rotation.set(0.45, 0, 0);
       return;
     }
 
-    // 3. SLOW-MO CHARGED JUMP SHOT POSE!
-    if (isChargingShot) {
-      this.hips.position.y = this.baseHipsY - 0.12;
-      this.torso.rotation.set(-0.08, 0.14, 0);
-      this.head.rotation.set(-0.22, 0, 0);
-      this.rightArm.rotation.set(-Math.PI * 0.78, 0.15, -0.16);
-      this.leftArm.rotation.set(-Math.PI * 0.68, -0.2, 0.24);
-      this.leftLeg.rotation.set(-0.34, 0, 0.10);
-      this.rightLeg.rotation.set(0.24, 0, -0.10);
-      if (this.scarf) this.scarf.rotation.x = 0.18;
+    // 6. CELEBRATION JUMP (Score / Win Cutscene!)
+    if (this.animMode === "celebrate" && this.actionTimer > 0) {
+      const hop = Math.abs(Math.sin(tNow * 2.2 + this.index)) * 0.42;
+      this.hips.position.y = this.baseHipsY + hop;
+      this.torso.rotation.set(-0.12, 0, Math.sin(tNow * 2 + this.index) * 0.12);
+      this.rightArm.rotation.set(-2.75, 0, -0.35 + Math.sin(tNow * 3 + this.index) * 0.28);
+      this.leftArm.rotation.set(-2.75, 0, 0.35 - Math.sin(tNow * 3 + this.index) * 0.28);
+      if (this.rightElbow) this.rightElbow.rotation.set(-0.25, 0, 0);
+      if (this.leftElbow) this.leftElbow.rotation.set(-0.25, 0, 0);
+      this.leftLeg.rotation.set(-0.28 * hop, 0, 0.18);
+      this.rightLeg.rotation.set(-0.28 * hop, 0, -0.18);
+      if (this.leftKnee) this.leftKnee.rotation.set(0.55 * hop, 0, 0);
+      if (this.rightKnee) this.rightKnee.rotation.set(0.55 * hop, 0, 0);
       return;
     }
 
-    // 4. SHOCKED POSE (nearby players during slow-mo shot/dunk!)
-    if (this.shockTimer > 0) {
-      // Snap toward shooter!
-      const dx = this.shockFocusPos.x - this.pos.x;
-      const dz = this.shockFocusPos.z - this.pos.z;
-      this.model.rotation.y = Math.atan2(dx, dz);
-      const jitter = Math.sin(performance.now() * 0.04) * 0.08;
-      this.hips.position.y = this.baseHipsY - 0.10;
-      this.torso.rotation.set(-0.22, 0, jitter);
-      this.head.rotation.set(-0.32, 0, -jitter);
-      // Hands fly up to head / wide-open shock!
-      this.rightArm.rotation.set(-Math.PI * 0.88, 0.35, -0.55);
-      this.leftArm.rotation.set(-Math.PI * 0.88, -0.35, 0.55);
-      this.leftLeg.rotation.set(-0.28, 0, 0.24);
-      this.rightLeg.rotation.set(0.24, 0, -0.24);
-      if (this.scarf) this.scarf.rotation.x = 0.35;
+    // 7. BLOCK JUMP!
+    if (this.animMode === "block" && this.actionTimer > 0) {
+      this.hips.position.y = this.baseHipsY + 0.06;
+      this.torso.rotation.set(-0.1, 0, 0);
+      this.rightArm.rotation.set(-2.95, 0, -0.18);
+      this.leftArm.rotation.set(-2.85, 0, 0.18);
+      if (this.rightElbow) this.rightElbow.rotation.set(-0.1, 0, 0);
+      if (this.leftElbow) this.leftElbow.rotation.set(-0.1, 0, 0);
+      this.leftLeg.rotation.set(0.18, 0, 0.12);
+      this.rightLeg.rotation.set(0.18, 0, -0.12);
+      if (this.leftKnee) this.leftKnee.rotation.set(0.32, 0, 0);
+      if (this.rightKnee) this.rightKnee.rotation.set(0.32, 0, 0);
       return;
     }
 
-    // 5. DEFENDER ANKLE-BREAKER SLIP / WRONG-WAY STUMBLE POSE!
-    if (this.slipTimer > 0) {
-      const p = this.slipTimer / 0.78;
-      const wobble = Math.sin(p * Math.PI * 5) * 0.28;
-      this.hips.position.y = this.baseHipsY - 0.24 * Math.sin(p * Math.PI);
-      this.torso.rotation.set(-0.32 * p, 0, 0.42 * this.slipDir * p + wobble * 0.3);
-      this.head.rotation.set(0.18, 0, -0.35 * this.slipDir * p);
-      this.leftArm.rotation.set(-0.9 + wobble, 0, 0.95);
-      this.rightArm.rotation.set(-0.9 - wobble, 0, -0.95);
-      this.leftLeg.rotation.set(-0.55 * p, 0, 0.38);
-      this.rightLeg.rotation.set(0.62 * p, 0, -0.38);
-      if (this.scarf) this.scarf.rotation.x = 0.48;
-      return;
-    }
+    // 8. VELOCITY-MATCHED BASKETBALL LOCOMOTION (Idle Bounce / Walk / Hustle Jog / Full Sprint / Defensive Slide / Dribble Crouch!)
+    const strideFreq = speed > 0.35 ? (4.5 + speed * 1.45) : 3.2;
+    this.stridePhase += dt * strideFreq;
+    if (hasBall) this.dribblePhase += dt * (8.5 + speed * 0.7);
 
-    // 6. AIRBORNE JUMP / BLOCK / REBOUND POSE
-    if (!this.onGround && this.y > 0.12) {
-      this.hips.position.y = this.baseHipsY;
-      this.torso.rotation.set(-0.08, 0, 0);
-      this.rightArm.rotation.set(-Math.PI * 0.88, 0, -0.22);
-      this.leftArm.rotation.set(-Math.PI * 0.78, 0, 0.22);
-      this.leftLeg.rotation.set(0.25, 0, 0.08);
-      this.rightLeg.rotation.set(-0.25, 0, -0.08);
-      if (this.scarf) this.scarf.rotation.x = 0.35;
-      return;
-    }
+    const crouchDrop = this.isDefending ? 0.19 : (hasBall ? 0.14 : (0.04 + moveRatio * 0.06));
+    const strideBounce = speed > 0.35 ? Math.abs(Math.sin(this.stridePhase)) * 0.095 * moveRatio : Math.sin(this.stridePhase) * 0.025;
+    this.hips.position.y = this.baseHipsY - crouchDrop + strideBounce;
 
-    // 7. FLUID GROUND-AWARE RUNNING, PLANT-AND-PIVOT, DRIBBLING & COMBOS!
-    const speed = Math.hypot(this.vel.x, this.vel.z);
-    const moveRatio = Math.min(1, speed / 8.8);
-    // Acceleration dot facing -> lean forward on accel, lean back on hard brake!
-    const fx = Math.sin(this.yaw);
-    const fz = Math.cos(this.yaw);
-    const ax = (this.vel.x - this.prevVel.x) / Math.max(0.008, dt);
-    const az = (this.vel.z - this.prevVel.z) / Math.max(0.008, dt);
-    const fwdAccel = THREE.MathUtils.clamp((ax * fx + az * fz) * 0.014, -0.22, 0.26);
-    this.prevVel.copy(this.vel);
-
-    // True ground-coupled stride frequency (zero ice skating when slow/stopped!)
-    const strideRate = speed > 0.25 ? (speed * 1.48) : 0.8;
-    this.stridePhase += dt * strideRate;
-    this.dribblePhase += dt * (4.8 + moveRatio * 4.4);
-
-    const legAmp = speed > 0.25 ? (0.18 + moveRatio * 0.74) : 0.02;
-    const legSwing = Math.sin(this.stridePhase) * legAmp;
-    const bob = speed > 0.25 ? Math.abs(Math.cos(this.stridePhase)) * 0.075 * moveRatio : Math.sin(this.stridePhase * 2) * 0.012;
-
-    // Plant-and-pivot dip + crouch for between-the-legs combo
-    const pivotDip = this.pivotTimer > 0 ? Math.sin((this.pivotTimer / 0.20) * Math.PI) * 0.16 : 0;
-    const comboCrouch = (this.comboTimer > 0 && this.comboType === "betweenLegs") ? 0.18 : 0;
-
-    this.hips.position.y = this.baseHipsY + bob - pivotDip - comboCrouch - (this.stunTimer > 0 ? 0.14 : 0);
-
+    // Articulated leg stride with real knee flexion!
     if (this.pivotTimer > 0) {
-      // Visible planted pivot foot & athletic knee bend!
-      this.leftLeg.rotation.set(-0.42 * this.pivotSign, 0, 0.18);
-      this.rightLeg.rotation.set(0.45 * this.pivotSign, 0, -0.18);
+      // Planted foot + snappy twist pivot!
+      this.leftLeg.rotation.set(-0.48 * this.pivotSign, 0, 0.24);
+      this.rightLeg.rotation.set(0.42 * this.pivotSign, 0, -0.24);
+      if (this.leftKnee) this.leftKnee.rotation.set(0.82, 0, 0);
+      if (this.rightKnee) this.rightKnee.rotation.set(0.75, 0, 0);
     } else if (this.comboTimer > 0 && this.comboType === "betweenLegs") {
       // Wide scissor stride for between-the-legs dribble!
-      this.leftLeg.rotation.set(-0.68, 0, 0.22);
-      this.rightLeg.rotation.set(0.68, 0, -0.22);
+      this.leftLeg.rotation.set(-0.78, 0, 0.26);
+      this.rightLeg.rotation.set(0.62, 0, -0.26);
+      if (this.leftKnee) this.leftKnee.rotation.set(0.95, 0, 0);
+      if (this.rightKnee) this.rightKnee.rotation.set(0.65, 0, 0);
+    } else if (this.isDefending && !hasBall) {
+      // Wide low bent-knee Defensive Slide Stance!
+      const shuffle = Math.sin(this.stridePhase) * 0.24 * Math.max(0.3, moveRatio);
+      this.leftLeg.rotation.set(-0.45 + shuffle, 0, 0.34);
+      this.rightLeg.rotation.set(-0.45 - shuffle, 0, -0.34);
+      if (this.leftKnee) this.leftKnee.rotation.set(0.92, 0, 0);
+      if (this.rightKnee) this.rightKnee.rotation.set(0.92, 0, 0);
+    } else if (speed > 0.4) {
+      // Athletic basketball walk / hustle jog / full sprint with high knee drive!
+      const swingAmp = 0.35 + moveRatio * 0.65;
+      const lHip = Math.sin(this.stridePhase) * swingAmp - (hasBall ? 0.22 : 0.08);
+      const rHip = Math.sin(this.stridePhase + Math.PI) * swingAmp - (hasBall ? 0.22 : 0.08);
+      const lKneeBend = Math.max(0.28, (hasBall ? 0.52 : 0.25) + Math.max(0, -Math.cos(this.stridePhase)) * (0.65 + moveRatio * 0.55));
+      const rKneeBend = Math.max(0.28, (hasBall ? 0.52 : 0.25) + Math.max(0, Math.cos(this.stridePhase)) * (0.65 + moveRatio * 0.55));
+      this.leftLeg.rotation.set(lHip, 0, 0.10);
+      this.rightLeg.rotation.set(rHip, 0, -0.10);
+      if (this.leftKnee) this.leftKnee.rotation.set(lKneeBend, 0, 0);
+      if (this.rightKnee) this.rightKnee.rotation.set(rKneeBend, 0, 0);
     } else {
-      this.leftLeg.rotation.set(legSwing, 0, 0.06);
-      this.rightLeg.rotation.set(-legSwing, 0, -0.06);
+      // Athletic triple-threat / ready stance (never stiff straight sticks!)
+      const bend = hasBall ? 0.62 : 0.36;
+      this.leftLeg.rotation.set(-bend * 0.55, 0, 0.16);
+      this.rightLeg.rotation.set(-bend * 0.45, 0, -0.16);
+      if (this.leftKnee) this.leftKnee.rotation.set(bend, 0, 0);
+      if (this.rightKnee) this.rightKnee.rotation.set(bend * 0.92, 0, 0);
     }
 
-    const leanX = 0.08 + moveRatio * 0.24 + fwdAccel + (this.comboTimer > 0 ? 0.16 : 0);
+    // Torso crouch & lean
+    const leanX = (this.isDefending ? 0.28 : (hasBall ? 0.24 : 0.10)) + moveRatio * 0.24 + (this.comboTimer > 0 ? 0.14 : 0);
     const swayZ = (this.comboType === "crossover" && this.comboTimer > 0)
-      ? Math.sin((1 - this.comboTimer / this.comboDuration) * Math.PI) * 0.36 * this.dribbleHand
+      ? Math.sin((1 - this.comboTimer / this.comboDuration) * Math.PI) * 0.38 * this.dribbleHand
       : (this.pivotTimer > 0 ? 0.22 * this.pivotSign : 0);
     this.torso.rotation.set(leanX, 0, swayZ);
     this.head.rotation.set(-leanX * 0.52, 0, -swayZ * 0.4);
 
+    // Articulated arms with real elbow bend!
     if (hasBall) {
-      const pump = Math.sin(this.dribblePhase) * 0.34;
+      const pump = Math.sin(this.dribblePhase) * 0.36;
       if (this.dribbleHand >= 0) {
-        this.rightArm.rotation.set(-0.62 + pump, 0, -0.22);
-        this.leftArm.rotation.set(-0.42 - legSwing * 0.35, 0, 0.28);
+        this.rightArm.rotation.set(-0.55 + pump, 0, -0.26);
+        if (this.rightElbow) this.rightElbow.rotation.set(-0.75 - pump * 0.55, 0, 0);
+        // Off-arm extended out protecting the ball!
+        this.leftArm.rotation.set(-0.52, 0, 0.68);
+        if (this.leftElbow) this.leftElbow.rotation.set(-1.05, 0, 0);
       } else {
-        this.leftArm.rotation.set(-0.62 + pump, 0, 0.22);
-        this.rightArm.rotation.set(-0.42 + legSwing * 0.35, 0, -0.28);
+        this.leftArm.rotation.set(-0.55 + pump, 0, 0.26);
+        if (this.leftElbow) this.leftElbow.rotation.set(-0.75 - pump * 0.55, 0, 0);
+        this.rightArm.rotation.set(-0.52, 0, -0.68);
+        if (this.rightElbow) this.rightElbow.rotation.set(-1.05, 0, 0);
       }
     } else if (this.animMode === "steal" && this.actionTimer > 0) {
-      this.rightArm.rotation.set(-1.38, 0, -0.15);
-      this.leftArm.rotation.set(0.3, 0, 0.25);
-    } else if (this.animMode === "celebrate" && this.actionTimer > 0) {
-      this.rightArm.rotation.set(-Math.PI * 0.92, 0, -0.35);
-      this.leftArm.rotation.set(-Math.PI * 0.92, 0, 0.35);
+      this.rightArm.rotation.set(-1.45, 0, -0.18);
+      if (this.rightElbow) this.rightElbow.rotation.set(-0.22, 0, 0);
+      this.leftArm.rotation.set(0.3, 0, 0.35);
+      if (this.leftElbow) this.leftElbow.rotation.set(-0.8, 0, 0);
+    } else if (this.isDefending) {
+      // Arms spread wide actively contesting passing & shooting lanes!
+      const wave = Math.sin(this.stridePhase) * 0.16;
+      this.leftArm.rotation.set(-0.65 + wave, 0, 1.05);
+      this.rightArm.rotation.set(-0.65 - wave, 0, -1.05);
+      if (this.leftElbow) this.leftElbow.rotation.set(-0.72, 0, 0);
+      if (this.rightElbow) this.rightElbow.rotation.set(-0.72, 0, 0);
     } else {
-      this.leftArm.rotation.set(-legSwing * 0.78 - 0.15, 0, 0.14);
-      this.rightArm.rotation.set(legSwing * 0.78 - 0.15, 0, -0.14);
+      // Athletic pumping sprint arms with 90-degree bent elbows!
+      const armSwing = Math.sin(this.stridePhase) * (0.28 + moveRatio * 0.72);
+      this.leftArm.rotation.set(-armSwing - 0.18, 0, 0.16);
+      this.rightArm.rotation.set(armSwing - 0.18, 0, -0.16);
+      const elbowFlex = -0.65 - moveRatio * 0.65;
+      if (this.leftElbow) this.leftElbow.rotation.set(elbowFlex, 0, 0);
+      if (this.rightElbow) this.rightElbow.rotation.set(elbowFlex, 0, 0);
     }
 
     // Dynamic scarf flutter trailing with velocity!
     if (this.scarf) {
-      this.scarf.rotation.x = 0.08 + moveRatio * 0.44 + Math.sin(this.stridePhase * 1.5) * 0.08;
-      this.scarf.rotation.z = Math.cos(this.stridePhase) * 0.12 * moveRatio;
+      this.scarf.rotation.x = 0.08 + moveRatio * 0.52 + Math.sin(this.stridePhase * 1.5) * 0.1;
+      this.scarf.rotation.z = Math.cos(this.stridePhase) * 0.14 * moveRatio;
     }
   }
 }

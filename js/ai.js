@@ -1,118 +1,45 @@
-import * as THREE from "../vendor/three.module.js";
 import { COURT } from "./arena.js";
 
+// Strict non-overlapping 5-role anchors scaled for the expanded 36m x 20m court!
+// Pairwise spacing between all 5 roles is 6.5m–16m so teammates NEVER clump.
 const PLAY_SETS = {
-  "fiveOut": [
-    {
-      "x": 4.2,
-      "z": 0
-    },
-    {
-      "x": 7.4,
-      "z": -5.8
-    },
-    {
-      "x": 7.4,
-      "z": 5.8
-    },
-    {
-      "x": 11.4,
-      "z": -6.3
-    },
-    {
-      "x": 11.4,
-      "z": 6.3
-    }
+  fiveOut: [
+    { x: 4.5,  z: 0.0  }, // PG: Top of Key
+    { x: 8.6,  z: -8.2 }, // SG: Left Wing
+    { x: 8.6,  z: 8.2  }, // SF: Right Wing
+    { x: 14.4, z: -8.4 }, // PF: Left Corner
+    { x: 14.4, z: 8.4  }, // C:  Right Corner
   ],
-  "wingCut": [
-    {
-      "x": 4.8,
-      "z": -1.8
-    },
-    {
-      "x": 10.6,
-      "z": -1.4
-    },
-    {
-      "x": 8.2,
-      "z": 5.9
-    },
-    {
-      "x": 11.2,
-      "z": -6.1
-    },
-    {
-      "x": 9.8,
-      "z": 2.8
-    }
+  wingCut: [
+    { x: 5.2,  z: -2.0 },
+    { x: 12.6, z: -2.2 }, // SG slashing backdoor cut
+    { x: 9.0,  z: 8.3  },
+    { x: 14.6, z: -8.4 },
+    { x: 13.8, z: 5.8  },
   ],
-  "screenRoll": [
-    {
-      "x": 5,
-      "z": 0
-    },
-    {
-      "x": 11.3,
-      "z": -6.2
-    },
-    {
-      "x": 11.3,
-      "z": 6.2
-    },
-    {
-      "x": 7.8,
-      "z": -4.8
-    },
-    {
-      "x": 6.6,
-      "z": 1.5
-    }
+  screenRoll: [
+    { x: 5.6,  z: 0.0  },
+    { x: 14.4, z: -8.4 },
+    { x: 14.4, z: 8.4  },
+    { x: 8.8,  z: -7.2 },
+    { x: 8.2,  z: 2.2  }, // C sets screen / rolls
   ],
-  "fastBreak": [
-    {
-      "x": 5.6,
-      "z": 0
-    },
-    {
-      "x": 9.5,
-      "z": -5.6
-    },
-    {
-      "x": 9.5,
-      "z": 5.6
-    },
-    {
-      "x": 10.8,
-      "z": -2.4
-    },
-    {
-      "x": 10.8,
-      "z": 2.4
-    }
-  ]
+  fastBreak: [
+    { x: 6.2,  z: 0.0  },
+    { x: 11.4, z: -8.0 },
+    { x: 11.4, z: 8.0  },
+    { x: 14.2, z: -4.2 },
+    { x: 14.2, z: 4.2  },
+  ],
 };
-const PLAY_NAMES = ["fiveOut","wingCut","screenRoll","fastBreak"];
-const DEFENSE_SPOTS = [
-  {
-    "x": -5,
-    "z": 0
-  },
-  {
-    "x": -8.2,
-    "z": -4.2
-  },
-  {
-    "x": -8.2,
-    "z": 4.2
-  },
-  {
-    "x": -10.4,
-    "z": -2.1
-  },
-  {
-    "x": -10.4,
-    "z": 2.1
-  }
+const PLAY_NAMES = ["fiveOut", "wingCut", "screenRoll", "fastBreak"];
+
+const TRANSITION_SPOTS = [
+  { x: -5.5,  z: 0.0  },
+  { x: -9.8,  z: -7.6 },
+  { x: -9.8,  z: 7.6  },
+  { x: -13.6, z: -4.5 },
+  { x: -13.6, z: 4.5  },
 ];
 
 export class BasketballAI {
@@ -121,18 +48,27 @@ export class BasketballAI {
     this.playTimer = 0;
     this.aiShotTimers = new Map();
     this.screenRollPhase = 0;
+    this.manualScreenTimer = 0;
   }
 
   resetTimers() {
     this.aiShotTimers.clear();
     this.playTimer = 0;
     this.screenRollPhase = 0;
+    this.manualScreenTimer = 0;
   }
 
   cyclePlay() {
     this.playIndex = (this.playIndex + 1) % PLAY_NAMES.length;
     this.playTimer = 0;
     this.screenRollPhase = 0;
+  }
+
+  triggerManualScreen() {
+    this.playIndex = PLAY_NAMES.indexOf("screenRoll");
+    this.playTimer = 0;
+    this.screenRollPhase = 0;
+    this.manualScreenTimer = 3.5;
   }
 
   getCurrentPlayName() {
@@ -142,7 +78,8 @@ export class BasketballAI {
   updateGlobal(dt) {
     this.playTimer += dt;
     this.screenRollPhase += dt;
-    if (this.playTimer > 6.5) {
+    if (this.manualScreenTimer > 0) this.manualScreenTimer = Math.max(0, this.manualScreenTimer - dt);
+    if (this.playTimer > 7.0 && this.manualScreenTimer <= 0) {
       this.cyclePlay();
     }
   }
@@ -150,11 +87,9 @@ export class BasketballAI {
   updateBot(bot, dt, ctx) {
     const { bots, ball, onAIShoot, onAIPass, onAIDunk, onAIBlock, onAIStealAttempt } = ctx;
     if (bot.isHuman || bot.stunTimer > 0 || bot.slipTimer > 0 || bot.shockTimer > 0) {
-      if (bot.stunTimer > 0 || bot.slipTimer > 0) {
-        bot.vel.multiplyScalar(0.86);
-      } else if (bot.shockTimer > 0) {
-        bot.vel.multiplyScalar(0.75);
-      }
+      bot.isDefending = false;
+      if (bot.stunTimer > 0 || bot.slipTimer > 0) bot.vel.multiplyScalar(0.84);
+      else if (bot.shockTimer > 0) bot.vel.multiplyScalar(0.72);
       return;
     }
 
@@ -165,62 +100,67 @@ export class BasketballAI {
     const teamHasBall = holder && holder.team === bot.team;
     const isBallHandler = holder === bot;
 
+    bot.isDefending = !teamHasBall && !isBallHandler && Boolean(holder);
+
     let targetX = bot.pos.x;
     let targetZ = bot.pos.z;
-    let maxSpeed = 6.2 + ((bot.stats?.speed || 85) - 80) * 0.045;
+    // Item 10: Faster, snappier arcade-hype bot speed!
+    let maxSpeed = 8.0 + ((bot.stats?.speed || 88) - 80) * 0.065;
 
-    // 1. LOOSE BALL / REBOUND CHASE (closest 2 bots per team scramble for loose ball!)
+    // 1. LOOSE BALL: ONLY the single closest bot per team chases the ball; others stay spaced!
     if (!holder && !ball.isPassInFlight) {
-      const distToBall = Math.hypot(ball.pos.x - bot.pos.x, ball.pos.z - bot.pos.z);
-      if (distToBall < 8.5 || bot.index >= 3) {
+      let closestId = bot.id;
+      let bestDist = Infinity;
+      for (const b of bots) {
+        if (b.team !== bot.team) continue;
+        const d = Math.hypot(ball.pos.x - b.pos.x, ball.pos.z - b.pos.z);
+        if (d < bestDist) { bestDist = d; closestId = b.id; }
+      }
+      if (bot.id === closestId) {
         targetX = ball.pos.x;
         targetZ = ball.pos.z;
-        maxSpeed = 7.6;
+        maxSpeed = 9.4;
       } else {
-        const spot = DEFENSE_SPOTS[bot.index];
+        const spot = TRANSITION_SPOTS[bot.index];
         targetX = spot.x * attackDir;
         targetZ = spot.z;
       }
-      this._steer(bot, targetX, targetZ, maxSpeed, dt);
+      this._steerWithSpacing(bot, targetX, targetZ, maxSpeed, dt, bots, false);
       return;
     }
 
-    // 2. AI BALL HANDLER (drive, combo, dunk, kick-out pass to open spacer, or shoot!)
+    // 2. AI BALL HANDLER (fast drive, dribble combos, dunk, pass to open spaced teammate, or shoot!)
     if (isBallHandler) {
       let holdT = (this.aiShotTimers.get(bot.id) || 0) + dt;
       this.aiShotTimers.set(bot.id, holdT);
 
       const distToHoop = Math.hypot(attackHoopX - bot.pos.x, 0 - bot.pos.z);
-      targetX = attackHoopX - attackDir * (bot.index >= 3 ? 2.2 : 5.2);
-      targetZ = Math.sin(holdT * 1.35 + bot.index) * 2.8;
-      maxSpeed = 6.8;
+      targetX = attackHoopX - attackDir * (bot.index >= 3 ? 2.4 : 6.0);
+      targetZ = Math.sin(holdT * 1.45 + bot.index) * 3.4;
+      maxSpeed = 8.5;
 
-      // Occasional stylish dribble combo
-      if (bot.comboTimer <= 0 && holdT > 0.85 && Math.random() < dt * 0.48) {
+      if (bot.comboTimer <= 0 && holdT > 0.75 && Math.random() < dt * 0.55) {
         const types = ["crossover", "behindBack", "betweenLegs"];
         bot.triggerCombo(types[Math.floor(Math.random() * types.length)]);
       }
 
-      // Close enough to dunk!
-      if (distToHoop < 3.4 && holdT > 0.7 && bot.onGround) {
+      if (distToHoop < 3.8 && holdT > 0.65 && bot.onGround) {
         this.aiShotTimers.set(bot.id, 0);
         onAIDunk(bot);
         return;
       }
 
-      // Shoot when in range and held > 1.35s
-      if (distToHoop < 8.5 && holdT > 1.35 && Math.random() < dt * 1.2) {
+      if (distToHoop < 9.5 && holdT > 1.25 && Math.random() < dt * 1.35) {
         this.aiShotTimers.set(bot.id, 0);
         onAIShoot(bot);
         return;
       }
 
-      // Pass to an open teammate (prefer human teammate if open, or forward cutter!)
-      if (holdT > 1.1 && Math.random() < dt * 0.95) {
+      if (holdT > 1.0 && Math.random() < dt * 1.05) {
         const mates = bots.filter((b) => b.team === bot.team && b !== bot);
         mates.sort((a, b) => {
-          const sa = Math.abs(attackHoopX - a.pos.x) - (a.isHuman ? 2.2 : 0);
-          const sb = Math.abs(attackHoopX - b.pos.x) - (b.isHuman ? 2.2 : 0);
+          const sa = Math.abs(attackHoopX - a.pos.x) - (a.isHuman ? 3.2 : 0);
+          const sb = Math.abs(attackHoopX - b.pos.x) - (b.isHuman ? 3.2 : 0);
           return sa - sb;
         });
         if (mates[0]) {
@@ -230,133 +170,115 @@ export class BasketballAI {
         }
       }
 
-      this._steer(bot, targetX, targetZ, maxSpeed, dt);
+      this._steerWithSpacing(bot, targetX, targetZ, maxSpeed, dt, bots, false);
       bot.yaw = Math.atan2(attackHoopX - bot.pos.x, 0 - bot.pos.z);
       return;
     }
 
-    // 3. OFF-BALL OFFENSE: Dynamic 5v5 Play Sets, Cuts, Screens & Lane Spacing!
+    // 3. OFF-BALL OFFENSE: Strict Non-Overlapping 5-Role Spacing, Cuts & Screens!
     if (teamHasBall) {
       const playKey = PLAY_NAMES[this.playIndex];
       const set = PLAY_SETS[playKey];
       const spot = set[bot.index] || set[0];
+      const isScreener = playKey === "screenRoll" && bot.index === 4 && this.screenRollPhase < 2.8;
 
-      // Fast-break detection: if ball is still in backcourt, sprint forward into lanes!
-      const inBackcourt = (holder.pos.x * attackDir) < -1.0;
+      const inBackcourt = (holder.pos.x * attackDir) < -2.0;
       if (inBackcourt) {
         const fbSpot = PLAY_SETS.fastBreak[bot.index];
         targetX = fbSpot.x * attackDir;
         targetZ = fbSpot.z;
-        maxSpeed = 7.5;
-      } else if (playKey === "screenRoll" && bot.index === 4) {
-        // Center sets a high-post screen near the ball-handler's defender, then rolls to the basket!
-        if (this.screenRollPhase < 3.0) {
-          // Find ball-handler's nearest defender
-          let nearestDef = null;
-          let bestD = 99;
-          for (const other of bots) {
-            if (other.team !== bot.team) {
-              const d = Math.hypot(other.pos.x - holder.pos.x, other.pos.z - holder.pos.z);
-              if (d < bestD) { bestD = d; nearestDef = other; }
-            }
-          }
-          if (nearestDef) {
-            targetX = nearestDef.pos.x - attackDir * 0.6;
-            targetZ = nearestDef.pos.z + (holder.pos.z >= 0 ? -1.15 : 1.15);
-          } else {
-            targetX = spot.x * attackDir;
-            targetZ = spot.z;
-          }
-        } else {
-          // Roll hard to the rim!
-          targetX = attackHoopX - attackDir * 1.9;
-          targetZ = (holder.pos.z >= 0 ? -1.1 : 1.1);
-          maxSpeed = 7.4;
-        }
-      } else {
-        // Dynamic off-ball relocation & timed cuts so bots never clump!
-        const cutWave = Math.sin(performance.now() * 0.0012 + bot.index * 1.9);
-        const isCutting = (playKey === "wingCut" && bot.index === 1) || (cutWave > 0.72 && bot.index >= 2);
-        if (isCutting) {
-          targetX = attackHoopX - attackDir * 2.4;
-          targetZ = (bot.index % 2 === 0 ? 1.8 : -1.8);
-          maxSpeed = 7.2;
+        maxSpeed = 9.2;
+      } else if (isScreener) {
+        // Big man sets a clean pick near ball-handler's defender, then rolls to the rim!
+        const def = bots.find((b) => b.team !== bot.team && b.index === holder.index);
+        if (def) {
+          targetX = def.pos.x - attackDir * 0.7;
+          targetZ = def.pos.z + (holder.pos.z >= 0 ? -1.45 : 1.45);
         } else {
           targetX = spot.x * attackDir;
-          targetZ = spot.z + Math.cos(performance.now() * 0.0009 + bot.index) * 0.65;
+          targetZ = spot.z;
         }
+      } else if (playKey === "screenRoll" && bot.index === 4 && this.screenRollPhase >= 2.8) {
+        targetX = attackHoopX - attackDir * 2.5;
+        targetZ = holder.pos.z >= 0 ? -2.2 : 2.2;
+        maxSpeed = 9.0;
+      } else {
+        targetX = spot.x * attackDir;
+        targetZ = spot.z + Math.cos(performance.now() * 0.0008 + bot.index * 1.7) * 0.65;
       }
 
-      // Anti-clumping spacing repulsion from ball-handler (unless setting a screen!)
-      const isScreener = playKey === "screenRoll" && bot.index === 4 && this.screenRollPhase < 3.0;
-      if (!isScreener && holder) {
-        const dhx = targetX - holder.pos.x;
-        const dhz = targetZ - holder.pos.z;
-        const dh = Math.hypot(dhx, dhz);
-        if (dh < 3.8) {
-          const push = (3.8 - dh) * 0.85;
-          targetZ += (bot.pos.z >= holder.pos.z ? 1 : -1) * push;
-          targetX += attackDir * 0.8;
-        }
-      }
-
-      this._steer(bot, targetX, targetZ, maxSpeed, dt);
+      this._steerWithSpacing(bot, targetX, targetZ, maxSpeed, dt, bots, !isScreener);
       bot.yaw = Math.atan2(ball.pos.x - bot.pos.x, ball.pos.z - bot.pos.z);
       return;
     }
 
-    // 4. DEFENSE: Man-to-man positioning, rim contest & timed reach-in ball-poke steals!
+    // 4. DEFENSE: STRICT 1-ON-1 MAN-TO-MAN (orange_i ALWAYS guards blue_i — NEVER swarm the ballhandler!)
     const opponent = bots.find((b) => b.team !== bot.team && b.index === bot.index);
     if (opponent) {
       const toHoopX = defendHoopX - opponent.pos.x;
       const toHoopZ = 0 - opponent.pos.z;
       const len = Math.hypot(toHoopX, toHoopZ) || 1;
-      const guardDist = opponent === holder ? 1.25 : 1.95;
+      const guardDist = opponent === holder ? 1.55 : 2.25;
       targetX = opponent.pos.x + (toHoopX / len) * guardDist;
       targetZ = opponent.pos.z + (toHoopZ / len) * guardDist;
-      maxSpeed = opponent === holder ? 6.65 : 6.1;
+      maxSpeed = opponent === holder ? 8.3 : 7.8;
 
-      // Jump to contest shots when ball is launched nearby!
-      if (ball.isShotInFlight && bot.onGround && Math.hypot(ball.pos.x - bot.pos.x, ball.pos.z - bot.pos.z) < 2.6) {
-        if (Math.random() < dt * 2.4) {
-          onAIBlock(bot);
-        }
+      // Vertical block jump on nearby shots!
+      if (ball.isShotInFlight && bot.onGround && Math.hypot(ball.pos.x - bot.pos.x, ball.pos.z - bot.pos.z) < 2.9) {
+        if (Math.random() < dt * 2.8) onAIBlock(bot);
       }
 
-      // Reach-in poke/strip attempt against close ball-handler (fair cooldown, combos beat reach-ins!)
+      // Primary on-ball defender reach-in poke/strip (fair cooldown, combos beat reach-ins!)
       if (opponent === holder && onAIStealAttempt && bot.stealCooldown <= 0 && holder.comboTimer <= 0 && holder.specialTimer <= 0) {
         const distToHolder = Math.hypot(holder.pos.x - bot.pos.x, holder.pos.z - bot.pos.z);
-        if (distToHolder < 1.55 && Math.random() < dt * 0.62) {
+        if (distToHolder < 1.65 && Math.random() < dt * 0.58) {
           onAIStealAttempt(bot, holder);
         }
       }
     } else {
-      const spot = DEFENSE_SPOTS[bot.index];
+      const spot = TRANSITION_SPOTS[bot.index];
       targetX = spot.x * attackDir;
       targetZ = spot.z;
     }
 
-    this._steer(bot, targetX, targetZ, maxSpeed, dt);
+    this._steerWithSpacing(bot, targetX, targetZ, maxSpeed, dt, bots, false);
     bot.yaw = Math.atan2(ball.pos.x - bot.pos.x, ball.pos.z - bot.pos.z);
   }
 
-  _steer(bot, tx, tz, maxSpeed, dt) {
-    tx = Math.max(-COURT.HALF_W + 0.9, Math.min(COURT.HALF_W - 0.9, tx));
-    tz = Math.max(-COURT.HALF_D + 0.9, Math.min(COURT.HALF_D - 0.9, tz));
+  _steerWithSpacing(bot, tx, tz, maxSpeed, dt, bots, strongTeammateSpacing) {
+    // Strong anti-clumping repulsion so bots NEVER stack or walk in a group!
+    const minMate = strongTeammateSpacing ? 4.8 : 3.2;
+    const minOpp = 1.65;
+    for (const other of bots) {
+      if (other === bot) continue;
+      const sameTeam = other.team === bot.team;
+      const minD = sameTeam ? minMate : minOpp;
+      const dx = tx - other.pos.x;
+      const dz = tz - other.pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d < minD && d > 0.001) {
+        const push = (minD - d) * (sameTeam ? 0.92 : 0.55);
+        tx += (dx / d) * push;
+        tz += (dz / d) * push;
+      }
+    }
+
+    tx = Math.max(-COURT.HALF_W + 1.0, Math.min(COURT.HALF_W - 1.0, tx));
+    tz = Math.max(-COURT.HALF_D + 1.0, Math.min(COURT.HALF_D - 1.0, tz));
+
     const dx = tx - bot.pos.x;
     const dz = tz - bot.pos.z;
     const dist = Math.hypot(dx, dz);
     if (dist > 0.22) {
-      const desiredSpd = Math.min(maxSpeed, dist * 3.8);
+      const desiredSpd = Math.min(maxSpeed, dist * 4.2);
       const vx = (dx / dist) * desiredSpd;
       const vz = (dz / dist) * desiredSpd;
-      // High-grip ground traction so AI never ice-skates
-      const grip = Math.min(1, dt * 11.5);
+      const grip = Math.min(1, dt * 13.0);
       bot.vel.x += (vx - bot.vel.x) * grip;
       bot.vel.z += (vz - bot.vel.z) * grip;
       bot.yaw = Math.atan2(vx, vz);
     } else {
-      bot.vel.multiplyScalar(Math.max(0, 1 - dt * 12));
+      bot.vel.multiplyScalar(Math.max(0, 1 - dt * 13));
     }
   }
 }

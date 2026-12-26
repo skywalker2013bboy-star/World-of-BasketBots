@@ -231,7 +231,7 @@ export class BasketballPhysics {
     const targetPos = targetBot.pos.clone().add(new THREE.Vector3(0, 1.15, 0));
     targetPos.addScaledVector(targetBot.vel, 0.20);
     const dist = start.distanceTo(targetPos);
-    const T = Math.max(0.16, Math.min(0.48, dist / 18.0));
+    const T = Math.max(0.14, Math.min(0.44, dist / 24.0));
     const g = -GRAVITY;
     this.vel.set(
       (targetPos.x - start.x) / T,

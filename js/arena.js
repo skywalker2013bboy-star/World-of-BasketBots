@@ -1,15 +1,16 @@
 import * as THREE from "../vendor/three.module.js";
 
+// Item 11: Significantly larger 36m x 20m court for huge, airy 5v5 spacing!
 export const COURT = {
-  W: 28,
-  D: 15,
-  HALF_W: 14,
-  HALF_D: 7.5,
+  W: 36,
+  D: 20,
+  HALF_W: 18,
+  HALF_D: 10,
   RIM_Y: 3.05,
-  RIM_R: 0.255,
-  HOOP_X: 12.65,        // Right hoop at +12.65, Left hoop at -12.65
-  BACKBOARD_X: 13.02,   // Glass backboard face at ±13.02
-  THREE_PT_R: 6.75,
+  RIM_R: 0.275,
+  HOOP_X: 15.8,         // Right hoop at +15.8, Left hoop at -15.8
+  BACKBOARD_X: 16.25,   // Glass backboard face at ±16.25
+  THREE_PT_R: 7.4,
 };
 
 function makeHardwoodTexture() {
@@ -18,19 +19,17 @@ function makeHardwoodTexture() {
   c.height = 1024;
   const ctx = c.getContext("2d");
 
-  // Warm stylized pro hardwood planks
-  ctx.fillStyle = "#d69b56";
+  ctx.fillStyle = "#d99f59";
   ctx.fillRect(0, 0, c.width, c.height);
 
-  const plankH = 24;
-  const tones = ["#d99e58", "#d2944d", "#dfa662", "#cb8b45", "#e2ad6b", "#cf914b"];
+  const plankH = 22;
+  const tones = ["#dca35e", "#d4964f", "#e3ac68", "#ce8f48", "#e5b272", "#d2934d"];
   for (let row = 0; row < Math.ceil(c.height / plankH); row++) {
     let x = -((row * 97) % 180);
     while (x < c.width) {
       const w = 130 + ((row * 37 + x * 13) % 110);
       ctx.fillStyle = tones[(row * 5 + Math.floor(x / 80)) % tones.length];
       ctx.fillRect(x, row * plankH, w - 1, plankH - 1);
-      // Subtle wood grain line
       ctx.fillStyle = "rgba(95, 52, 16, 0.08)";
       ctx.fillRect(x, row * plankH + plankH * 0.45, w - 1, 2);
       x += w;
@@ -39,8 +38,7 @@ function makeHardwoodTexture() {
     ctx.fillRect(0, row * plankH, c.width, 1);
   }
 
-  // Coordinate mapping: world X in [-14, 14] -> px [64, 1984], world Z in [-7.5, 7.5] -> py [48, 976]
-  const padX = 64, padY = 48;
+  const padX = 56, padY = 44;
   const cw = c.width - padX * 2;
   const ch = c.height - padY * 2;
   const wx = (x) => padX + ((x + COURT.HALF_W) / COURT.W) * cw;
@@ -48,58 +46,58 @@ function makeHardwoodTexture() {
   const sx = cw / COURT.W;
   const sz = ch / COURT.D;
 
-  // Outer dark apron border
-  ctx.fillStyle = "#162038";
+  // Bold cel-shaded navy outer apron border
+  ctx.fillStyle = "#111b33";
   ctx.fillRect(0, 0, c.width, padY);
   ctx.fillRect(0, c.height - padY, c.width, padY);
   ctx.fillRect(0, 0, padX, c.height);
   ctx.fillRect(c.width - padX, 0, padX, c.height);
 
-  // Subtle colored paint keys (Blue left home paint, Orange right paint)
-  // Left key: X from -14 to -8.2, Z from -2.45 to +2.45
-  ctx.fillStyle = "rgba(28, 126, 240, 0.82)";
-  ctx.fillRect(wx(-14), wz(-2.45), 5.8 * sx, 4.9 * sz);
-  // Right key: X from +8.2 to +14, Z from -2.45 to +2.45
-  ctx.fillStyle = "rgba(242, 98, 34, 0.82)";
-  ctx.fillRect(wx(8.2), wz(-2.45), 5.8 * sx, 4.9 * sz);
+  // Crisp black cel outline inside apron
+  ctx.strokeStyle = "#060911";
+  ctx.lineWidth = 10;
+  ctx.strokeRect(padX - 4, padY - 4, cw + 8, ch + 8);
+
+  // Colored paint keys (Cobalt Comets left blue, Solar Strikers right orange)
+  ctx.fillStyle = "rgba(26, 132, 246, 0.86)";
+  ctx.fillRect(wx(-COURT.HALF_W), wz(-2.7), 6.4 * sx, 5.4 * sz);
+  ctx.fillStyle = "rgba(244, 102, 34, 0.86)";
+  ctx.fillRect(wx(COURT.HALF_W - 6.4), wz(-2.7), 6.4 * sx, 5.4 * sz);
 
   // Center court stylized circle & BASKETBOTS emblem
   const cx = wx(0), cy = wz(0);
   ctx.save();
   ctx.beginPath();
-  ctx.arc(cx, cy, 2.25 * sx, 0, Math.PI * 2);
-  ctx.fillStyle = "#131c33";
+  ctx.arc(cx, cy, 2.55 * sx, 0, Math.PI * 2);
+  ctx.fillStyle = "#131e38";
   ctx.fill();
-  ctx.lineWidth = 8;
+  ctx.lineWidth = 9;
   ctx.strokeStyle = "#ffffff";
   ctx.stroke();
 
-  // Inner accent ring
   ctx.beginPath();
-  ctx.arc(cx, cy, 1.85 * sx, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 2.1 * sx, 0, Math.PI * 2);
   ctx.lineWidth = 5;
   ctx.strokeStyle = "#38bdf8";
   ctx.stroke();
 
-  // Stylized stickman head emblem at center court!
+  // Iconic stickman head emblem at center court
   ctx.beginPath();
-  ctx.arc(cx, cy - 8, 54, 0, Math.PI * 2);
+  ctx.arc(cx, cy - 8, 52, 0, Math.PI * 2);
   ctx.fillStyle = "#f8fafc";
   ctx.fill();
   ctx.lineWidth = 9;
   ctx.strokeStyle = "#0a0d14";
   ctx.stroke();
-  // Eye slit
   ctx.beginPath();
-  ctx.moveTo(cx - 26, cy - 8);
-  ctx.lineTo(cx + 26, cy - 8);
+  ctx.moveTo(cx - 25, cy - 8);
+  ctx.lineTo(cx + 25, cy - 8);
   ctx.lineWidth = 10;
   ctx.lineCap = "round";
   ctx.strokeStyle = "#0a0d14";
   ctx.stroke();
-  // Scarf accent under emblem
   ctx.beginPath();
-  ctx.roundRect(cx - 38, cy + 38, 76, 20, 10);
+  ctx.roundRect(cx - 38, cy + 36, 76, 18, 9);
   ctx.fillStyle = "#2294ff";
   ctx.fill();
   ctx.lineWidth = 5;
@@ -110,58 +108,32 @@ function makeHardwoodTexture() {
   // Crisp white court lines
   ctx.strokeStyle = "#ffffff";
   ctx.lineWidth = 6;
+  ctx.strokeRect(wx(-COURT.HALF_W), wz(-COURT.HALF_D), COURT.W * sx, COURT.D * sz);
 
-  // Perimeter
-  ctx.strokeRect(wx(-14), wz(-7.5), COURT.W * sx, COURT.D * sz);
   // Half-court line
   ctx.beginPath();
-  ctx.moveTo(wx(0), wz(-7.5));
-  ctx.lineTo(wx(0), wz(7.5));
+  ctx.moveTo(wx(0), wz(-COURT.HALF_D));
+  ctx.lineTo(wx(0), wz(COURT.HALF_D));
   ctx.stroke();
 
-  // Paint outlines + Free throw circles + Restricted arcs + 3-Point Arcs
-  for (const dir of [-1, 1]) {
-    const baseX = dir * 14;
-    const ftX = dir * 8.2;
-    const hoopX = dir * COURT.HOOP_X;
+  // Key outlines & free-throw circles
+  ctx.strokeRect(wx(-COURT.HALF_W), wz(-2.7), 6.4 * sx, 5.4 * sz);
+  ctx.strokeRect(wx(COURT.HALF_W - 6.4), wz(-2.7), 6.4 * sx, 5.4 * sz);
 
-    // Key outline
-    const leftEdge = Math.min(baseX, ftX);
-    ctx.strokeRect(wx(leftEdge), wz(-2.45), 5.8 * sx, 4.9 * sz);
+  ctx.beginPath();
+  ctx.arc(wx(-COURT.HALF_W + 6.4), wz(0), 2.1 * sx, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(wx(COURT.HALF_W - 6.4), wz(0), 2.1 * sx, 0, Math.PI * 2);
+  ctx.stroke();
 
-    // Free-throw circle
-    ctx.beginPath();
-    ctx.arc(wx(ftX), wz(0), 1.8 * sx, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Restricted area arc
-    ctx.beginPath();
-    if (dir === -1) {
-      ctx.arc(wx(hoopX), wz(0), 1.25 * sx, -Math.PI * 0.5, Math.PI * 0.5);
-    } else {
-      ctx.arc(wx(hoopX), wz(0), 1.25 * sx, Math.PI * 0.5, Math.PI * 1.5);
-    }
-    ctx.stroke();
-
-    // 3-Point Arc
-    ctx.beginPath();
-    const cornerZ = 6.2;
-    const arcHalf = Math.asin(Math.min(0.99, cornerZ / COURT.THREE_PT_R));
-    if (dir === -1) {
-      const cornerEndX = hoopX + Math.cos(arcHalf) * COURT.THREE_PT_R;
-      ctx.moveTo(wx(-14), wz(-cornerZ));
-      ctx.lineTo(wx(cornerEndX), wz(-cornerZ));
-      ctx.arc(wx(hoopX), wz(0), COURT.THREE_PT_R * sx, -arcHalf, arcHalf);
-      ctx.lineTo(wx(-14), wz(cornerZ));
-    } else {
-      const cornerEndX = hoopX - Math.cos(arcHalf) * COURT.THREE_PT_R;
-      ctx.moveTo(wx(14), wz(-cornerZ));
-      ctx.lineTo(wx(cornerEndX), wz(-cornerZ));
-      ctx.arc(wx(hoopX), wz(0), COURT.THREE_PT_R * sx, Math.PI + arcHalf, Math.PI - arcHalf, true);
-      ctx.lineTo(wx(14), wz(cornerZ));
-    }
-    ctx.stroke();
-  }
+  // 3-point arcs
+  ctx.beginPath();
+  ctx.arc(wx(-COURT.HOOP_X), wz(0), COURT.THREE_PT_R * sx, -Math.PI * 0.44, Math.PI * 0.44);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(wx(COURT.HOOP_X), wz(0), COURT.THREE_PT_R * sx, Math.PI * 0.56, Math.PI * 1.44);
+  ctx.stroke();
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -169,251 +141,547 @@ function makeHardwoodTexture() {
   return tex;
 }
 
-function makeRibbonTexture() {
+function makeRibbonTexture(text = "★ A WORLD OF BASKETBOTS ★   COBALT COMETS vs SOLAR STRIKERS   ★ GAME SCIENTISTS ★   ") {
   const c = document.createElement("canvas");
   c.width = 1024;
   c.height = 96;
   const ctx = c.getContext("2d");
+
   const grad = ctx.createLinearGradient(0, 0, c.width, 0);
   grad.addColorStop(0, "#0b1936");
-  grad.addColorStop(0.25, "#153a8a");
-  grad.addColorStop(0.5, "#0b1936");
-  grad.addColorStop(0.75, "#9c350d");
+  grad.addColorStop(0.25, "#0f2e64");
+  grad.addColorStop(0.5, "#111b36");
+  grad.addColorStop(0.75, "#5c210e");
   grad.addColorStop(1, "#0b1936");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, c.width, c.height);
 
   ctx.fillStyle = "#38bdf8";
-  ctx.fillRect(0, 0, c.width, 6);
-  ctx.fillStyle = "#fb923c";
-  ctx.fillRect(0, c.height - 6, c.width, 6);
+  ctx.fillRect(0, 0, c.width, 7);
+  ctx.fillStyle = "#f97316";
+  ctx.fillRect(0, c.height - 7, c.width, 7);
 
-  ctx.font = "900 38px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.textBaseline = "middle";
   ctx.fillStyle = "#f8fafc";
-  ctx.fillText("★  A WORLD OF BASKETBOTS   •   5v5 ARENA   •   GAME SCIENTISTS  ★", 36, c.height / 2);
+  ctx.font = "900 34px system-ui, Segoe UI, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, 22, c.height / 2 + 2);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.repeat.set(3, 1);
   return tex;
 }
 
-// Create an animated vertex-mesh net attached beneath each rim
+function makeBoardTexture(title, sub, bg = "#0f1e3d", accent = "#38bdf8") {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 128;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 512, 128);
+  ctx.strokeStyle = "#060911";
+  ctx.lineWidth = 10;
+  ctx.strokeRect(5, 5, 502, 118);
+  ctx.fillStyle = accent;
+  ctx.fillRect(10, 10, 492, 10);
+  ctx.fillRect(10, 108, 492, 10);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 40px system-ui, Segoe UI, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(title, 256, 56);
+  ctx.fillStyle = accent;
+  ctx.font = "800 20px system-ui, Segoe UI, sans-serif";
+  ctx.fillText(sub, 256, 92);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeSkyTexture() {
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 512;
+  const ctx = c.getContext("2d");
+  // Item 19: Vibrant open-air cel-shaded stadium sky (rich sky blue to crisp golden-sunset horizon!)
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0.0, "#1d6fe8");
+  grad.addColorStop(0.32, "#38a3f7");
+  grad.addColorStop(0.56, "#7dd3fc");
+  grad.addColorStop(0.74, "#fed7aa");
+  grad.addColorStop(0.86, "#fb923c");
+  grad.addColorStop(1.0, "#1e293b");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 512);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function createDynamicNet(rimWorldPos) {
-  const segsR = 14;
-  const segsH = 7;
-  const height = 0.44;
+  const radialSegs = 14;
+  const heightSegs = 6;
+  const netLen = 0.56;
   const topR = COURT.RIM_R - 0.015;
-  const botR = 0.145;
+  const botR = COURT.RIM_R * 0.56;
 
-  const geo = new THREE.CylinderGeometry(topR, botR, height, segsR, segsH, true);
-  // Shift so top of cylinder is at y = 0, extending downward to -height
-  geo.translate(0, -height * 0.5, 0);
+  const geo = new THREE.BufferGeometry();
+  const basePos = [];
+  const positions = [];
+  const indices = [];
 
-  const basePositions = new Float32Array(geo.attributes.position.array);
+  for (let y = 0; y <= heightSegs; y++) {
+    const v = y / heightSegs;
+    const r = topR * (1 - v) + botR * v + Math.sin(v * Math.PI) * 0.015;
+    const py = -v * netLen;
+    for (let x = 0; x <= radialSegs; x++) {
+      const a = (x / radialSegs) * Math.PI * 2;
+      const px = Math.cos(a) * r;
+      const pz = Math.sin(a) * r;
+      basePos.push(px, py, pz);
+      positions.push(px, py, pz);
+    }
+  }
+  const stride = radialSegs + 1;
+  for (let y = 0; y < heightSegs; y++) {
+    for (let x = 0; x < radialSegs; x++) {
+      const a = y * stride + x;
+      const b = a + 1;
+      const c = (y + 1) * stride + x;
+      const d = c + 1;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+  geo.setIndex(indices);
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+
   const mat = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
+    color: 0xf8fafc,
     wireframe: true,
     transparent: true,
     opacity: 0.92,
   });
-
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.copy(rimWorldPos);
 
+  let swishEnergy = 0;
+  let swishPhase = 0;
+  let swishDirX = 0;
+  let swishDirZ = 0;
+
   return {
     mesh,
-    basePositions,
-    swishTimer: 0,
-    swishDir: new THREE.Vector2(0, 0),
-    triggerSwish(vx = 0, vz = 0) {
-      this.swishTimer = 0.72;
-      const len = Math.hypot(vx, vz);
-      if (len > 0.01) {
-        this.swishDir.set(vx / len, vz / len);
-      } else {
-        this.swishDir.set(0, 0);
-      }
+    triggerSwish(vx, vz) {
+      swishEnergy = 1.0;
+      swishPhase = 0;
+      const mag = Math.hypot(vx, vz) || 1;
+      swishDirX = (vx / mag) * 0.12;
+      swishDirZ = (vz / mag) * 0.12;
     },
     update(dt) {
-      if (this.swishTimer <= 0) return;
-      this.swishTimer = Math.max(0, this.swishTimer - dt);
-      const t = 0.72 - this.swishTimer;
-      const amp = (this.swishTimer / 0.72);
-      const pos = this.mesh.geometry.attributes.position;
-      const arr = pos.array;
-      const base = this.basePositions;
+      if (swishEnergy <= 0.001) return;
+      swishPhase += dt * 15;
+      swishEnergy = Math.max(0, swishEnergy - dt * 1.45);
+      const pos = geo.attributes.position;
       for (let i = 0; i < pos.count; i++) {
-        const bx = base[i * 3];
-        const by = base[i * 3 + 1];
-        const bz = base[i * 3 + 2];
-        // Normalized depth down net (0 at rim, 1 at bottom)
-        const d = Math.min(1, Math.max(0, -by / height));
-        const wave = Math.sin(t * 24 - d * 5.2) * amp * d;
-        const flare = 1 + wave * 0.34;
-        arr[i * 3] = bx * flare + this.swishDir.x * wave * 0.09;
-        arr[i * 3 + 1] = by + Math.abs(wave) * 0.055;
-        arr[i * 3 + 2] = bz * flare + this.swishDir.y * wave * 0.09;
+        const bx = basePos[i * 3];
+        const by = basePos[i * 3 + 1];
+        const bz = basePos[i * 3 + 2];
+        const v = Math.abs(by) / netLen;
+        const flare = Math.sin(swishPhase - v * 3.8) * swishEnergy * v * 0.14;
+        const lift = Math.max(0, Math.sin(swishPhase - v * 2.2)) * swishEnergy * v * 0.14;
+        pos.setXYZ(
+          i,
+          bx * (1 + flare * 2.4) + swishDirX * swishEnergy * v,
+          by + lift,
+          bz * (1 + flare * 2.4) + swishDirZ * swishEnergy * v
+        );
       }
       pos.needsUpdate = true;
     },
   };
 }
 
+function addCelOutlineBox(parent, w, h, d, color, pos, outlineThick = 0.08) {
+  const grp = new THREE.Group();
+  grp.position.set(pos[0], pos[1], pos[2]);
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.58, metalness: 0.08 })
+  );
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  const outline = new THREE.Mesh(
+    new THREE.BoxGeometry(w + outlineThick, h + outlineThick, d + outlineThick),
+    new THREE.MeshBasicMaterial({ color: 0x070a12, side: THREE.BackSide })
+  );
+  grp.add(mesh, outline);
+  parent.add(grp);
+  return grp;
+}
+
 export function buildArena(scene, gltfLoader) {
   const arenaGroup = new THREE.Group();
   scene.add(arenaGroup);
 
-  // 1. Lighting: High-contrast warm key + cool stadium fill + crisp hemisphere
-  const hemi = new THREE.HemisphereLight(0xdbeafe, 0x26324d, 0.92);
+  // Item 19: Open-air vibrant cel-shaded sky dome!
+  const skyTex = makeSkyTexture();
+  const skyDome = new THREE.Mesh(
+    new THREE.SphereGeometry(115, 28, 20),
+    new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
+  );
+  scene.add(skyDome);
+
+  // Bright warm stylized sun disc in upper sky
+  const sunMesh = new THREE.Mesh(
+    new THREE.CircleGeometry(6.8, 28),
+    new THREE.MeshBasicMaterial({ color: 0xfff3b0, fog: false })
+  );
+  sunMesh.position.set(-28, 36, -68);
+  sunMesh.lookAt(0, 4, 0);
+  scene.add(sunMesh);
+
+  // Item 19: LARGE, PUFFY, BOLD BLACK-OUTLINED CEL-SHADED 3D CLOUDS actively drifting across the sky!
+  const cloudGroup = new THREE.Group();
+  scene.add(cloudGroup);
+  const clouds = [];
+  const cloudWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
+  const cloudShadeMat = new THREE.MeshBasicMaterial({ color: 0xdbeafe, fog: false });
+  const cloudOutlineMat = new THREE.MeshBasicMaterial({ color: 0x090d16, side: THREE.BackSide, fog: false });
+
+  function createCelCloud(scale = 1.0) {
+    const cg = new THREE.Group();
+    const puffs = [
+      [0, 0.35, 0, 2.3],
+      [-2.1, -0.05, 0.2, 1.75],
+      [2.1, -0.05, -0.15, 1.8],
+      [-0.95, 0.85, -0.2, 1.55],
+      [1.05, 0.78, 0.15, 1.5],
+      [0, -0.35, 0.1, 1.65],
+    ];
+    puffs.forEach(([px, py, pz, r], idx) => {
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(r, 14, 10),
+        idx === puffs.length - 1 ? cloudShadeMat : cloudWhiteMat
+      );
+      m.position.set(px, py, pz);
+      const out = new THREE.Mesh(new THREE.SphereGeometry(r + 0.19, 14, 10), cloudOutlineMat);
+      out.position.set(px, py, pz);
+      cg.add(m, out);
+    });
+    cg.scale.setScalar(scale);
+    return cg;
+  }
+
+  const cloudSpecs = [
+    [-34, 15.5, -36, 1.25, 1.55],
+    [-12, 17.5, -42, 1.45, 1.25],
+    [14, 15.8, -38, 1.35, 1.65],
+    [36, 18.2, -45, 1.50, 1.15],
+    [-46, 19.0, -52, 1.65, 1.05],
+    [2, 21.5, -56, 1.75, 0.95],
+    [48, 16.8, -34, 1.30, 1.40],
+    [-22, 14.5, -28, 1.05, 1.75],
+    [26, 14.8, -30, 1.10, 1.60],
+    [-40, 16.5, 4, 1.30, 1.20],
+    [40, 16.5, 6, 1.30, 1.25],
+  ];
+  cloudSpecs.forEach(([x, y, z, sc, spd]) => {
+    const cMesh = createCelCloud(sc);
+    cMesh.position.set(x, y, z);
+    cloudGroup.add(cMesh);
+    clouds.push({ mesh: cMesh, speed: spd, baseY: y, phase: Math.random() * Math.PI * 2 });
+  });
+
+  // 1. Lighting: Crisp bright open-air daylight + warm sun key + cool arena fill
+  const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.08);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xfff4e0, 1.55);
-  keyLight.position.set(8, 22, 12);
+  const keyLight = new THREE.DirectionalLight(0xfff7e6, 1.65);
+  keyLight.position.set(10, 26, 16);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
   keyLight.shadow.camera.near = 2;
-  keyLight.shadow.camera.far = 55;
-  keyLight.shadow.camera.left = -18;
-  keyLight.shadow.camera.right = 18;
-  keyLight.shadow.camera.top = 13;
-  keyLight.shadow.camera.bottom = -13;
+  keyLight.shadow.camera.far = 70;
+  keyLight.shadow.camera.left = -24;
+  keyLight.shadow.camera.right = 24;
+  keyLight.shadow.camera.top = 16;
+  keyLight.shadow.camera.bottom = -16;
   keyLight.shadow.bias = -0.0005;
   scene.add(keyLight);
 
-  const rimLightBlue = new THREE.DirectionalLight(0x52b6ff, 0.65);
-  rimLightBlue.position.set(-16, 12, -10);
+  const rimLightBlue = new THREE.DirectionalLight(0x60a5fa, 0.58);
+  rimLightBlue.position.set(-20, 14, -14);
   scene.add(rimLightBlue);
 
-  const rimLightWarm = new THREE.DirectionalLight(0xff9b54, 0.55);
-  rimLightWarm.position.set(16, 11, -10);
+  const rimLightWarm = new THREE.DirectionalLight(0xfb923c, 0.52);
+  rimLightWarm.position.set(20, 13, -14);
   scene.add(rimLightWarm);
 
-  // 2. Hardwood Court Floor
+  // 2. Hardwood Court Floor (36m x 20m + apron)
   const courtTex = makeHardwoodTexture();
-  const courtGeo = new THREE.PlaneGeometry(COURT.W + 2.2, COURT.D + 1.6);
-  const courtMat = new THREE.MeshStandardMaterial({
-    map: courtTex,
-    roughness: 0.32,
-    metalness: 0.05,
-  });
-  const courtMesh = new THREE.Mesh(courtGeo, courtMat);
+  const courtMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(COURT.W + 3.2, COURT.D + 2.4),
+    new THREE.MeshStandardMaterial({ map: courtTex, roughness: 0.30, metalness: 0.05 })
+  );
   courtMesh.rotation.x = -Math.PI / 2;
   courtMesh.receiveShadow = true;
   arenaGroup.add(courtMesh);
 
-  // Outer arena dark floor
+  // Full stadium concourse apron floor (NO empty void!)
   const outerFloor = new THREE.Mesh(
-    new THREE.PlaneGeometry(80, 56),
-    new THREE.MeshStandardMaterial({ color: 0x0b1020, roughness: 0.85, metalness: 0.1 })
+    new THREE.PlaneGeometry(140, 110),
+    new THREE.MeshStandardMaterial({ color: 0x16223b, roughness: 0.82, metalness: 0.08 })
   );
   outerFloor.rotation.x = -Math.PI / 2;
-  outerFloor.position.y = -0.03;
+  outerFloor.position.y = -0.04;
   arenaGroup.add(outerFloor);
 
-  // 3. Glowing LED Ribbon Boards around perimeter
+  // 3. Item 18: Courtside Boards, Team Benches, Scorer's Table & Announcers Broadcast Desk (Beat 2!)
+  const boardTex1 = makeBoardTexture("WORLD OF BASKETBOTS", "COBALT COMETS  vs  SOLAR STRIKERS", "#0f1c38", "#38bdf8");
+  const boardTex2 = makeBoardTexture("GAME SCIENTISTS", "OPEN-AIR CHAMPIONSHIP ARENA", "#17142e", "#f97316");
+  const boardMat1 = new THREE.MeshBasicMaterial({ map: boardTex1 });
+  const boardMat2 = new THREE.MeshBasicMaterial({ map: boardTex2 });
+
+  // Courtside ad boards along far sideline & baselines
+  [-11.5, 0, 11.5].forEach((bx, idx) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(9.2, 1.05, 0.35), idx % 2 === 0 ? boardMat1 : boardMat2);
+    b.position.set(bx, 0.55, -11.35);
+    arenaGroup.add(b);
+  });
+  for (const side of [-1, 1]) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.05, 12.0), side < 0 ? boardMat1 : boardMat2);
+    b.position.set(side * 19.9, 0.55, 0);
+    arenaGroup.add(b);
+  }
+
+  // Blue & Orange Team Benches along far sideline flanks
+  addCelOutlineBox(arenaGroup, 5.4, 0.45, 0.85, 0x1d4ed8, [-13.0, 0.28, -10.55], 0.06);
+  addCelOutlineBox(arenaGroup, 5.4, 0.45, 0.85, 0xc2410c, [13.0, 0.28, -10.55], 0.06);
+
+  // Item 23 Beat 2: Courtside Announcers Broadcast Desk with 2 cel-shaded stickman announcers!
+  const announcerGroup = new THREE.Group();
+  announcerGroup.position.set(0, 0, -10.45);
+  arenaGroup.add(announcerGroup);
+
+  addCelOutlineBox(announcerGroup, 5.2, 1.05, 1.15, 0x1e293b, [0, 0.53, 0], 0.08);
+  const deskFront = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.8, 0.86),
+    new THREE.MeshBasicMaterial({ map: makeBoardTexture("BASKETBOTS LIVE", "COURTSIDE BROADCAST DESK", "#0f172a", "#facc15") })
+  );
+  deskFront.position.set(0, 0.54, 0.62);
+  announcerGroup.add(deskFront);
+
+  // Two stylized cel-shaded stickman announcers behind the desk with headsets & mics!
+  const announcerRefs = [];
+  [-1.15, 1.15].forEach((ax, idx) => {
+    const ag = new THREE.Group();
+    ag.position.set(ax, 1.02, -0.25);
+    const torso = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.14, 0.62, 10),
+      new THREE.MeshStandardMaterial({ color: 0x0b0e16, roughness: 0.3 })
+    );
+    torso.position.y = 0.25;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
+    head.position.y = 0.82;
+    const headOut = new THREE.Mesh(new THREE.SphereGeometry(0.355, 16, 12), new THREE.MeshBasicMaterial({ color: 0x060911, side: THREE.BackSide }));
+    headOut.position.y = 0.82;
+    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.055, 0.05), new THREE.MeshBasicMaterial({ color: 0x060911 }));
+    eye.position.set(0, 0.82, 0.31);
+    const scarf = new THREE.Mesh(
+      new THREE.TorusGeometry(0.22, 0.08, 8, 16),
+      new THREE.MeshBasicMaterial({ color: idx === 0 ? 0x38bdf8 : 0xf97316 })
+    );
+    scarf.rotation.x = Math.PI / 2;
+    scarf.position.y = 0.52;
+    // Broadcast headset band + ear cups + mic boom
+    const band = new THREE.Mesh(
+      new THREE.TorusGeometry(0.35, 0.032, 8, 18, Math.PI),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+    );
+    band.position.y = 0.84;
+    const mic = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.32, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    mic.position.set(0.18, 0.65, 0.30);
+    mic.rotation.set(0.5, 0, -0.45);
+    // Waving/gesturing arms
+    const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.48, 8), new THREE.MeshBasicMaterial({ color: 0x0b0e16 }));
+    armL.position.set(-0.26, 0.36, 0.14);
+    armL.rotation.set(-0.6, 0, 0.35);
+    const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.48, 8), new THREE.MeshBasicMaterial({ color: 0x0b0e16 }));
+    armR.position.set(0.26, 0.36, 0.14);
+    armR.rotation.set(-0.6, 0, -0.35);
+    ag.add(torso, head, headOut, eye, scarf, band, mic, armL, armR);
+    announcerGroup.add(ag);
+    announcerRefs.push({ group: ag, head, armL, armR, phase: idx * 2.1 });
+  });
+
+  // 4. Glowing Wrap-Around LED Ribbon Boards
   const ribbonTex = makeRibbonTexture();
   const ribbonMat = new THREE.MeshBasicMaterial({ map: ribbonTex });
-  const backRibbon = new THREE.Mesh(new THREE.PlaneGeometry(34, 1.05), ribbonMat);
-  backRibbon.position.set(0, 0.65, -9.8);
+  const backRibbon = new THREE.Mesh(new THREE.PlaneGeometry(44, 1.15), ribbonMat);
+  backRibbon.position.set(0, 5.2, -18.2);
   arenaGroup.add(backRibbon);
 
-  const leftRibbon = new THREE.Mesh(new THREE.PlaneGeometry(20, 1.05), ribbonMat);
-  leftRibbon.position.set(-17.4, 0.65, 0);
+  const leftRibbon = new THREE.Mesh(new THREE.PlaneGeometry(28, 1.15), ribbonMat);
+  leftRibbon.position.set(-25.2, 4.6, 0);
   leftRibbon.rotation.y = Math.PI / 2;
   arenaGroup.add(leftRibbon);
 
-  const rightRibbon = new THREE.Mesh(new THREE.PlaneGeometry(20, 1.05), ribbonMat);
-  rightRibbon.position.set(17.4, 0.65, 0);
+  const rightRibbon = new THREE.Mesh(new THREE.PlaneGeometry(28, 1.15), ribbonMat);
+  rightRibbon.position.set(25.2, 4.6, 0);
   rightRibbon.rotation.y = -Math.PI / 2;
   arenaGroup.add(rightRibbon);
 
-  // 4. Stylized Stadium Seating Tiers + Instanced Cheering Crowd
-  const tierMat = new THREE.MeshStandardMaterial({ color: 0x131b31, roughness: 0.78 });
+  // 5. Item 18: Full Wrap-Around Cel-Shaded Stadium Stands, Railings, Stair Aisles, Concourse Walls & Banners!
+  const railCyanMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+  const railGoldMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+  const stairMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 });
+
+  // Far sideline 4-tier wrap-around stands (bold cel-outlined tiers!)
   for (let t = 0; t < 4; t++) {
-    const z = -11.4 - t * 1.9;
-    const y = 1.2 + t * 1.25;
-    const tier = new THREE.Mesh(new THREE.BoxGeometry(38 + t * 2, 1.15, 1.8), tierMat);
-    tier.position.set(0, y, z);
-    arenaGroup.add(tier);
+    const z = -13.0 - t * 1.95;
+    const y = 0.85 + t * 1.25;
+    addCelOutlineBox(arenaGroup, 46 + t * 2.4, 1.15, 1.85, t % 2 === 0 ? 0x1a2744 : 0x223256, [0, y, z], 0.08);
+    // Glowing front accent rail on each tier
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(46 + t * 2.4, 0.1, 0.08), t === 0 ? railCyanMat : railGoldMat);
+    rail.position.set(0, y + 0.62, z + 0.94);
+    arenaGroup.add(rail);
   }
-  // Side tiers (left & right behind hoops)
+  // Stair aisles slicing through back stands
+  [-12, 0, 12].forEach((sx) => {
+    const stair = new THREE.Mesh(new THREE.BoxGeometry(1.5, 5.2, 7.6), stairMat);
+    stair.position.set(sx, 2.35, -15.8);
+    stair.rotation.x = -0.54;
+    arenaGroup.add(stair);
+  });
+
+  // Concourse wall behind far stands with lit upper-deck arches + championship banners!
+  addCelOutlineBox(arenaGroup, 58, 3.8, 0.9, 0x141f38, [0, 7.3, -20.6], 0.12);
+  const archGlowMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+  for (let ax = -22; ax <= 22; ax += 5.5) {
+    const arch = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.75), archGlowMat);
+    arch.position.set(ax, 7.3, -20.1);
+    arenaGroup.add(arch);
+  }
+  // Hanging championship banners along upper concourse
+  const bannerColors = [0x0ea5e9, 0xf97316, 0xfacc15, 0x8b5cf6, 0x10b981, 0x38bdf8, 0xf43f5e];
+  [-18, -12, -6, 0, 6, 12, 18].forEach((bx, i) => {
+    const ban = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.1, 2.8),
+      new THREE.MeshBasicMaterial({ color: bannerColors[i % bannerColors.length], side: THREE.DoubleSide })
+    );
+    ban.position.set(bx, 7.4, -19.8);
+    const banOut = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.26, 2.96),
+      new THREE.MeshBasicMaterial({ color: 0x060911, side: THREE.DoubleSide })
+    );
+    banOut.position.set(bx, 7.4, -19.86);
+    arenaGroup.add(banOut, ban);
+  });
+
+  // Left & Right baseline stands (3 tiers each) + concourse end walls
   for (const side of [-1, 1]) {
     for (let t = 0; t < 3; t++) {
-      const tier = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.15, 23 + t * 2), tierMat);
-      tier.position.set(side * (19.0 + t * 1.9), 1.2 + t * 1.25, -1);
-      arenaGroup.add(tier);
+      const x = side * (21.6 + t * 1.95);
+      const y = 0.95 + t * 1.25;
+      addCelOutlineBox(arenaGroup, 1.85, 1.15, 26 + t * 2.5, t % 2 === 0 ? 0x1a2744 : 0x223256, [x, y, -1.0], 0.08);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 26 + t * 2.5), side < 0 ? railCyanMat : railGoldMat);
+      rail.position.set(x - side * 0.94, y + 0.62, -1.0);
+      arenaGroup.add(rail);
     }
+    addCelOutlineBox(arenaGroup, 0.9, 3.6, 36, 0x141f38, [side * 27.2, 6.2, -1.0], 0.12);
   }
 
-  // 4b. 3D Cel-Shaded Stickman Spectators (instanced heads, torsos, colored scarves & raised arms!)
+  // Low near-sideline terrace wall (keeps +Z background rich when camera rotates, never blocks court!)
+  addCelOutlineBox(arenaGroup, 46, 0.85, 1.5, 0x16223b, [0, 0.42, 12.6], 0.06);
+
+  // Open-air corner steel stadium light towers + visible spotlight fixtures + subtle volumetric cones!
+  const trussMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.35 });
+  const lampMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
+  const coneGeo = new THREE.ConeGeometry(6.8, 16.5, 18, 1, true);
+  const coneMatBlue = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8, transparent: true, opacity: 0.038, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  const coneMatWarm = new THREE.MeshBasicMaterial({
+    color: 0xfb923c, transparent: true, opacity: 0.038, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  [
+    [-23, -18.5, coneMatBlue],
+    [23, -18.5, coneMatWarm],
+    [-23, 12.0, coneMatBlue],
+    [23, 12.0, coneMatWarm],
+  ].forEach(([tx, tz, cMat]) => {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.48, 16.5, 8), trussMat);
+    pole.position.set(tx, 8.2, tz);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.95, 0.65), trussMat);
+    bar.position.set(tx, 16.2, tz);
+    bar.lookAt(0, 2, 0);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.65), lampMat);
+    glow.position.set(tx * 0.97, 16.2, tz * 0.97);
+    glow.lookAt(0, 2, 0);
+    const cone = new THREE.Mesh(coneGeo, cMat);
+    cone.position.set(tx * 0.55, 9.5, tz * 0.45);
+    arenaGroup.add(pole, bar, glow, cone);
+  });
+
+  // 6. UPSCALED HIGH-DETAIL CEL-SHADED STICKMAN CROWD (matching on-court BasketBots!)
   const crowdGroup = new THREE.Group();
   arenaGroup.add(crowdGroup);
 
   const crowdEntries = [];
   const scarfPalette = [0x1d9bf0, 0x06b6d4, 0xf97316, 0xef4444, 0xeab308, 0x10b981, 0xa855f7, 0xf43f5e, 0x3b82f6];
-  // Back bleachers (4 tiers)
+  // Far sideline 4 tiers
   for (let t = 0; t < 4; t++) {
-    const z = -11.15 - t * 1.9;
-    const y = 1.80 + t * 1.25;
-    for (let x = -17.0; x <= 17.0; x += 1.25) {
-      if ((Math.abs(Math.round(x * 7 + t * 13)) % 5) === 0) continue;
+    const z = -12.8 - t * 1.95;
+    const y = 1.62 + t * 1.25;
+    for (let x = -21.0; x <= 21.0; x += 1.55) {
+      if (Math.abs(x) < 1.1 || Math.abs(Math.abs(x) - 12.0) < 1.1) continue; // leave stair aisles open
+      if ((Math.abs(Math.round(x * 7 + t * 13)) % 6) === 0) continue;
       crowdEntries.push({
-        x: x + (t % 2) * 0.42,
+        x: x + (t % 2) * 0.35,
         y,
         z,
+        dirX: 0,
+        dirZ: 1,
         rotY: 0,
         color: scarfPalette[(Math.abs(Math.round(x * 3)) + t * 2) % scarfPalette.length],
         phase: Math.random() * Math.PI * 2,
       });
     }
   }
-  // Courtside front-row stickman fans along sideline!
-  for (let x = -14.5; x <= 14.5; x += 1.65) {
-    if (Math.abs(x) < 1.2) continue;
-    crowdEntries.push({
-      x,
-      y: 0.45,
-      z: -9.1,
-      rotY: 0,
-      color: scarfPalette[Math.abs(Math.round(x * 5)) % scarfPalette.length],
-      phase: Math.random() * Math.PI * 2,
-    });
+  // Baseline left & right bleachers
+  for (const side of [-1, 1]) {
+    for (let t = 0; t < 3; t++) {
+      const x = side * (21.4 + t * 1.95);
+      const y = 1.72 + t * 1.25;
+      for (let z = -11.0; z <= 9.0; z += 1.85) {
+        if ((Math.abs(Math.round(z * 5 + t * 7)) % 5) === 0) continue;
+        crowdEntries.push({
+          x,
+          y,
+          z,
+          dirX: -side,
+          dirZ: 0,
+          rotY: side < 0 ? Math.PI / 2 : -Math.PI / 2,
+          color: scarfPalette[(Math.abs(Math.round(z * 3)) + t) % scarfPalette.length],
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
+    }
   }
 
   const N_CROWD = crowdEntries.length;
-  const headInst = new THREE.InstancedMesh(
-    new THREE.SphereGeometry(0.21, 10, 8),
-    new THREE.MeshBasicMaterial({ color: 0xf8fafc }),
-    N_CROWD
-  );
-  const headOutlineInst = new THREE.InstancedMesh(
-    new THREE.SphereGeometry(0.24, 10, 8),
-    new THREE.MeshBasicMaterial({ color: 0x090d16, side: THREE.BackSide }),
-    N_CROWD
-  );
-  const bodyInst = new THREE.InstancedMesh(
-    new THREE.CylinderGeometry(0.11, 0.14, 0.56, 8),
-    new THREE.MeshStandardMaterial({ color: 0x0b0e14, roughness: 0.3 }),
-    N_CROWD
-  );
-  const scarfInst = new THREE.InstancedMesh(
-    new THREE.TorusGeometry(0.16, 0.065, 6, 12),
-    new THREE.MeshBasicMaterial({ color: 0xffffff }),
-    N_CROWD
-  );
-  const leftArmInst = new THREE.InstancedMesh(
-    new THREE.CylinderGeometry(0.045, 0.045, 0.46, 6),
-    new THREE.MeshBasicMaterial({ color: 0x0b0e14 }),
-    N_CROWD
-  );
-  const rightArmInst = new THREE.InstancedMesh(
-    new THREE.CylinderGeometry(0.045, 0.045, 0.46, 6),
-    new THREE.MeshBasicMaterial({ color: 0x0b0e14 }),
-    N_CROWD
-  );
+  // Upscaled 1.5x cel-shaded BasketBot spectators with white spherical heads, bold outlines, horizontal eye slits, chunky scarves & white orb hands!
+  const headInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.31, 14, 10), new THREE.MeshBasicMaterial({ color: 0xf8fafc }), N_CROWD);
+  const headOutlineInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.348, 14, 10), new THREE.MeshBasicMaterial({ color: 0x060911, side: THREE.BackSide }), N_CROWD);
+  const eyeInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.26, 0.055, 0.055), new THREE.MeshBasicMaterial({ color: 0x060911 }), N_CROWD);
+  const bodyInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.085, 0.105, 0.64, 8), new THREE.MeshStandardMaterial({ color: 0x0b0e16, roughness: 0.28 }), N_CROWD);
+  const scarfInst = new THREE.InstancedMesh(new THREE.TorusGeometry(0.22, 0.085, 8, 14), new THREE.MeshBasicMaterial({ color: 0xffffff }), N_CROWD);
+  const leftArmInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.048, 0.048, 0.56, 6), new THREE.MeshBasicMaterial({ color: 0x0b0e16 }), N_CROWD);
+  const rightArmInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.048, 0.048, 0.56, 6), new THREE.MeshBasicMaterial({ color: 0x0b0e16 }), N_CROWD);
+  const leftHandInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshBasicMaterial({ color: 0xf8fafc }), N_CROWD);
+  const rightHandInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshBasicMaterial({ color: 0xf8fafc }), N_CROWD);
 
   const cDummy = new THREE.Object3D();
   const cColor = new THREE.Color();
@@ -423,314 +691,228 @@ export function buildArena(scene, gltfLoader) {
   });
   if (scarfInst.instanceColor) scarfInst.instanceColor.needsUpdate = true;
 
-  crowdGroup.add(headInst, headOutlineInst, bodyInst, scarfInst, leftArmInst, rightArmInst);
+  crowdGroup.add(headInst, headOutlineInst, eyeInst, bodyInst, scarfInst, leftArmInst, rightArmInst, leftHandInst, rightHandInst);
 
   let crowdState = "idle"; // "idle" | "gasp" | "cheer"
   let crowdCheerBoost = 0;
-  let crowdRise = 0; // 0 seated/normal -> 1 standing & gasping in unison!
+  let crowdRise = 0;
+  let lastAvgJump = 0;
 
   function updateCrowdInstances(time) {
-    const targetRise = crowdState === "gasp" ? 1.0 : (crowdCheerBoost > 0 ? 0.95 : 0.0);
-    crowdRise += (targetRise - crowdRise) * 0.16;
+    const targetRise = crowdState === "gasp" ? 1.0 : (crowdCheerBoost > 0 ? 1.0 : 0.0);
+    crowdRise += (targetRise - crowdRise) * 0.18;
 
+    let jumpSum = 0;
     for (let i = 0; i < N_CROWD; i++) {
       const e = crowdEntries[i];
+      const wave = Math.sin(time * 11.5 + e.x * 0.35 + e.z * 0.25 + e.phase * 0.4);
       const hop = crowdCheerBoost > 0
-        ? Math.abs(Math.sin(time * 13 + e.phase)) * 0.34 * Math.min(1, crowdCheerBoost)
-        : (crowdState === "gasp" ? 0.36 : Math.sin(time * 2.6 + e.phase) * 0.04);
-      const leanZ = crowdState === "gasp" ? 0.24 : 0;
-      const baseY = e.y + crowdRise * 0.24 + hop;
+        ? (0.28 + Math.abs(wave) * 0.56) * Math.min(1, crowdCheerBoost * 0.85)
+        : (crowdState === "gasp" ? 0.42 : Math.sin(time * 2.8 + e.phase) * 0.045);
+      jumpSum += hop;
 
-      // Torso
-      cDummy.position.set(e.x, baseY, e.z + leanZ);
-      cDummy.rotation.set(crowdState === "gasp" ? 0.22 : 0, e.rotY, 0);
+      const leanAmt = crowdCheerBoost > 0 ? 0.44 : (crowdState === "gasp" ? 0.32 : 0);
+      const px = e.x + e.dirX * leanAmt;
+      const pz = e.z + e.dirZ * leanAmt;
+      const baseY = e.y + crowdRise * 0.28 + hop;
+
+      // Torso leaning toward court on cheer/gasp
+      cDummy.position.set(px, baseY, pz);
+      cDummy.rotation.set(crowdCheerBoost > 0 ? 0.26 : (crowdState === "gasp" ? 0.22 : 0), e.rotY, 0);
       cDummy.scale.set(1, 1, 1);
       cDummy.updateMatrix();
       bodyInst.setMatrixAt(i, cDummy.matrix);
 
-      // Head + bold cel outline
-      cDummy.position.set(e.x, baseY + 0.46, e.z + leanZ + (crowdState === "gasp" ? 0.08 : 0));
-      cDummy.rotation.set(0, 0, 0);
+      // Oversized white cel head + bold black outline
+      const headY = baseY + 0.58;
+      cDummy.position.set(px, headY, pz);
+      cDummy.rotation.set(0, e.rotY, 0);
       cDummy.updateMatrix();
       headInst.setMatrixAt(i, cDummy.matrix);
       headOutlineInst.setMatrixAt(i, cDummy.matrix);
 
-      // Vibrant scarf collar
-      cDummy.position.set(e.x, baseY + 0.24, e.z + leanZ);
-      cDummy.rotation.set(Math.PI / 2, 0, 0);
+      // Horizontal black eye slit facing the court
+      cDummy.position.set(px + e.dirX * 0.30, headY, pz + e.dirZ * 0.30);
+      cDummy.rotation.set(0, e.rotY, 0);
+      cDummy.updateMatrix();
+      eyeInst.setMatrixAt(i, cDummy.matrix);
+
+      // Chunky colorful scarf collar
+      cDummy.position.set(px, baseY + 0.28, pz);
+      cDummy.rotation.set(Math.PI / 2, 0, e.rotY);
       cDummy.updateMatrix();
       scarfInst.setMatrixAt(i, cDummy.matrix);
 
-      // Arms (throw straight up in unison during gasp or cheer!)
+      // Arms + white orb hands throwing high in unison on cheer or gasp!
       const armUp = crowdState === "gasp"
-        ? 2.75
-        : (crowdCheerBoost > 0 ? 2.5 + Math.sin(time * 18 + e.phase) * 0.45 : 0.35 + Math.sin(time * 2.5 + e.phase) * 0.15);
-      const armY = baseY + 0.16 + (armUp > 1.5 ? 0.18 : 0);
+        ? 2.82
+        : (crowdCheerBoost > 0 ? 2.65 + Math.sin(time * 16 + e.phase) * 0.42 : 0.38 + Math.sin(time * 2.5 + e.phase) * 0.14);
+      const armY = baseY + 0.22 + (armUp > 1.5 ? 0.24 : 0);
+      const sideX = Math.cos(e.rotY);
+      const sideZ = -Math.sin(e.rotY);
 
-      cDummy.position.set(e.x - 0.22, armY, e.z + leanZ);
-      cDummy.rotation.set(0, 0, armUp);
+      cDummy.position.set(px - sideX * 0.28, armY, pz - sideZ * 0.28);
+      cDummy.rotation.set(0, e.rotY, armUp);
       cDummy.updateMatrix();
       leftArmInst.setMatrixAt(i, cDummy.matrix);
 
-      cDummy.position.set(e.x + 0.22, armY, e.z + leanZ);
-      cDummy.rotation.set(0, 0, -armUp);
+      cDummy.position.set(px + sideX * 0.28, armY, pz + sideZ * 0.28);
+      cDummy.rotation.set(0, e.rotY, -armUp);
       cDummy.updateMatrix();
       rightArmInst.setMatrixAt(i, cDummy.matrix);
+
+      const handOffY = armUp > 1.5 ? 0.28 : -0.22;
+      cDummy.position.set(px - sideX * 0.36, armY + handOffY, pz - sideZ * 0.36);
+      cDummy.rotation.set(0, 0, 0);
+      cDummy.updateMatrix();
+      leftHandInst.setMatrixAt(i, cDummy.matrix);
+
+      cDummy.position.set(px + sideX * 0.36, armY + handOffY, pz + sideZ * 0.36);
+      cDummy.updateMatrix();
+      rightHandInst.setMatrixAt(i, cDummy.matrix);
     }
+    lastAvgJump = jumpSum / Math.max(1, N_CROWD);
     headInst.instanceMatrix.needsUpdate = true;
     headOutlineInst.instanceMatrix.needsUpdate = true;
+    eyeInst.instanceMatrix.needsUpdate = true;
     bodyInst.instanceMatrix.needsUpdate = true;
     scarfInst.instanceMatrix.needsUpdate = true;
     leftArmInst.instanceMatrix.needsUpdate = true;
     rightArmInst.instanceMatrix.needsUpdate = true;
+    leftHandInst.instanceMatrix.needsUpdate = true;
+    rightHandInst.instanceMatrix.needsUpdate = true;
   }
   updateCrowdInstances(0);
 
-  // 4c. Live 4-Sided Suspended 3D Arena Jumbotron (scores, player close-up portrait & replay flashes!)
-  const jumboCanvas = document.createElement("canvas");
-  jumboCanvas.width = 512;
-  jumboCanvas.height = 256;
-  const jctx = jumboCanvas.getContext("2d");
-  const jumboTex = new THREE.CanvasTexture(jumboCanvas);
-  jumboTex.colorSpace = THREE.SRGBColorSpace;
+  // 7. Item 23 Beat 1: Cel-Shaded Exterior Basketball Competition Stadium Building!
+  const exteriorGroup = new THREE.Group();
+  exteriorGroup.position.set(0, 0, -82);
+  exteriorGroup.visible = false;
+  scene.add(exteriorGroup);
 
-  const jumboState = {
-    blue: 0,
-    orange: 0,
-    clock: "2:00",
-    banner: "5V5 LIVE",
-    bannerColor: "#38bdf8",
-    bannerTimer: 0,
-    replayFlash: 0,
-    featured: { name: "BLUE BOLT", scarfCss: "#1d9bf0", headStyle: "classic", team: "blue" },
-  };
+  // Plaza ground
+  const plaza = new THREE.Mesh(
+    new THREE.CircleGeometry(32, 32),
+    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 })
+  );
+  plaza.rotation.x = -Math.PI / 2;
+  exteriorGroup.add(plaza);
 
-  function renderJumbotron() {
-    const w = 512, h = 256;
-    // Deep stadium LED screen background
-    const bg = jctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, "#0b142c");
-    bg.addColorStop(1, "#050914");
-    jctx.fillStyle = bg;
-    jctx.fillRect(0, 0, w, h);
+  // Main curved arena bowl exterior with bold cel outline
+  const extBowl = new THREE.Mesh(
+    new THREE.CylinderGeometry(18.5, 20.5, 9.5, 24),
+    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45 })
+  );
+  extBowl.position.y = 4.75;
+  const extBowlOut = new THREE.Mesh(
+    new THREE.CylinderGeometry(19.0, 21.0, 9.9, 24),
+    new THREE.MeshBasicMaterial({ color: 0x060911, side: THREE.BackSide })
+  );
+  extBowlOut.position.y = 4.75;
+  exteriorGroup.add(extBowl, extBowlOut);
 
-    // Subtle scanlines
-    jctx.fillStyle = "rgba(56, 189, 248, 0.05)";
-    for (let y = 0; y < h; y += 6) jctx.fillRect(0, y, w, 2);
+  // Stylized curved roof rim with blue/orange trim
+  const roofRing = new THREE.Mesh(
+    new THREE.TorusGeometry(19.0, 0.85, 10, 32),
+    new THREE.MeshBasicMaterial({ color: 0x0ea5e9 })
+  );
+  roofRing.rotation.x = Math.PI / 2;
+  roofRing.position.y = 9.6;
+  const roofRing2 = new THREE.Mesh(
+    new THREE.TorusGeometry(19.4, 0.45, 8, 32),
+    new THREE.MeshBasicMaterial({ color: 0xf97316 })
+  );
+  roofRing2.rotation.x = Math.PI / 2;
+  roofRing2.position.y = 8.4;
+  exteriorGroup.add(roofRing, roofRing2);
 
-    // Glowing neon border
-    jctx.strokeStyle = jumboState.bannerTimer > 0 ? jumboState.bannerColor : "#38bdf8";
-    jctx.lineWidth = 8;
-    jctx.strokeRect(6, 6, w - 12, h - 12);
+  // Grand arched front facade & glowing BASKETBOTS ARENA marquee sign!
+  addCelOutlineBox(exteriorGroup, 13.5, 6.2, 4.2, 0x1e293b, [0, 3.1, 18.8], 0.16);
+  const marquee = new THREE.Mesh(
+    new THREE.PlaneGeometry(12.2, 2.8),
+    new THREE.MeshBasicMaterial({ map: makeBoardTexture("BASKETBOTS ARENA", "COBALT COMETS  vs  SOLAR STRIKERS", "#0b132b", "#facc15") })
+  );
+  marquee.position.set(0, 6.9, 21.1);
+  addCelOutlineBox(exteriorGroup, 12.6, 3.1, 0.5, 0x0f172a, [0, 6.9, 20.8], 0.14);
+  exteriorGroup.add(marquee);
 
-    // Top Header Bar
-    jctx.fillStyle = "rgba(15, 23, 42, 0.9)";
-    jctx.fillRect(10, 10, w - 20, 40);
-    jctx.fillStyle = "#facc15";
-    jctx.font = "900 20px Impact, sans-serif";
-    jctx.textAlign = "left";
-    jctx.fillText("BASKETBOTS ARENA", 24, 37);
-    jctx.fillStyle = "#e2e8f0";
-    jctx.font = "900 22px monospace";
-    jctx.textAlign = "right";
-    jctx.fillText(jumboState.clock, w - 24, 38);
+  // Glowing glass entrance doors
+  const doorGlow = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.8, 3.4),
+    new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+  );
+  doorGlow.position.set(0, 1.8, 21.02);
+  exteriorGroup.add(doorGlow);
 
-    // Left Box: LIVE SCOREBOARD
-    jctx.fillStyle = "rgba(29, 155, 240, 0.22)";
-    jctx.fillRect(20, 62, 132, 94);
-    jctx.fillStyle = "#38bdf8";
-    jctx.font = "900 18px sans-serif";
-    jctx.textAlign = "center";
-    jctx.fillText("BLUE", 86, 86);
-    jctx.fillStyle = "#ffffff";
-    jctx.font = "900 54px Impact, sans-serif";
-    jctx.fillText(String(jumboState.blue), 86, 142);
-
-    jctx.fillStyle = "rgba(249, 115, 22, 0.22)";
-    jctx.fillRect(162, 62, 132, 94);
-    jctx.fillStyle = "#fb923c";
-    jctx.font = "900 18px sans-serif";
-    jctx.fillText("ORANGE", 228, 86);
-    jctx.fillStyle = "#ffffff";
-    jctx.font = "900 54px Impact, sans-serif";
-    jctx.fillText(String(jumboState.orange), 228, 142);
-
-    // Right Box: PLAYER CLOSE-UP PORTRAIT (stickman head + scarf + accessory!)
-    const px = 310, py = 62, pw = 182, ph = 114;
-    jctx.fillStyle = "#111b36";
-    jctx.fillRect(px, py, pw, ph);
-    jctx.strokeStyle = jumboState.featured.scarfCss || "#38bdf8";
-    jctx.lineWidth = 4;
-    jctx.strokeRect(px, py, pw, ph);
-
-    // Draw stylized cel-shaded stickman close-up inside portrait
-    const cx = px + pw * 0.5;
-    const cy = py + 54;
-    // Shoulders
-    jctx.fillStyle = "#0b0e14";
-    jctx.beginPath();
-    jctx.arc(cx, py + ph + 10, 44, Math.PI, 0);
-    jctx.fill();
-    // Vibrant scarf wrap
-    jctx.fillStyle = jumboState.featured.scarfCss || "#1d9bf0";
-    jctx.fillRect(cx - 32, cy + 20, 64, 18);
-    jctx.fillRect(cx + 12, cy + 32, 16, 22);
-    // White spherical head + bold outline
-    jctx.beginPath();
-    jctx.arc(cx, cy, 26, 0, Math.PI * 2);
-    jctx.fillStyle = "#f8fafc";
-    jctx.fill();
-    jctx.lineWidth = 5;
-    jctx.strokeStyle = "#090d16";
-    jctx.stroke();
-
-    // Head style details
-    const hs = jumboState.featured.headStyle || "classic";
-    if (hs === "visor") {
-      jctx.fillStyle = "#090d16";
-      jctx.fillRect(cx - 20, cy - 8, 40, 13);
-      jctx.fillStyle = "#38bdf8";
-      jctx.fillRect(cx - 17, cy - 5, 34, 7);
-    } else if (hs === "headband") {
-      jctx.fillStyle = jumboState.featured.scarfCss || "#1d9bf0";
-      jctx.fillRect(cx - 24, cy - 18, 48, 9);
-      jctx.fillStyle = "#090d16";
-      jctx.fillRect(cx - 12, cy - 1, 24, 4);
-    } else if (hs === "stars") {
-      jctx.fillStyle = "#facc15";
-      jctx.font = "900 18px sans-serif";
-      jctx.fillText("★ ★", cx, cy + 6);
-    } else {
-      jctx.fillStyle = "#090d16";
-      jctx.fillRect(cx - 13, cy - 2, 26, 5);
-    }
-
-    // Player Name plate
-    jctx.fillStyle = "rgba(9, 13, 22, 0.85)";
-    jctx.fillRect(px + 2, py + ph - 22, pw - 4, 20);
-    jctx.fillStyle = "#ffffff";
-    jctx.font = "900 13px sans-serif";
-    jctx.fillText(jumboState.featured.name || "BLUE BOLT", cx, py + ph - 7);
-
-    // Bottom Hype / Replay Banner
-    jctx.fillStyle = jumboState.bannerTimer > 0 ? jumboState.bannerColor : "#1e293b";
-    jctx.fillRect(20, 186, w - 40, 52);
-    jctx.fillStyle = jumboState.bannerTimer > 0 ? "#090d16" : "#38bdf8";
-    jctx.font = "900 28px Impact, sans-serif";
-    jctx.textAlign = "center";
-    jctx.fillText(jumboState.banner, w * 0.5, 222);
-
-    // Replay flash strobe overlay
-    if (jumboState.replayFlash > 0) {
-      jctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.65, jumboState.replayFlash * 0.8)})`;
-      jctx.fillRect(0, 0, w, h);
-    }
-    jumboTex.needsUpdate = true;
-  }
-
-  const jumboGroup = new THREE.Group();
-  // Positioned high above back court so it's clearly visible in gameplay cam without blocking action!
-  jumboGroup.position.set(0, 5.55, -11.4);
-  jumboGroup.rotation.x = 0.14;
-  arenaGroup.add(jumboGroup);
-
-  const housingMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.65 });
-  const jumboHousing = new THREE.Mesh(new THREE.BoxGeometry(6.6, 3.1, 2.8), housingMat);
-  jumboGroup.add(jumboHousing);
-
-  // Glowing top & bottom LED accent trim
-  const trimMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-  const topTrim = new THREE.Mesh(new THREE.BoxGeometry(6.75, 0.14, 2.95), trimMat);
-  topTrim.position.y = 1.56;
-  const botTrim = new THREE.Mesh(new THREE.BoxGeometry(6.75, 0.14, 2.95), trimMat);
-  botTrim.position.y = -1.56;
-  jumboGroup.add(topTrim, botTrim);
-
-  // 4-sided screen faces (front, back, left, right)
-  const screenMat = new THREE.MeshBasicMaterial({ map: jumboTex });
-  const frontScr = new THREE.Mesh(new THREE.PlaneGeometry(6.1, 2.75), screenMat);
-  frontScr.position.set(0, 0, 1.42);
-  const backScr = new THREE.Mesh(new THREE.PlaneGeometry(6.1, 2.75), screenMat);
-  backScr.position.set(0, 0, -1.42);
-  backScr.rotation.y = Math.PI;
-  const leftScr = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.55), screenMat);
-  leftScr.position.set(-3.32, 0, 0);
-  leftScr.rotation.y = -Math.PI / 2;
-  const rightScr = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.55), screenMat);
-  rightScr.position.set(3.32, 0, 0);
-  rightScr.rotation.y = Math.PI / 2;
-  jumboGroup.add(frontScr, backScr, leftScr, rightScr);
-
-  // Support truss cables up to arena rafters
-  const cableMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.3 });
-  [-2.6, 2.6].forEach((cx) => {
-    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 7.5, 8), cableMat);
-    cable.position.set(cx, 5.2, 0);
-    jumboGroup.add(cable);
+  // Fluttering team pennants outside the competition building!
+  const pennants = [];
+  [-11, -7, 7, 11].forEach((px, idx) => {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 7.5, 8), trussMat);
+    pole.position.set(px, 3.75, 22.5);
+    const flag = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.2, 1.1),
+      new THREE.MeshBasicMaterial({ color: idx < 2 ? 0x0ea5e9 : 0xf97316, side: THREE.DoubleSide })
+    );
+    flag.position.set(px + 1.1, 6.7, 22.5);
+    exteriorGroup.add(pole, flag);
+    pennants.push({ flag, baseX: px + 1.1, phase: idx * 1.4 });
   });
-  renderJumbotron();
 
-  // 4d. Pooled Court Dust / Scuff Puffs & Hit Sparks Particles (Items 5 & 15)
+  // 8. Pooled Court Dust / Sparks / Confetti Particles!
   const particles = [];
   const partGeo = new THREE.SphereGeometry(0.11, 6, 5);
-  for (let i = 0; i < 48; i++) {
+  for (let i = 0; i < 96; i++) {
     const m = new THREE.Mesh(
       partGeo,
       new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })
     );
     m.visible = false;
     arenaGroup.add(m);
-    particles.push({ mesh: m, vel: new THREE.Vector3(), life: 0, maxLife: 0.35, grow: 1.5 });
+    particles.push({ mesh: m, vel: new THREE.Vector3(), life: 0, maxLife: 0.4, grow: 1.5, grav: 4.5 });
   }
   let partCursor = 0;
 
-  function spawnParticles(x, y, z, count, colorHex, speed, maxLife, grow = 1.6) {
+  function spawnParticles(x, y, z, count, colorHex, speed, maxLife, grow = 1.6, grav = 4.5) {
     for (let i = 0; i < count; i++) {
       const p = particles[partCursor % particles.length];
       partCursor++;
       p.mesh.visible = true;
-      p.mesh.position.set(x + (Math.random() - 0.5) * 0.25, y, z + (Math.random() - 0.5) * 0.25);
-      p.mesh.scale.setScalar(0.65 + Math.random() * 0.45);
+      p.mesh.position.set(x + (Math.random() - 0.5) * 0.35, y, z + (Math.random() - 0.5) * 0.35);
+      p.mesh.scale.setScalar(0.7 + Math.random() * 0.5);
       p.mesh.material.color.setHex(colorHex);
-      p.mesh.material.opacity = 0.85;
+      p.mesh.material.opacity = 0.92;
       const a = Math.random() * Math.PI * 2;
-      p.vel.set(Math.cos(a) * speed * (0.5 + Math.random()), speed * (0.35 + Math.random() * 0.65), Math.sin(a) * speed * (0.5 + Math.random()));
+      p.vel.set(Math.cos(a) * speed * (0.5 + Math.random()), speed * (0.4 + Math.random() * 0.7), Math.sin(a) * speed * (0.5 + Math.random()));
       p.life = maxLife;
       p.maxLife = maxLife;
       p.grow = grow;
+      p.grav = grav;
     }
   }
 
-  // 5. Overhead Stadium Spotlight Cones (subtle additive volumetric glow!)
-  const coneGeo = new THREE.ConeGeometry(5.6, 13.5, 20, 1, true);
-  const coneMatBlue = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.045,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
-  const coneMatOrange = new THREE.MeshBasicMaterial({
-    color: 0xfb923c,
-    transparent: true,
-    opacity: 0.045,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
-  const spotCoords = [
-    [-9.5, 11.5, -5.5, coneMatBlue],
-    [9.5, 11.5, -5.5, coneMatOrange],
-    [0, 12.2, -3.0, coneMatBlue],
-  ];
-  spotCoords.forEach(([x, y, z, m]) => {
-    const cone = new THREE.Mesh(coneGeo, m);
-    cone.position.set(x, y, z);
-    arenaGroup.add(cone);
-  });
+  function spawnConfettiBurst(centerX = 0, centerZ = 0, count = 42) {
+    const confettiColors = [0x38bdf8, 0xf97316, 0xfacc15, 0x22c55e, 0xa855f7, 0xf43f5e, 0xffffff];
+    for (let i = 0; i < count; i++) {
+      const p = particles[partCursor % particles.length];
+      partCursor++;
+      p.mesh.visible = true;
+      p.mesh.position.set(
+        centerX + (Math.random() - 0.5) * 18,
+        5.5 + Math.random() * 5.0,
+        centerZ + (Math.random() - 0.5) * 12
+      );
+      p.mesh.scale.set(1.2, 0.5, 1.2);
+      p.mesh.material.color.setHex(confettiColors[i % confettiColors.length]);
+      p.mesh.material.opacity = 1.0;
+      p.vel.set((Math.random() - 0.5) * 3.8, 1.5 + Math.random() * 2.5, (Math.random() - 0.5) * 3.8);
+      p.life = 2.6 + Math.random() * 1.1;
+      p.maxLife = p.life;
+      p.grow = 0.1;
+      p.grav = 2.6;
+    }
+  }
 
-  // 6. Hoops (Right hoop at X=+12.65 facing -X, Left hoop at X=-12.65 facing +X)
+  // 9. Hoops (Right hoop at +COURT.HOOP_X facing -X, Left hoop at -COURT.HOOP_X facing +X)
   const hoops = {
     right: {
       rimPos: new THREE.Vector3(COURT.HOOP_X, COURT.RIM_Y, 0),
@@ -785,59 +967,70 @@ export function buildArena(scene, gltfLoader) {
   });
 
   let elapsed = 0;
-  let jumboRedrawAccum = 0;
 
   return {
     hoops,
     hoopReady,
-    jumbotron: jumboGroup,
+    exteriorGroup,
+    announcerGroup,
+    getCloudCount: () => clouds.length,
     getCrowdCount: () => N_CROWD,
     getCrowdState: () => crowdState,
+    getCrowdMetrics: () => ({ state: crowdState, cheerBoost: crowdCheerBoost, rise: crowdRise, avgJumpY: lastAvgJump }),
+    setExteriorVisible(vis) {
+      exteriorGroup.visible = vis;
+      arenaGroup.visible = !vis;
+    },
     setCrowdState(st) {
       crowdState = st;
     },
     triggerCheer(massive = false) {
-      crowdCheerBoost = massive ? 2.6 : 1.5;
+      crowdCheerBoost = massive ? 4.2 : 3.0;
       crowdState = "cheer";
+      spawnConfettiBurst(0, -2, massive ? 56 : 32);
     },
+    spawnConfettiBurst,
     triggerRimFlex(side, strength = 0.28) {
       const h = hoops[side];
       if (h) h.rimFlex = Math.max(h.rimFlex, strength);
     },
     spawnCourtDust(x, z, count = 6) {
-      spawnParticles(x, 0.08, z, count, 0xe2e8f0, 1.8, 0.36, 2.2);
+      spawnParticles(x, 0.08, z, count, 0xe2e8f0, 2.0, 0.36, 2.2, 3.8);
     },
-    spawnHitSparks(x, y, z, colorHex = 0xfacc15, count = 10) {
-      spawnParticles(x, y, z, count, colorHex, 4.2, 0.32, 0.6);
-    },
-    updateJumbotron({ blue, orange, clock, banner, bannerColor, featured, replayFlash }) {
-      if (blue != null) jumboState.blue = blue;
-      if (orange != null) jumboState.orange = orange;
-      if (clock != null) jumboState.clock = clock;
-      if (featured) jumboState.featured = featured;
-      if (banner) {
-        jumboState.banner = banner;
-        jumboState.bannerColor = bannerColor || "#38bdf8";
-        jumboState.bannerTimer = 2.4;
-      }
-      if (replayFlash) {
-        jumboState.replayFlash = 0.65;
-      }
-      renderJumbotron();
+    spawnHitSparks(x, y, z, colorHex = 0xfacc15, count = 12) {
+      spawnParticles(x, y, z, count, colorHex, 5.2, 0.48, 0.9, 6.0);
     },
     update(dt) {
       elapsed += dt;
-      ribbonTex.offset.x = (ribbonTex.offset.x + dt * 0.08) % 1;
+      ribbonTex.offset.x += dt * 0.14;
 
-      // Update dynamic swish nets & rim spring-flex
+      // Item 19: Actively drift cel-shaded clouds across the bright open sky!
+      for (const c of clouds) {
+        c.mesh.position.x += c.speed * dt;
+        c.mesh.position.y = c.baseY + Math.sin(elapsed * 0.7 + c.phase) * 0.32;
+        if (c.mesh.position.x > 62) c.mesh.position.x = -62;
+      }
+
+      // Animate exterior pennants when exterior building is visible
+      if (exteriorGroup.visible) {
+        for (const p of pennants) {
+          p.flag.rotation.y = Math.sin(elapsed * 5.5 + p.phase) * 0.28;
+        }
+      }
+
+      // Animate courtside announcers gesturing enthusiastically!
+      for (const a of announcerRefs) {
+        a.head.rotation.y = Math.sin(elapsed * 3.2 + a.phase) * 0.22;
+        a.armL.rotation.x = -0.65 + Math.sin(elapsed * 5.5 + a.phase) * 0.28;
+        a.armR.rotation.x = -0.65 + Math.cos(elapsed * 5.5 + a.phase) * 0.28;
+      }
+
       for (const side of ["left", "right"]) {
         const h = hoops[side];
         h.net.update(dt);
         if (h.rimFlex > 0.001) {
           h.rimFlex = Math.max(0, h.rimFlex - dt * 1.15);
-          if (h.rimGroup) {
-            h.rimGroup.rotation.x = Math.sin(elapsed * 44) * h.rimFlex * 0.72;
-          }
+          if (h.rimGroup) h.rimGroup.rotation.x = Math.sin(elapsed * 44) * h.rimFlex * 0.72;
         } else if (h.rimGroup) {
           h.rimGroup.rotation.x = 0;
         }
@@ -850,37 +1043,20 @@ export function buildArena(scene, gltfLoader) {
       }
       updateCrowdInstances(elapsed);
 
-      // Jumbotron replay flash & banner decay
-      let needsJumboRedraw = false;
-      if (jumboState.replayFlash > 0) {
-        jumboState.replayFlash = Math.max(0, jumboState.replayFlash - dt * 1.6);
-        needsJumboRedraw = true;
-      }
-      if (jumboState.bannerTimer > 0) {
-        jumboState.bannerTimer = Math.max(0, jumboState.bannerTimer - dt);
-        if (jumboState.bannerTimer <= 0) {
-          jumboState.banner = "5V5 LIVE";
-          jumboState.bannerColor = "#38bdf8";
-          needsJumboRedraw = true;
-        }
-      }
-      jumboRedrawAccum += dt;
-      if (needsJumboRedraw && jumboRedrawAccum > 0.05) {
-        jumboRedrawAccum = 0;
-        renderJumbotron();
-      }
-
-      // Update pooled court dust & hit spark particles
+      // Update pooled particles (dust, hit sparks, confetti)
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         if (p.life > 0) {
           p.life = Math.max(0, p.life - dt);
           const ratio = p.life / p.maxLife;
           p.mesh.position.addScaledVector(p.vel, dt);
-          p.vel.y -= 4.5 * dt;
-          if (p.mesh.position.y < 0.04) p.mesh.position.y = 0.04;
-          p.mesh.scale.setScalar(0.6 + (1 - ratio) * p.grow);
-          p.mesh.material.opacity = ratio * 0.8;
+          p.vel.y -= p.grav * dt;
+          if (p.mesh.position.y < 0.05) {
+            p.mesh.position.y = 0.05;
+            p.vel.multiplyScalar(0.5);
+          }
+          if (p.grow > 0.2) p.mesh.scale.setScalar(0.6 + (1 - ratio) * p.grow);
+          p.mesh.material.opacity = Math.min(1, ratio * 1.3);
           if (p.life <= 0) p.mesh.visible = false;
         }
       }

@@ -16,7 +16,7 @@
       --gsgp-screen-bg: #0b1224;
       --gsgp-page-1: #0c1324;
       --gsgp-page-2: #060913;
-      --gsgp-max-w: 980px;
+      --gsgp-max-w: 1020px;
     }
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body.gsgp-page {
@@ -32,7 +32,6 @@
     }
     .hidden { display: none !important; }
 
-    /* Screen Overlay Container */
     .gsgp-slot-overlay {
       position: absolute;
       inset: 0;
@@ -40,7 +39,9 @@
       overflow: hidden;
     }
 
-    /* LEAN MAIN MENU */
+    /* ============================================================
+       MAIN MENU — CLEAN, BOLD, HERO STICKMAN CLEARLY VISIBLE
+       ============================================================ */
     #bb-menu {
       position: absolute;
       inset: 0;
@@ -48,238 +49,261 @@
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
-      padding: clamp(12px, 3%, 28px);
-      background: linear-gradient(180deg, rgba(8,14,30,0.65) 0%, rgba(8,14,30,0.04) 36%, rgba(8,14,30,0.06) 66%, rgba(8,14,30,0.78) 100%);
-      pointer-events: auto;
+      padding: clamp(12px, 3%, 24px);
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 56%, rgba(0,0,0,0) 40%, rgba(7,12,24,0.42) 100%);
     }
     .bb-title-wrap {
       text-align: center;
       margin-top: 2px;
-    }
-    .bb-kicker {
-      font-size: clamp(10px, 1.4vw, 12px);
-      font-weight: 800;
-      letter-spacing: 0.28em;
-      color: #38bdf8;
-      text-transform: uppercase;
-      margin-bottom: 4px;
+      pointer-events: none;
     }
     .bb-title {
       margin: 0;
-      font-size: clamp(22px, 4.2vw, 40px);
+      font-size: clamp(22px, 4.4cqw, 40px);
       font-weight: 900;
-      letter-spacing: -0.02em;
+      letter-spacing: 0.04em;
       color: #ffffff;
-      text-shadow: 0 3px 0 #0a0f1d, 0 8px 24px rgba(0,0,0,0.65);
-      line-height: 1.05;
+      text-transform: uppercase;
+      -webkit-text-stroke: 2px #090d16;
+      text-shadow: 0 5px 0 #090d16, 0 10px 24px rgba(0,0,0,0.45);
+      line-height: 1.02;
     }
-    .bb-title span { color: #fb923c; }
-    .bb-menu-bottom {
+    .bb-title span { color: #38bdf8; }
+    .bb-subtitle {
+      margin-top: 4px;
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.78);
+      border: 2px solid #090d16;
+      color: #facc15;
+      font-size: clamp(9px, 1.5cqw, 12px);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .bb-menu-actions {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 7px;
-      width: 100%;
+      gap: 9px;
+      margin-bottom: 4px;
+      pointer-events: auto;
     }
     .bb-play-btn {
-      pointer-events: auto;
-      cursor: pointer;
+      appearance: none;
       border: 3px solid #090d16;
-      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-      color: #ffffff;
-      font-size: clamp(15px, 2.3vw, 21px);
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      padding: 10px 42px;
       border-radius: 999px;
-      box-shadow: 0 5px 0 #090d16, 0 10px 24px rgba(2,132,199,0.45);
-      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+      padding: clamp(9px, 1.7cqh, 13px) clamp(26px, 5.2cqw, 46px);
+      font-size: clamp(14px, 2.5cqw, 21px);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: #ffffff;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      box-shadow: 0 5px 0 #090d16, 0 10px 22px rgba(2, 132, 199, 0.45);
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
     }
     .bb-play-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .bb-play-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #090d16; }
-    .bb-play-btn .bb-play-main { display: block; line-height: 1; }
-    .bb-play-btn .bb-play-sub {
-      display: block;
-      margin-top: 3px;
-      font-size: 0.5em;
+
+    .bb-1v1-btn {
+      appearance: none;
+      border: 2.5px solid #334155;
+      border-radius: 999px;
+      padding: clamp(6px, 1.1cqh, 9px) clamp(18px, 3.6cqw, 30px);
+      font-size: clamp(10px, 1.65cqw, 13px);
       font-weight: 800;
-      letter-spacing: 0.34em;
-      text-indent: 0.34em;
-      opacity: 0.82;
-      line-height: 1;
-    }
-    #bb-play-btn { padding: 9px 48px 8px; }
-    .bb-quickmatch-btn {
-      pointer-events: none;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      background: rgba(30, 41, 59, 0.85);
+      box-shadow: 0 3px 0 #0f172a;
       cursor: not-allowed;
+      opacity: 0.72;
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      border: 2px solid rgba(148, 163, 184, 0.38);
-      background: rgba(71, 85, 105, 0.55);
-      color: rgba(203, 213, 225, 0.7);
-      font-family: inherit;
-      font-size: clamp(10px, 1.45vw, 13px);
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      padding: 6px 16px;
-      border-radius: 999px;
-      box-shadow: none;
-      filter: grayscale(1);
-      opacity: 0.78;
+      gap: 7px;
     }
-    .bb-quickmatch-btn:disabled { opacity: 0.78; }
-    .bb-quickmatch-btn .bb-soon-tag {
-      font-size: 0.72em;
-      letter-spacing: 0.14em;
+    .bb-1v1-tag {
+      font-size: 0.78em;
       padding: 2px 7px;
       border-radius: 999px;
-      border: 1px solid rgba(203, 213, 225, 0.32);
-      color: rgba(226, 232, 240, 0.6);
-      background: rgba(15, 23, 42, 0.35);
-    }
-    .bb-controls-hint {
-      font-size: clamp(8.5px, 1.1vw, 10.5px);
-      font-weight: 600;
-      white-space: nowrap;
-      color: rgba(241, 245, 249, 0.9);
-      background: rgba(9, 13, 24, 0.72);
-      border: 1px solid rgba(255,255,255,0.14);
-      padding: 4px 12px;
-      border-radius: 999px;
-      text-align: center;
-      backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      border: 1px solid #475569;
     }
 
-    /* CHARACTER SELECT & CUSTOM CREATOR (Over Live 3D Spinning Stage!) */
-    #bb-char-select {
+    /* ============================================================
+       ITEM 13 & 16: POLISHED PRO CHARACTER SELECT & CREATOR
+       ============================================================ */
+    #bb-charselect {
       position: absolute;
       inset: 0;
       display: flex;
+      justify-content: flex-end;
+      align-items: stretch;
+      padding: clamp(8px, 2cqw, 16px);
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(6,10,20,0.05) 0%, rgba(6,10,20,0.18) 38%, rgba(6,10,20,0.84) 56%, rgba(6,10,20,0.94) 100%);
+    }
+    .bb-cs-panel {
+      width: min(60%, 490px);
+      display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: clamp(8px, 2%, 14px);
-      background: linear-gradient(90deg, rgba(7,12,26,0.88) 0%, rgba(7,12,26,0.52) 46%, rgba(7,12,26,0.08) 68%, rgba(7,12,26,0.58) 100%);
+      gap: 5px;
       pointer-events: auto;
       color: #f8fafc;
+      background: rgba(11, 18, 36, 0.88);
+      border: 3px solid #090d16;
+      border-radius: 16px;
+      padding: 7px 10px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.14);
+      overflow-y: auto;
     }
-    .bb-cs-top {
+    .bb-cs-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
+    .bb-cs-title {
+      margin: 0;
+      font-size: clamp(13px, 2.2cqw, 18px);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      text-shadow: 0 2px 0 #090d16;
+    }
     .bb-cs-tabs {
-      display: inline-flex;
+      display: flex;
       gap: 6px;
-      background: rgba(15, 23, 42, 0.85);
-      padding: 3px;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.16);
     }
-    .bb-cs-tab {
-      border: 0;
-      background: transparent;
-      color: #cbd5e1;
-      font-size: clamp(10px, 1.3vw, 12px);
-      font-weight: 800;
-      letter-spacing: 0.08em;
+    .bb-tab-btn {
+      border: 2px solid #090d16;
+      border-radius: 999px;
       padding: 5px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .bb-cs-tab.active {
-      background: #38bdf8;
-      color: #090d16;
-    }
-    .bb-cs-back {
-      border: 1px solid rgba(255,255,255,0.22);
-      background: rgba(15, 23, 42, 0.78);
-      color: #e2e8f0;
       font-size: 11px;
-      font-weight: 800;
-      padding: 5px 11px;
-      border-radius: 999px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      background: #1e293b;
+      color: #cbd5e1;
       cursor: pointer;
+      transition: all 0.14s ease;
     }
-    .bb-cs-body {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex: 1;
-      min-height: 0;
-      gap: 10px;
-      margin: 6px 0;
+    .bb-tab-btn:hover { background: #334155; color: #fff; }
+    .bb-tab-btn.active {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      box-shadow: 0 2px 0 #090d16, 0 0 10px rgba(56, 189, 248, 0.45);
     }
-    .bb-cs-panel {
-      width: min(50%, 360px);
-      max-height: 100%;
-      overflow-y: auto;
-      background: rgba(9, 14, 28, 0.84);
-      border: 1.5px solid rgba(255,255,255,0.16);
-      border-radius: 14px;
-      padding: 7px 10px;
-      backdrop-filter: blur(8px);
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
+
     .bb-roster-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
+      gap: 7px;
     }
-    .bb-bot-chip {
+    .bb-roster-card {
+      border: 2.5px solid #1e293b;
+      border-radius: 11px;
+      padding: 4px 3px 3px;
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
+      color: #f8fafc;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      padding: 5px 3px;
-      border-radius: 9px;
-      border: 2px solid rgba(255,255,255,0.14);
-      background: rgba(30, 41, 59, 0.72);
-      color: #f8fafc;
-      cursor: pointer;
-      font-size: 9px;
-      font-weight: 800;
-      transition: transform 0.08s ease, border-color 0.1s ease;
+      transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 3px 0 #090d16;
     }
-    .bb-bot-chip:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.45); }
-    .bb-bot-chip.selected { border-color: #facc15; background: rgba(56, 189, 248, 0.24); box-shadow: 0 0 10px rgba(250,204,21,0.35); }
-    .bb-swatch-dot {
-      width: 18px;
-      height: 18px;
+    .bb-roster-card:hover {
+      transform: translateY(-2px);
+      border-color: #7dd3fc;
+      box-shadow: 0 5px 0 #090d16, 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+    .bb-roster-card.selected {
+      border-color: #facc15;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.32), rgba(15, 23, 42, 0.96));
+      box-shadow: 0 3px 0 #090d16, 0 0 16px rgba(250, 204, 21, 0.55);
+      transform: translateY(-1px);
+    }
+    .bb-roster-swatch {
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      border: 2px solid #090d16;
-      box-shadow: inset 0 2px 3px rgba(255,255,255,0.35);
-    }
-    .bb-cs-selected-head {
+      border: 2.5px solid #090d16;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.45);
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    .bb-roster-name {
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-align: center;
+      line-height: 1.08;
+    }
+    .bb-roster-role {
+      font-size: 8px;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+
+    .bb-info-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 2.5px solid #334155;
+      border-radius: 12px;
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
       gap: 6px;
     }
-    .bb-cs-bot-name {
-      font-size: clamp(14px, 2vw, 18px);
+    .bb-info-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .bb-info-name {
+      font-size: 14px;
       font-weight: 900;
+      color: #ffffff;
       letter-spacing: 0.04em;
     }
-    .bb-cs-role-pill {
-      font-size: 10px;
+    .bb-info-special {
+      font-size: 10.5px;
       font-weight: 900;
-      padding: 2px 7px;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.22);
-      color: #38bdf8;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1.5px solid rgba(250, 204, 21, 0.65);
+      color: #fde047;
+      white-space: nowrap;
     }
-    .bb-stat-row {
-      display: grid;
-      grid-template-columns: 36px 1fr 24px;
-      align-items: center;
-      gap: 6px;
-      font-size: 10px;
-      font-weight: 800;
+    .bb-info-desc {
+      font-size: 10.5px;
       color: #cbd5e1;
+      line-height: 1.25;
+    }
+    .bb-stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .bb-stat-col {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .bb-stat-lbl {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 900;
+      color: #94a3b8;
     }
     .bb-stat-bar {
       height: 6px;
@@ -290,96 +314,104 @@
     .bb-stat-fill {
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #38bdf8, #4ade80);
+      background: linear-gradient(90deg, #38bdf8, #facc15);
     }
-    .bb-special-box {
-      background: rgba(250, 204, 21, 0.12);
-      border: 1px solid rgba(250, 204, 21, 0.4);
-      border-radius: 9px;
-      padding: 6px 8px;
-    }
-    .bb-special-title {
-      font-size: 11px;
-      font-weight: 900;
-      color: #facc15;
-      letter-spacing: 0.06em;
-    }
-    .bb-special-desc {
-      font-size: 10px;
-      color: #e2e8f0;
-      line-height: 1.25;
-      margin-top: 2px;
-    }
-    /* Custom Creator controls */
-    .bb-cust-row {
+
+    /* Custom Character Creator Form */
+    .bb-custom-form {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 7px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2.5px solid #334155;
+      border-radius: 12px;
+      padding: 8px 10px;
     }
-    .bb-cust-lbl {
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
+    .bb-cf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bb-cf-label {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
       color: #94a3b8;
       text-transform: uppercase;
+      min-width: 68px;
     }
-    .bb-cust-input, .bb-cust-select {
-      width: 100%;
-      padding: 5px 8px;
+    .bb-cf-input {
+      flex: 1;
+      min-width: 120px;
+      padding: 5px 9px;
       border-radius: 8px;
-      border: 1.5px solid rgba(255,255,255,0.2);
-      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid #334155;
+      background: #090f1d;
       color: #ffffff;
       font-size: 12px;
       font-weight: 800;
-      font-family: inherit;
-      user-select: text;
-      -webkit-user-select: text;
+      outline: none;
     }
-    .bb-swatch-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-    .bb-color-swatch {
-      width: 22px;
-      height: 22px;
+    .bb-cf-input:focus { border-color: #38bdf8; }
+    .bb-swatches { display: flex; gap: 5px; flex-wrap: wrap; flex: 1; }
+    .bb-swatch-dot {
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       border: 2px solid #090d16;
       cursor: pointer;
-      padding: 0;
     }
-    .bb-color-swatch.active { outline: 2px solid #facc15; transform: scale(1.12); }
-    .bb-pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-    .bb-mini-pill {
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(30, 41, 59, 0.8);
-      color: #e2e8f0;
+    .bb-swatch-dot.active { outline: 2px solid #facc15; transform: scale(1.14); }
+    .bb-chip-row { display: flex; gap: 5px; flex-wrap: wrap; flex: 1; }
+    .bb-chip {
+      border: 1.5px solid #334155;
+      border-radius: 8px;
+      padding: 3px 8px;
       font-size: 10px;
       font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
+      background: #1e293b;
+      color: #cbd5e1;
       cursor: pointer;
     }
-    .bb-mini-pill.active { background: #38bdf8; color: #090d16; border-color: #38bdf8; }
+    .bb-chip.active { background: #0284c7; border-color: #7dd3fc; color: #ffffff; }
+
     .bb-cs-footer {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      margin-top: auto;
     }
-    #bb-tipoff-btn {
-      padding: 8px 28px;
-      font-size: clamp(13px, 1.9vw, 17px);
-      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
-      box-shadow: 0 4px 0 #090d16, 0 8px 18px rgba(22,163,74,0.45);
+    .bb-back-btn {
+      border: 2px solid #090d16;
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 11px;
+      font-weight: 900;
+      background: #334155;
+      color: #e2e8f0;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #090d16;
+    }
+    .bb-tipoff-btn {
+      flex: 1;
+      border: 3px solid #090d16;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #090d16, 0 8px 18px rgba(34, 197, 94, 0.35);
+      cursor: pointer;
     }
 
-    /* IN-GAME BROADCAST HUD */
+    /* ============================================================
+       ITEM 5, 8, 23: DYNAMIC SCOREBOARD (FIRST TO 21) + VISUAL FLAIR
+       ============================================================ */
     #bb-hud {
       position: absolute;
       inset: 0;
@@ -393,171 +425,379 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      background: rgba(9, 14, 28, 0.88);
-      border: 2px solid rgba(255,255,255,0.18);
-      border-radius: 999px;
-      padding: 4px 15px;
-      color: #f8fafc;
-      font-weight: 800;
-      font-size: clamp(11px, 1.6vw, 14px);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
-      backdrop-filter: blur(6px);
+      padding: 5px 14px;
+      background: rgba(9, 14, 28, 0.9);
+      border: 3px solid #090d16;
+      border-radius: 14px;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: clamp(11px, 1.9cqw, 16px);
+      box-shadow: 0 5px 0 #090d16, 0 8px 20px rgba(0,0,0,0.4);
+      white-space: nowrap;
+      transition: transform 0.16s cubic-bezier(0.22, 1.5, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .bb-team-tag { display: inline-flex; align-items: center; gap: 6px; }
-    .bb-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #090d16; }
-    .bb-dot.blue { background: #38bdf8; }
-    .bb-dot.orange { background: #fb923c; }
-    .bb-score-num { font-size: clamp(14px, 2.1vw, 19px); min-width: 22px; text-align: center; }
-    .bb-clock-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.09);
-      font-variant-numeric: tabular-nums;
+    .bb-scoreboard.pop {
+      transform: translateX(-50%) scale(1.12);
+      border-color: #facc15;
+      box-shadow: 0 5px 0 #090d16, 0 0 26px rgba(250, 204, 21, 0.85);
     }
-    #bb-shotclock { color: #facc15; font-size: 0.9em; }
-
-    /* Music Mute/Unmute icon button in HUD top-right */
-    #bb-music-btn {
-      position: absolute;
-      top: 8px;
-      right: 10px;
-      pointer-events: auto;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(255,255,255,0.25);
-      background: rgba(9, 14, 28, 0.82);
-      color: #38bdf8;
-      font-size: 15px;
-      cursor: pointer;
+    .bb-team-col {
       display: flex;
       align-items: center;
-      justify-content: center;
+      gap: 6px;
     }
-    #bb-music-btn.muted { color: #64748b; opacity: 0.7; }
+    .bb-team-tag {
+      font-size: clamp(9px, 1.3cqw, 11px);
+      letter-spacing: 0.06em;
+      font-weight: 900;
+    }
+    .bb-team-blue .bb-team-tag { color: #38bdf8; }
+    .bb-team-orange .bb-team-tag { color: #fb923c; }
+    .bb-score-num {
+      font-size: clamp(15px, 2.6cqw, 22px);
+      min-width: 24px;
+      text-align: center;
+      padding: 1px 6px;
+      border-radius: 7px;
+      background: rgba(255,255,255,0.08);
+    }
+    .bb-clock-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.05;
+      padding: 0 8px;
+      border-left: 1.5px solid rgba(255,255,255,0.16);
+      border-right: 1.5px solid rgba(255,255,255,0.16);
+    }
+    .bb-clock { color: #facc15; font-variant-numeric: tabular-nums; font-size: clamp(12px, 2cqw, 16px); }
+    .bb-target-badge {
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #4ade80;
+    }
+    .bb-shot-clock { font-size: 9px; color: #94a3b8; }
 
-    /* HYPE / SPECIAL METER HUD (bottom-left) */
-    .bb-hype-hud {
+    /* Hype & Special Move Meter (Bottom Right) */
+    .bb-hype-wrap {
       position: absolute;
-      left: 10px;
       bottom: 10px;
-      width: clamp(150px, 24vw, 210px);
-      background: rgba(9, 14, 28, 0.82);
-      border: 1.5px solid rgba(255,255,255,0.18);
-      border-radius: 10px;
-      padding: 5px 8px;
-      color: #f8fafc;
-      backdrop-filter: blur(5px);
+      right: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      background: rgba(9, 14, 28, 0.88);
+      border: 2.5px solid #090d16;
+      border-radius: 11px;
+      padding: 6px 10px;
+      min-width: clamp(140px, 24cqw, 200px);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #090d16;
     }
     .bb-hype-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 900;
-      letter-spacing: 0.06em;
-      margin-bottom: 3px;
+      letter-spacing: 0.04em;
+      gap: 6px;
     }
-    #bb-active-name { color: #38bdf8; }
-    #bb-special-lbl { color: #facc15; }
     .bb-hype-bar {
-      height: 7px;
+      height: 8px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.14);
       overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.18);
     }
     #bb-hype-fill {
-      height: 100%;
       width: 0%;
-      border-radius: 999px;
+      height: 100%;
       background: linear-gradient(90deg, #38bdf8, #facc15, #f97316);
-      transition: width 0.12s ease;
+      transition: width 0.14s ease;
     }
-    .bb-hype-hud.ready {
-      border-color: #facc15;
-      box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+    .bb-hype-ready {
+      border-color: #facc15 !important;
+      box-shadow: 0 4px 0 #090d16, 0 0 18px rgba(250, 204, 21, 0.78) !important;
     }
 
-    /* SCORE FLASH OVERLAY (Fire Dunk & Big Buckets!) */
-    #bb-score-flash {
+    /* ============================================================
+       ITEM 17: COMPACT DOCKED IN-GAME CLICKABLE POWER BUFF DIAGRAM
+       (NEVER A FULL-SCREEN OVERLAY!)
+       ============================================================ */
+    #bb-buff-diagram {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: auto;
+      z-index: 8;
+      max-width: min(56%, 340px);
+    }
+    .bb-buff-strip {
+      display: flex;
+      gap: 4px;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+    .bb-buff-card {
+      appearance: none;
+      border: 2px solid #090d16;
+      border-radius: 10px;
+      padding: 4px 7px;
+      background: rgba(11, 18, 36, 0.88);
+      color: #e2e8f0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      min-width: 54px;
+      box-shadow: 0 3px 0 #090d16;
+      transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .bb-buff-card:hover { transform: translateY(-2px); border-color: #7dd3fc; }
+    .bb-buff-card.active {
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.92), rgba(234, 88, 12, 0.92));
+      color: #090d16;
+      border-color: #ffffff;
+      box-shadow: 0 3px 0 #090d16, 0 0 14px rgba(250, 204, 21, 0.72);
+    }
+    .bb-buff-icon { font-size: 13px; line-height: 1; }
+    .bb-buff-name { font-size: 7.5px; font-weight: 900; letter-spacing: 0.03em; white-space: nowrap; }
+    #bb-buff-desc {
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(9, 14, 28, 0.86);
+      border: 1.5px solid #38bdf8;
+      color: #e0f2fe;
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      pointer-events: none;
+    }
+
+    /* Kinetic Callout Banner & Speed-Lines Flair */
+    #bb-callout {
+      position: absolute;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.92);
+      padding: 5px 18px;
+      border-radius: 999px;
+      background: rgba(9, 14, 28, 0.92);
+      border: 3px solid #facc15;
+      color: #facc15;
+      font-size: clamp(13px, 2.5cqw, 20px);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      box-shadow: 0 4px 0 #090d16, 0 8px 20px rgba(0,0,0,0.45);
+      white-space: nowrap;
+      z-index: 9;
+    }
+    #bb-callout.show { opacity: 1; transform: translateX(-50%) scale(1.04); }
+
+    #bb-speedlines {
       position: absolute;
       inset: 0;
       pointer-events: none;
       opacity: 0;
-      background: radial-gradient(circle, rgba(255,165,0,0.55) 0%, rgba(255,69,0,0.22) 60%, transparent 100%);
-      transition: opacity 0.25s ease-out;
+      transition: opacity 0.18s ease;
+      background: repeating-conic-gradient(
+        from 0deg at 50% 50%,
+        rgba(255,255,255,0.16) 0deg 2deg,
+        transparent 2deg 14deg
+      );
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 46%, black 88%);
+      mask-image: radial-gradient(circle at 50% 50%, transparent 46%, black 88%);
+      z-index: 5;
     }
-    #bb-score-flash.flash { opacity: 1; }
+    #bb-speedlines.active { opacity: 0.85; }
 
-    /* ACTION CALLOUT BANNER */
-    #bb-callout {
-      position: absolute;
-      top: 52px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: clamp(15px, 2.7vw, 25px);
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      text-shadow: 0 3px 0 #090d16, 0 8px 18px rgba(0,0,0,0.65);
-      white-space: nowrap;
-    }
-    #bb-callout.pop {
-      animation: bbPop 0.28s cubic-bezier(0.22, 1.4, 0.36, 1);
-    }
-    @keyframes bbPop {
-      0% { transform: translateX(-50%) scale(0.65); opacity: 0; }
-      100% { transform: translateX(-50%) scale(1); opacity: 1; }
-    }
-
-    /* SLOW-MO RADIAL CHARGE & TIMER RING */
+    /* Slow-Mo Charge Ring */
     #bb-charge-wrap {
       position: absolute;
-      right: clamp(14px, 4%, 36px);
-      bottom: clamp(14px, 5%, 34px);
-      width: clamp(92px, 14vw, 118px);
-      height: clamp(92px, 14vw, 118px);
+      right: clamp(12px, 3cqw, 26px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: clamp(78px, 14cqw, 112px);
+      height: clamp(78px, 14cqw, 112px);
       display: flex;
       align-items: center;
       justify-content: center;
-      filter: drop-shadow(0 6px 16px rgba(0,0,0,0.7));
     }
     #bb-charge-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     #bb-charge-label {
       position: absolute;
-      font-size: clamp(11px, 1.5vw, 14px);
+      font-size: clamp(10px, 1.8cqw, 14px);
       font-weight: 900;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.06em;
       color: #ffffff;
-      text-shadow: 0 2px 0 #090d16;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.85);
     }
 
-    /* GAME OVER OVERLAY */
+    #bb-score-flash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(255,140,20,0.42) 0%, rgba(56,189,248,0.16) 55%, rgba(0,0,0,0) 85%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    #bb-score-flash.flash { opacity: 1; }
+
+    /* ============================================================
+       ITEM 7 & 23: 3-BEAT PRE-GAME CUTSCENE HUD + TRASH TALK BUBBLE
+       ============================================================ */
+    #bb-intro-cutscene {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      z-index: 14;
+    }
+    .bb-intro-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .bb-vs-badge {
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(9, 14, 28, 0.92);
+      border: 3px solid #facc15;
+      color: #ffffff;
+      font-size: clamp(11px, 2cqw, 16px);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      box-shadow: 0 4px 0 #090d16;
+    }
+    .bb-vs-blue { color: #38bdf8; }
+    .bb-vs-orange { color: #fb923c; }
+    #bb-skip-cutscene-btn {
+      pointer-events: auto;
+      border: 2.5px solid #090d16;
+      border-radius: 999px;
+      padding: 5px 14px;
+      background: #facc15;
+      color: #090d16;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #090d16;
+    }
+    #bb-intro-banner {
+      padding: 10px 22px;
+      border-radius: 16px;
+      background: rgba(9, 14, 28, 0.92);
+      border: 3px solid #38bdf8;
+      color: #ffffff;
+      font-size: clamp(13px, 2.3cqw, 20px);
+      font-weight: 900;
+      text-align: center;
+      max-width: 90%;
+      box-shadow: 0 6px 0 #090d16, 0 12px 26px rgba(0,0,0,0.5);
+      line-height: 1.25;
+    }
+    .bb-dialogue-speaker {
+      display: block;
+      font-size: 0.72em;
+      letter-spacing: 0.1em;
+      color: #facc15;
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       ITEM 6: WIN CELEBRATION CUTSCENE OVERLAY ("WE WON!!")
+       ============================================================ */
+    #bb-win-cutscene {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px;
+      z-index: 15;
+    }
+    .bb-win-banner {
+      padding: 10px 28px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #facc15 0%, #f97316 100%);
+      border: 4px solid #090d16;
+      color: #090d16;
+      font-size: clamp(24px, 5.2cqw, 44px);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 0 7px 0 #090d16, 0 14px 32px rgba(250, 204, 21, 0.55);
+      animation: bbWinPop 0.55s cubic-bezier(0.22, 1.5, 0.36, 1) infinite alternate;
+    }
+    @keyframes bbWinPop {
+      from { transform: scale(1.0) rotate(-1.5deg); }
+      to { transform: scale(1.07) rotate(1.5deg); }
+    }
+    .bb-win-sub {
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(9, 14, 28, 0.9);
+      border: 2.5px solid #38bdf8;
+      color: #ffffff;
+      font-size: clamp(12px, 2cqw, 16px);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    /* Game Over / Rematch Overlay */
     #bb-gameover {
       position: absolute;
       inset: 0;
-      background: rgba(8, 13, 28, 0.82);
-      backdrop-filter: blur(6px);
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: center;
-      gap: 14px;
+      align-items: center;
+      gap: 12px;
+      background: rgba(6, 10, 20, 0.8);
       pointer-events: auto;
+      z-index: 16;
     }
-    #bb-winner-title { margin: 0; font-size: clamp(24px, 4vw, 38px); font-weight: 900; text-shadow: 0 3px 0 #090d16; }
-    #bb-final-score { font-size: clamp(16px, 2.4vw, 22px); font-weight: 800; color: #e2e8f0; letter-spacing: 0.08em; }
+    #bb-gameover h2 {
+      margin: 0;
+      font-size: clamp(22px, 4.4cqw, 36px);
+      font-weight: 900;
+      color: #ffffff;
+      -webkit-text-stroke: 1.5px #090d16;
+      text-shadow: 0 4px 0 #090d16;
+    }
+    #bb-final-score {
+      font-size: clamp(15px, 2.8cqw, 22px);
+      font-weight: 900;
+      color: #facc15;
+    }
 
     /* ============================================================
-       HANDHELD DECK CONTROLS — 360° ANALOG JOYSTICK + ACTION CLUSTER
+       ITEM 15: 360° ANALOG JOYSTICK + 9 CLASSIC GAME BOY ROUND BUTTONS!
+       (ALL ACTION BUTTONS ARE TRUE CIRCLES WITH CRISP TEXT LABELS!)
        ============================================================ */
     .bb-joystick-base {
       position: relative;
-      width: 118px;
-      height: 118px;
+      width: 112px;
+      height: 112px;
       border-radius: 50%;
       background: radial-gradient(circle at 50% 42%, #242d42 0%, #141a28 72%, #0c101b 100%);
       border: 3px solid #0f1420;
@@ -573,12 +813,12 @@
       position: absolute;
       inset: 14px;
       border-radius: 50%;
-      border: 1.5px dashed rgba(148, 163, 184, 0.28);
+      border: 1.5px dashed rgba(148, 163, 184, 0.3);
       pointer-events: none;
     }
     .bb-joystick-nub {
-      width: 50px;
-      height: 50px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #7dd3fc 0%, #0284c7 62%, #0c4a6e 100%);
       border: 3px solid #090d16;
@@ -594,44 +834,59 @@
 
     .bb-ab-cluster {
       display: grid;
-      grid-template-columns: repeat(2, 56px);
-      gap: 6px;
+      grid-template-columns: repeat(5, 48px);
+      gap: 6px 8px;
       align-items: center;
+      justify-items: center;
     }
+    /* Classic Game Boy-style ROUND circular buttons (NEVER rectangular boxes!) */
     .bb-act-btn {
-      width: 56px;
-      height: 38px;
-      border-radius: 999px;
-      border: 2px solid #0f1420;
-      font-size: 9.5px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2.5px solid #090d16;
+      font-size: 8.5px;
       font-weight: 900;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
       color: #ffffff;
-      box-shadow: 0 3px 0 #0f1420;
+      box-shadow: 0 4px 0 #090d16, inset 0 3px 5px rgba(255,255,255,0.38), inset 0 -3px 5px rgba(0,0,0,0.3);
       cursor: pointer;
       touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.65);
     }
-    .bb-act-btn.down { transform: translateY(2px); box-shadow: 0 1px 0 #0f1420; filter: brightness(1.18); }
-    .bb-btn-shoot  { background: linear-gradient(180deg, #f97316, #c2410c); }
-    .bb-btn-pass   { background: linear-gradient(180deg, #0ea5e9, #0369a1); }
-    .bb-btn-combo  { background: linear-gradient(180deg, #8b5cf6, #6d28d9); }
-    .bb-btn-sprint { background: linear-gradient(180deg, #334155, #1e293b); }
+    .bb-act-btn.down {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #090d16, inset 0 2px 4px rgba(0,0,0,0.4);
+      filter: brightness(1.16);
+    }
+    .bb-btn-shoot   { background: radial-gradient(circle at 32% 28%, #fb923c, #ea580c 60%, #9a3412); }
+    .bb-btn-pass    { background: radial-gradient(circle at 32% 28%, #38bdf8, #0284c7 60%, #075985); }
+    .bb-btn-call    { background: radial-gradient(circle at 32% 28%, #22d3ee, #0891b2 60%, #155e75); }
+    .bb-btn-combo   { background: radial-gradient(circle at 32% 28%, #a78bfa, #7c3aed 60%, #4c1d95); }
+    .bb-btn-sprint  { background: radial-gradient(circle at 32% 28%, #64748b, #334155 60%, #1e293b); }
+    .bb-btn-steal   { background: radial-gradient(circle at 32% 28%, #34d399, #059669 60%, #065f46); }
+    .bb-btn-block   { background: radial-gradient(circle at 32% 28%, #f43f5e, #be123c 60%, #881337); }
+    .bb-btn-switch  { background: radial-gradient(circle at 32% 28%, #60a5fa, #2563eb 60%, #1e3a8a); }
     .bb-btn-special {
-      grid-column: span 2;
-      width: 118px;
-      height: 32px;
-      background: linear-gradient(180deg, #475569, #334155);
-      color: rgba(255,255,255,0.72);
+      background: radial-gradient(circle at 32% 28%, #94a3b8, #475569 60%, #1e293b);
+      color: rgba(255,255,255,0.8);
     }
     .bb-btn-special.ready {
-      background: linear-gradient(180deg, #facc15, #ea580c);
+      background: radial-gradient(circle at 32% 28%, #fef08a, #facc15 55%, #ea580c);
       color: #090d16;
-      box-shadow: 0 3px 0 #0f1420, 0 0 16px rgba(250, 204, 21, 0.85);
-      animation: bbPulse 0.9s infinite alternate;
+      text-shadow: none;
+      box-shadow: 0 4px 0 #090d16, 0 0 18px rgba(250, 204, 21, 0.9);
+      animation: bbPulse 0.85s infinite alternate;
     }
     @keyframes bbPulse {
-      from { filter: brightness(1.0); }
-      to { filter: brightness(1.22); }
+      from { filter: brightness(1.0); transform: scale(1.0); }
+      to { filter: brightness(1.22); transform: scale(1.06); }
     }
 
     .bb-pill-btn {
@@ -690,94 +945,145 @@ function frame(now){
 render();requestAnimationFrame(frame);
 setTimeout(done,20000);
 })();</script>
-  <div id="gsgp-host"></div>
 
-  <!-- Overlays mounted inside the GSGamepadUI screen overlay -->
+  <div id="bb-host"></div>
+
   <template id="bb-overlay-tpl">
+    <!-- MAIN MENU -->
     <div id="bb-menu">
       <div class="bb-title-wrap">
-        <div class="bb-kicker">5v5 CEL-SHADED ARENA</div>
         <h1 class="bb-title">A WORLD OF <span>BASKETBOTS</span></h1>
+        <div class="bb-subtitle">OPEN-AIR 5V5 • FIRST TO 21</div>
       </div>
-      <div class="bb-menu-bottom">
-        <button id="bb-play-btn" class="bb-play-btn" type="button"><span class="bb-play-main">PLAY</span><span class="bb-play-sub">5V5</span></button>
-        <button id="bb-quickmatch-btn" class="bb-quickmatch-btn" type="button" disabled aria-disabled="true" tabindex="-1" title="1v1 Online Quick Match — coming soon"><span>1V1 ONLINE QUICK MATCH</span><span class="bb-soon-tag">COMING SOON</span></button>
-        <div class="bb-controls-hint">
-          JOYSTICK/WASD Move • SHIFT Run • HOLD SPACE Slow-Mo Shot/Dunk • C Combo • E Pass/Call • R Special
-        </div>
+      <div class="bb-menu-actions">
+        <button id="bb-play-btn" class="bb-play-btn" type="button">PLAY (5V5)</button>
+        <button id="bb-1v1-btn" class="bb-1v1-btn" type="button" disabled title="1v1 Online Quick Match — Coming Soon">
+          1V1 ONLINE QUICK MATCH <span class="bb-1v1-tag">COMING SOON</span>
+        </button>
       </div>
     </div>
 
-    <!-- CHARACTER SELECT & CUSTOM CREATOR (Over Live 3D Spinning Stage) -->
-    <div id="bb-char-select" class="hidden">
-      <div class="bb-cs-top">
-        <div class="bb-cs-tabs">
-          <button id="bb-tab-roster" class="bb-cs-tab active" type="button">10 SCARF ROSTER</button>
-          <button id="bb-tab-custom" class="bb-cs-tab" type="button">+ CUSTOM BOT</button>
+    <!-- CHARACTER SELECT & CUSTOM CREATOR -->
+    <div id="bb-charselect" class="hidden">
+      <div class="bb-cs-panel">
+        <div class="bb-cs-header">
+          <h2 class="bb-cs-title">SELECT YOUR BASKETBOT</h2>
+          <div class="bb-cs-tabs">
+            <button id="bb-tab-roster" class="bb-tab-btn active" type="button">ROSTER (10)</button>
+            <button id="bb-tab-custom" class="bb-tab-btn" type="button">CUSTOM BOT</button>
+          </div>
         </div>
-        <button id="bb-cs-back" class="bb-cs-back" type="button">◀ MENU</button>
-      </div>
 
-      <div class="bb-cs-body">
-        <!-- Roster Panel -->
-        <div id="bb-roster-panel" class="bb-cs-panel">
+        <div id="bb-roster-view">
           <div id="bb-roster-grid" class="bb-roster-grid"></div>
-          <div class="bb-cs-selected-head">
-            <span id="bb-cs-name" class="bb-cs-bot-name">BLUE BOLT</span>
-            <span id="bb-cs-role" class="bb-cs-role-pill">PG</span>
+        </div>
+
+        <div id="bb-custom-view" class="bb-custom-form hidden">
+          <div class="bb-cf-row">
+            <span class="bb-cf-label">Name Tag</span>
+            <input id="bb-cf-name" class="bb-cf-input" type="text" maxlength="14" value="GIO CUSTOM">
           </div>
-          <div id="bb-cs-stats"></div>
-          <div class="bb-special-box">
-            <div id="bb-cs-spec-name" class="bb-special-title">⚡ LIGHTNING DASH</div>
-            <div id="bb-cs-spec-desc" class="bb-special-desc">Electric cyan turbo burst + ankle-breaker aura</div>
+          <div class="bb-cf-row">
+            <span class="bb-cf-label">Scarf</span>
+            <div id="bb-cf-scarves" class="bb-swatches"></div>
+          </div>
+          <div class="bb-cf-row">
+            <span class="bb-cf-label">Accent</span>
+            <div id="bb-cf-accents" class="bb-swatches"></div>
+          </div>
+          <div class="bb-cf-row">
+            <span class="bb-cf-label">Head Style</span>
+            <div id="bb-cf-heads" class="bb-chip-row"></div>
+          </div>
+          <div class="bb-cf-row">
+            <span class="bb-cf-label">Build</span>
+            <div id="bb-cf-archetypes" class="bb-chip-row"></div>
           </div>
         </div>
 
-        <!-- Custom Character Creator Panel -->
-        <div id="bb-custom-panel" class="bb-cs-panel hidden">
-          <div class="bb-cust-row">
-            <span class="bb-cust-lbl">Name Tag</span>
-            <input id="bb-cust-name" class="bb-cust-input" type="text" maxlength="14" value="GIO CUSTOM" placeholder="BOT NAME">
+        <div class="bb-info-card">
+          <div class="bb-info-top">
+            <div id="bb-info-name" class="bb-info-name">BLUE BOLT (PG)</div>
+            <div id="bb-info-special" class="bb-info-special">⚡ LIGHTNING DASH</div>
           </div>
-          <div class="bb-cust-row">
-            <span class="bb-cust-lbl">Head Style</span>
-            <div id="bb-cust-heads" class="bb-pill-row"></div>
-          </div>
-          <div class="bb-cust-row">
-            <span class="bb-cust-lbl">Scarf Color</span>
-            <div id="bb-cust-scarves" class="bb-swatch-row"></div>
-          </div>
-          <div class="bb-cust-row">
-            <span class="bb-cust-lbl">Body Accent</span>
-            <div id="bb-cust-accents" class="bb-swatch-row"></div>
-          </div>
-          <div class="bb-cust-row">
-            <span class="bb-cust-lbl">Archetype</span>
-            <div id="bb-cust-arch" class="bb-pill-row"></div>
-          </div>
-          <div class="bb-cust-row">
-            <span class="bb-cust-lbl">Power-Up Special</span>
-            <select id="bb-cust-special" class="bb-cust-select"></select>
+          <div id="bb-info-desc" class="bb-info-desc">Electric cyan turbo burst + ankle-breaker aura</div>
+          <div class="bb-stats-row">
+            <div class="bb-stat-col">
+              <div class="bb-stat-lbl"><span>SPD</span><span id="bb-st-spd-v">96</span></div>
+              <div class="bb-stat-bar"><div id="bb-st-spd" class="bb-stat-fill" style="width:96%"></div></div>
+            </div>
+            <div class="bb-stat-col">
+              <div class="bb-stat-lbl"><span>SHT</span><span id="bb-st-sht-v">85</span></div>
+              <div class="bb-stat-bar"><div id="bb-st-sht" class="bb-stat-fill" style="width:85%"></div></div>
+            </div>
+            <div class="bb-stat-col">
+              <div class="bb-stat-lbl"><span>DNK</span><span id="bb-st-dnk-v">78</span></div>
+              <div class="bb-stat-bar"><div id="bb-st-dnk" class="bb-stat-fill" style="width:78%"></div></div>
+            </div>
+            <div class="bb-stat-col">
+              <div class="bb-stat-lbl"><span>DEF</span><span id="bb-st-def-v">82</span></div>
+              <div class="bb-stat-bar"><div id="bb-st-def" class="bb-stat-fill" style="width:82%"></div></div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="bb-cs-footer">
-        <button id="bb-tipoff-btn" class="bb-play-btn" type="button">TIP OFF! 5V5</button>
+        <div class="bb-cs-footer">
+          <button id="bb-cs-back" class="bb-back-btn" type="button">BACK</button>
+          <button id="bb-tipoff-btn" class="bb-tipoff-btn" type="button">TIP OFF (5V5) →</button>
+        </div>
       </div>
     </div>
 
-    <div id="bb-hud" class="hidden">
-      <div id="bb-score-flash"></div>
-      <div class="bb-scoreboard">
-        <span class="bb-team-tag"><i class="bb-dot blue"></i>BLUE <span id="bb-score-blue" class="bb-score-num">0</span></span>
-        <span class="bb-clock-pill"><span id="bb-clock">2:00</span><span id="bb-shotclock">:24</span></span>
-        <span class="bb-team-tag"><span id="bb-score-orange" class="bb-score-num">0</span> ORANGE<i class="bb-dot orange"></i></span>
+    <!-- ITEM 7 & 23: 3-BEAT PRE-GAME CUTSCENE OVERLAY -->
+    <div id="bb-intro-cutscene" class="hidden">
+      <div class="bb-intro-top">
+        <div class="bb-vs-badge">
+          <span class="bb-vs-blue">COBALT COMETS</span> vs <span class="bb-vs-orange">SOLAR STRIKERS</span>
+        </div>
+        <button id="bb-skip-cutscene-btn" type="button">SKIP ⏭</button>
       </div>
-      <button id="bb-music-btn" type="button" title="Toggle Retro Arena Music">🎵</button>
-      <div id="bb-callout" class="hidden"></div>
+      <div id="bb-intro-banner">
+        <span class="bb-dialogue-speaker">BASKETBOTS ARENA</span>
+        LIVE FROM OPEN-AIR CHAMPIONSHIP STADIUM!
+      </div>
+    </div>
 
-      <div id="bb-hype-hud" class="bb-hype-hud">
+    <!-- ITEM 6: WIN CELEBRATION CUTSCENE OVERLAY -->
+    <div id="bb-win-cutscene" class="hidden">
+      <div id="bb-win-banner" class="bb-win-banner">🏆 WE WON!!</div>
+      <div id="bb-win-sub" class="bb-win-sub">COBALT COMETS 21 — 14 SOLAR STRIKERS</div>
+    </div>
+
+    <!-- LIVE GAMEPLAY HUD -->
+    <div id="bb-hud" class="hidden">
+      <div id="bb-speedlines"></div>
+      <div id="bb-score-flash"></div>
+
+      <div id="bb-scoreboard" class="bb-scoreboard">
+        <div class="bb-team-col bb-team-blue">
+          <span class="bb-team-tag">COMETS</span>
+          <span id="bb-score-blue" class="bb-score-num">0</span>
+        </div>
+        <div class="bb-clock-col">
+          <span id="bb-clock" class="bb-clock">5:00</span>
+          <span class="bb-target-badge">FIRST TO 21</span>
+          <span id="bb-shot-clock" class="bb-shot-clock">SC 24</span>
+        </div>
+        <div class="bb-team-col bb-team-orange">
+          <span id="bb-score-orange" class="bb-score-num">0</span>
+          <span class="bb-team-tag">STRIKERS</span>
+        </div>
+      </div>
+
+      <div id="bb-callout">ANKLE BREAKER!!</div>
+
+      <!-- ITEM 17: COMPACT DOCKED IN-GAME CLICKABLE POWER BUFF DIAGRAM (NO FULL-SCREEN OVERLAY!) -->
+      <div id="bb-buff-diagram">
+        <div id="bb-buff-strip" class="bb-buff-strip"></div>
+        <div id="bb-buff-desc">⚡ TURBO BOOST: +25% sprint &amp; crossover speed vs AI!</div>
+      </div>
+
+      <div id="bb-hype-wrap" class="bb-hype-wrap">
         <div class="bb-hype-top">
           <span id="bb-active-name">BLUE BOLT</span>
           <span id="bb-special-lbl">⚡ 0%</span>
@@ -797,9 +1103,10 @@ setTimeout(done,20000);
       </div>
     </div>
 
+    <!-- GAME OVER / REMATCH -->
     <div id="bb-gameover" class="hidden">
-      <h2 id="bb-winner-title">BLUE TEAM WINS!</h2>
-      <div id="bb-final-score">BLUE 0 — 0 ORANGE</div>
+      <h2 id="bb-winner-title">COBALT COMETS WIN!</h2>
+      <div id="bb-final-score">COBALT COMETS 21 — 14 SOLAR STRIKERS</div>
       <button id="bb-rematch-btn" class="bb-play-btn" type="button">PLAY AGAIN</button>
     </div>
   </template>
