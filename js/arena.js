@@ -1,16 +1,16 @@
 import * as THREE from "../vendor/three.module.js";
 
-// Item 11: Significantly larger 36m x 20m court for huge, airy 5v5 spacing!
+// Even bigger 44m x 26m court for huge 5v5 spacing.
 export const COURT = {
-  W: 36,
-  D: 20,
-  HALF_W: 18,
-  HALF_D: 10,
+  W: 44,
+  D: 26,
+  HALF_W: 22,
+  HALF_D: 13,
   RIM_Y: 3.05,
   RIM_R: 0.275,
-  HOOP_X: 15.8,         // Right hoop at +15.8, Left hoop at -15.8
-  BACKBOARD_X: 16.25,   // Glass backboard face at ±16.25
-  THREE_PT_R: 7.4,
+  HOOP_X: 19.6,
+  BACKBOARD_X: 20.05,
+  THREE_PT_R: 8.6,
 };
 
 function makeHardwoodTexture() {
@@ -447,22 +447,22 @@ export function buildArena(scene, gltfLoader) {
   // Courtside ad boards along far sideline & baselines
   [-11.5, 0, 11.5].forEach((bx, idx) => {
     const b = new THREE.Mesh(new THREE.BoxGeometry(9.2, 1.05, 0.35), idx % 2 === 0 ? boardMat1 : boardMat2);
-    b.position.set(bx, 0.55, -11.35);
+    b.position.set(bx * 1.15, 0.55, -14.5);
     arenaGroup.add(b);
   });
   for (const side of [-1, 1]) {
     const b = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.05, 12.0), side < 0 ? boardMat1 : boardMat2);
-    b.position.set(side * 19.9, 0.55, 0);
+    b.position.set(side * 24.1, 0.55, 0);
     arenaGroup.add(b);
   }
 
   // Blue & Orange Team Benches along far sideline flanks
-  addCelOutlineBox(arenaGroup, 5.4, 0.45, 0.85, 0x1d4ed8, [-13.0, 0.28, -10.55], 0.06);
-  addCelOutlineBox(arenaGroup, 5.4, 0.45, 0.85, 0xc2410c, [13.0, 0.28, -10.55], 0.06);
+  addCelOutlineBox(arenaGroup, 5.4, 0.45, 0.85, 0x1d4ed8, [-15.5, 0.28, -13.7], 0.06);
+  addCelOutlineBox(arenaGroup, 5.4, 0.45, 0.85, 0xc2410c, [15.5, 0.28, -13.7], 0.06);
 
   // Item 23 Beat 2: Courtside Announcers Broadcast Desk with 2 cel-shaded stickman announcers!
   const announcerGroup = new THREE.Group();
-  announcerGroup.position.set(0, 0, -10.45);
+  announcerGroup.position.set(0, 0, -13.6);
   arenaGroup.add(announcerGroup);
 
   addCelOutlineBox(announcerGroup, 5.2, 1.05, 1.15, 0x1e293b, [0, 0.53, 0], 0.08);
@@ -520,16 +520,16 @@ export function buildArena(scene, gltfLoader) {
   const ribbonTex = makeRibbonTexture();
   const ribbonMat = new THREE.MeshBasicMaterial({ map: ribbonTex });
   const backRibbon = new THREE.Mesh(new THREE.PlaneGeometry(44, 1.15), ribbonMat);
-  backRibbon.position.set(0, 5.2, -18.2);
+  backRibbon.position.set(0, 5.6, -22.0);
   arenaGroup.add(backRibbon);
 
   const leftRibbon = new THREE.Mesh(new THREE.PlaneGeometry(28, 1.15), ribbonMat);
-  leftRibbon.position.set(-25.2, 4.6, 0);
+  leftRibbon.position.set(-29.6, 4.8, 0);
   leftRibbon.rotation.y = Math.PI / 2;
   arenaGroup.add(leftRibbon);
 
   const rightRibbon = new THREE.Mesh(new THREE.PlaneGeometry(28, 1.15), ribbonMat);
-  rightRibbon.position.set(25.2, 4.6, 0);
+  rightRibbon.position.set(29.6, 4.8, 0);
   rightRibbon.rotation.y = -Math.PI / 2;
   arenaGroup.add(rightRibbon);
 
@@ -540,28 +540,28 @@ export function buildArena(scene, gltfLoader) {
 
   // Far sideline 4-tier wrap-around stands (bold cel-outlined tiers!)
   for (let t = 0; t < 4; t++) {
-    const z = -13.0 - t * 1.95;
+    const z = -16.4 - t * 2.15;
     const y = 0.85 + t * 1.25;
-    addCelOutlineBox(arenaGroup, 46 + t * 2.4, 1.15, 1.85, t % 2 === 0 ? 0x1a2744 : 0x223256, [0, y, z], 0.08);
+    addCelOutlineBox(arenaGroup, 56 + t * 2.6, 1.15, 1.95, t % 2 === 0 ? 0x1a2744 : 0x223256, [0, y, z], 0.08);
     // Glowing front accent rail on each tier
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(46 + t * 2.4, 0.1, 0.08), t === 0 ? railCyanMat : railGoldMat);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(56 + t * 2.6, 0.1, 0.08), t === 0 ? railCyanMat : railGoldMat);
     rail.position.set(0, y + 0.62, z + 0.94);
     arenaGroup.add(rail);
   }
   // Stair aisles slicing through back stands
   [-12, 0, 12].forEach((sx) => {
     const stair = new THREE.Mesh(new THREE.BoxGeometry(1.5, 5.2, 7.6), stairMat);
-    stair.position.set(sx, 2.35, -15.8);
+    stair.position.set(sx * 1.15, 2.45, -19.4);
     stair.rotation.x = -0.54;
     arenaGroup.add(stair);
   });
 
   // Concourse wall behind far stands with lit upper-deck arches + championship banners!
-  addCelOutlineBox(arenaGroup, 58, 3.8, 0.9, 0x141f38, [0, 7.3, -20.6], 0.12);
+  addCelOutlineBox(arenaGroup, 70, 4.2, 0.9, 0x141f38, [0, 7.8, -25.2], 0.12);
   const archGlowMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
   for (let ax = -22; ax <= 22; ax += 5.5) {
     const arch = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.75), archGlowMat);
-    arch.position.set(ax, 7.3, -20.1);
+    arch.position.set(ax * 1.2, 7.8, -24.7);
     arenaGroup.add(arch);
   }
   // Hanging championship banners along upper concourse
@@ -571,30 +571,30 @@ export function buildArena(scene, gltfLoader) {
       new THREE.PlaneGeometry(2.1, 2.8),
       new THREE.MeshBasicMaterial({ color: bannerColors[i % bannerColors.length], side: THREE.DoubleSide })
     );
-    ban.position.set(bx, 7.4, -19.8);
+    ban.position.set(bx * 1.2, 7.9, -24.4);
     const banOut = new THREE.Mesh(
       new THREE.PlaneGeometry(2.26, 2.96),
       new THREE.MeshBasicMaterial({ color: 0x060911, side: THREE.DoubleSide })
     );
-    banOut.position.set(bx, 7.4, -19.86);
+    banOut.position.set(bx * 1.2, 7.9, -24.46);
     arenaGroup.add(banOut, ban);
   });
 
   // Left & Right baseline stands (3 tiers each) + concourse end walls
   for (const side of [-1, 1]) {
     for (let t = 0; t < 3; t++) {
-      const x = side * (21.6 + t * 1.95);
+      const x = side * (25.8 + t * 2.15);
       const y = 0.95 + t * 1.25;
-      addCelOutlineBox(arenaGroup, 1.85, 1.15, 26 + t * 2.5, t % 2 === 0 ? 0x1a2744 : 0x223256, [x, y, -1.0], 0.08);
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 26 + t * 2.5), side < 0 ? railCyanMat : railGoldMat);
+      addCelOutlineBox(arenaGroup, 1.95, 1.15, 34 + t * 2.6, t % 2 === 0 ? 0x1a2744 : 0x223256, [x, y, -1.0], 0.08);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 34 + t * 2.6), side < 0 ? railCyanMat : railGoldMat);
       rail.position.set(x - side * 0.94, y + 0.62, -1.0);
       arenaGroup.add(rail);
     }
-    addCelOutlineBox(arenaGroup, 0.9, 3.6, 36, 0x141f38, [side * 27.2, 6.2, -1.0], 0.12);
+    addCelOutlineBox(arenaGroup, 0.9, 3.8, 44, 0x141f38, [side * 32.2, 6.6, -1.0], 0.12);
   }
 
   // Low near-sideline terrace wall (keeps +Z background rich when camera rotates, never blocks court!)
-  addCelOutlineBox(arenaGroup, 46, 0.85, 1.5, 0x16223b, [0, 0.42, 12.6], 0.06);
+  addCelOutlineBox(arenaGroup, 56, 0.85, 1.6, 0x16223b, [0, 0.42, 15.8], 0.06);
 
   // Open-air corner steel stadium light towers + visible spotlight fixtures + subtle volumetric cones!
   const trussMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.35 });
@@ -607,10 +607,10 @@ export function buildArena(scene, gltfLoader) {
     color: 0xfb923c, transparent: true, opacity: 0.038, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
   });
   [
-    [-23, -18.5, coneMatBlue],
-    [23, -18.5, coneMatWarm],
-    [-23, 12.0, coneMatBlue],
-    [23, 12.0, coneMatWarm],
+    [-28, -23.2, coneMatBlue],
+    [28, -23.2, coneMatWarm],
+    [-28, 15.6, coneMatBlue],
+    [28, 15.6, coneMatWarm],
   ].forEach(([tx, tz, cMat]) => {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.48, 16.5, 8), trussMat);
     pole.position.set(tx, 8.2, tz);
@@ -633,9 +633,9 @@ export function buildArena(scene, gltfLoader) {
   const scarfPalette = [0x1d9bf0, 0x06b6d4, 0xf97316, 0xef4444, 0xeab308, 0x10b981, 0xa855f7, 0xf43f5e, 0x3b82f6];
   // Far sideline 4 tiers
   for (let t = 0; t < 4; t++) {
-    const z = -12.8 - t * 1.95;
+    const z = -16.2 - t * 2.15;
     const y = 1.62 + t * 1.25;
-    for (let x = -21.0; x <= 21.0; x += 1.55) {
+    for (let x = -26.0; x <= 26.0; x += 1.55) {
       if (Math.abs(x) < 1.1 || Math.abs(Math.abs(x) - 12.0) < 1.1) continue; // leave stair aisles open
       if ((Math.abs(Math.round(x * 7 + t * 13)) % 6) === 0) continue;
       crowdEntries.push({
@@ -653,9 +653,9 @@ export function buildArena(scene, gltfLoader) {
   // Baseline left & right bleachers
   for (const side of [-1, 1]) {
     for (let t = 0; t < 3; t++) {
-      const x = side * (21.4 + t * 1.95);
+      const x = side * (25.6 + t * 2.15);
       const y = 1.72 + t * 1.25;
-      for (let z = -11.0; z <= 9.0; z += 1.85) {
+      for (let z = -14.0; z <= 12.0; z += 1.85) {
         if ((Math.abs(Math.round(z * 5 + t * 7)) % 5) === 0) continue;
         crowdEntries.push({
           x,
@@ -784,78 +784,145 @@ export function buildArena(scene, gltfLoader) {
   }
   updateCrowdInstances(0);
 
-  // 7. Item 23 Beat 1: Cel-Shaded Exterior Basketball Competition Stadium Building!
+  // 7. Item 10: Colossal cel-shaded championship stadium exterior for Beat 1.
   const exteriorGroup = new THREE.Group();
   exteriorGroup.position.set(0, 0, -82);
   exteriorGroup.visible = false;
   scene.add(exteriorGroup);
 
-  // Plaza ground
-  const plaza = new THREE.Mesh(
-    new THREE.CircleGeometry(32, 32),
-    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 })
-  );
+  const ink = new THREE.MeshBasicMaterial({ color: 0x060911, side: THREE.BackSide });
+  const plazaMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.82 });
+  const plaza = new THREE.Mesh(new THREE.CircleGeometry(46, 40), plazaMat);
   plaza.rotation.x = -Math.PI / 2;
+  plaza.position.y = 0.01;
   exteriorGroup.add(plaza);
 
-  // Main curved arena bowl exterior with bold cel outline
-  const extBowl = new THREE.Mesh(
-    new THREE.CylinderGeometry(18.5, 20.5, 9.5, 24),
-    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45 })
-  );
-  extBowl.position.y = 4.75;
-  const extBowlOut = new THREE.Mesh(
-    new THREE.CylinderGeometry(19.0, 21.0, 9.9, 24),
-    new THREE.MeshBasicMaterial({ color: 0x060911, side: THREE.BackSide })
-  );
-  extBowlOut.position.y = 4.75;
-  exteriorGroup.add(extBowl, extBowlOut);
+  // Grand stepped entrance plaza and wide stairs
+  for (let s = 0; s < 5; s++) {
+    addCelOutlineBox(exteriorGroup, 28 - s * 1.6, 0.42, 2.4, s % 2 ? 0xe2e8f0 : 0xcbd5e1, [0, 0.22 + s * 0.42, 34 - s * 2.1], 0.08);
+  }
 
-  // Stylized curved roof rim with blue/orange trim
-  const roofRing = new THREE.Mesh(
-    new THREE.TorusGeometry(19.0, 0.85, 10, 32),
-    new THREE.MeshBasicMaterial({ color: 0x0ea5e9 })
+  // Massive bowl
+  const bowl = new THREE.Mesh(
+    new THREE.CylinderGeometry(26, 29, 16, 32),
+    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42 })
   );
-  roofRing.rotation.x = Math.PI / 2;
-  roofRing.position.y = 9.6;
-  const roofRing2 = new THREE.Mesh(
-    new THREE.TorusGeometry(19.4, 0.45, 8, 32),
-    new THREE.MeshBasicMaterial({ color: 0xf97316 })
-  );
-  roofRing2.rotation.x = Math.PI / 2;
-  roofRing2.position.y = 8.4;
-  exteriorGroup.add(roofRing, roofRing2);
+  bowl.position.y = 9.2;
+  const bowlOut = new THREE.Mesh(new THREE.CylinderGeometry(26.7, 29.7, 16.6, 32), ink);
+  bowlOut.position.y = 9.2;
+  exteriorGroup.add(bowl, bowlOut);
 
-  // Grand arched front facade & glowing BASKETBOTS ARENA marquee sign!
-  addCelOutlineBox(exteriorGroup, 13.5, 6.2, 4.2, 0x1e293b, [0, 3.1, 18.8], 0.16);
+  // Vertical structural ribs / buttresses
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2;
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(1.15, 15.2, 1.5), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 }));
+    rib.position.set(Math.sin(a) * 28.2, 8.4, Math.cos(a) * 28.2);
+    rib.rotation.y = a;
+    const ribOut = new THREE.Mesh(new THREE.BoxGeometry(1.35, 15.5, 1.7), ink);
+    ribOut.position.copy(rib.position);
+    ribOut.rotation.y = a;
+    exteriorGroup.add(ribOut, rib);
+  }
+
+  // Two tiers of recessed concourse windows
+  const winMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+  const winWarm = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+  for (let tier = 0; tier < 2; tier++) {
+    const wy = 6.2 + tier * 4.4;
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2 + 0.12;
+      if (Math.cos(a) > 0.78) continue;
+      const win = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.7, 0.35), tier === 0 ? winMat : winWarm);
+      win.position.set(Math.sin(a) * 27.6, wy, Math.cos(a) * 27.6);
+      win.rotation.y = a;
+      const winOut = new THREE.Mesh(new THREE.BoxGeometry(2.35, 1.95, 0.28), ink);
+      winOut.position.copy(win.position);
+      winOut.rotation.y = a;
+      exteriorGroup.add(winOut, win);
+    }
+  }
+
+  // Sweeping cantilevered upper roof ring + trusses
+  const roof = new THREE.Mesh(new THREE.TorusGeometry(27.4, 1.35, 10, 40), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.4 }));
+  roof.rotation.x = Math.PI / 2;
+  roof.position.y = 17.6;
+  const roof2 = new THREE.Mesh(new THREE.TorusGeometry(28.2, 0.55, 8, 40), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+  roof2.rotation.x = Math.PI / 2;
+  roof2.position.y = 16.4;
+  exteriorGroup.add(roof, roof2);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const truss = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 6.2), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+    truss.position.set(Math.sin(a) * 24.2, 17.2, Math.cos(a) * 24.2);
+    truss.rotation.y = a;
+    truss.rotation.x = -0.25;
+    exteriorGroup.add(truss);
+  }
+
+  // Tall arched glass entrance atrium with warm interior glow
+  addCelOutlineBox(exteriorGroup, 16.5, 11.5, 5.2, 0x1e293b, [0, 6.4, 27.2], 0.22);
+  const atrium = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 8.2), new THREE.MeshBasicMaterial({ color: 0xfde68a }));
+  atrium.position.set(0, 5.6, 29.9);
+  const archTop = new THREE.Mesh(new THREE.CircleGeometry(6.2, 24, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
+  archTop.position.set(0, 9.7, 29.92);
+  exteriorGroup.add(atrium, archTop);
+
   const marquee = new THREE.Mesh(
-    new THREE.PlaneGeometry(12.2, 2.8),
+    new THREE.PlaneGeometry(15.6, 3.4),
     new THREE.MeshBasicMaterial({ map: makeBoardTexture("BASKETBOTS ARENA", "COBALT COMETS  vs  SOLAR STRIKERS", "#0b132b", "#facc15") })
   );
-  marquee.position.set(0, 6.9, 21.1);
-  addCelOutlineBox(exteriorGroup, 12.6, 3.1, 0.5, 0x0f172a, [0, 6.9, 20.8], 0.14);
+  marquee.position.set(0, 13.4, 30.05);
+  addCelOutlineBox(exteriorGroup, 16.2, 3.8, 0.55, 0x0f172a, [0, 13.4, 29.7], 0.16);
   exteriorGroup.add(marquee);
 
-  // Glowing glass entrance doors
-  const doorGlow = new THREE.Mesh(
-    new THREE.PlaneGeometry(6.8, 3.4),
-    new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
-  );
-  doorGlow.position.set(0, 1.8, 21.02);
-  exteriorGroup.add(doorGlow);
+  // Towering floodlight pylons
+  [[-24, 30], [24, 30], [-30, 8], [30, 8]].forEach(([px, pz]) => {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.55, 24, 8), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+    pole.position.set(px, 12, pz);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.3, 0.8), new THREE.MeshBasicMaterial({ color: 0xfffbeb }));
+    lamp.position.set(px, 24.2, pz);
+    lamp.lookAt(0, 10, -82);
+    exteriorGroup.add(pole, lamp);
+  });
 
-  // Fluttering team pennants outside the competition building!
+  // Fluttering team banners
   const pennants = [];
-  [-11, -7, 7, 11].forEach((px, idx) => {
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 7.5, 8), trussMat);
-    pole.position.set(px, 3.75, 22.5);
+  [-16, -11, 11, 16].forEach((px, idx) => {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 11, 8), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+    pole.position.set(px, 5.5, 33.5);
     const flag = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.2, 1.1),
+      new THREE.PlaneGeometry(3.4, 1.7),
       new THREE.MeshBasicMaterial({ color: idx < 2 ? 0x0ea5e9 : 0xf97316, side: THREE.DoubleSide })
     );
-    flag.position.set(px + 1.1, 6.7, 22.5);
+    flag.position.set(px + 1.7, 9.6, 33.5);
     exteriorGroup.add(pole, flag);
-    pennants.push({ flag, baseX: px + 1.1, phase: idx * 1.4 });
+    pennants.push({ flag, baseX: px + 1.7, phase: idx * 1.4 });
+  });
+
+  // Bright cel-shaded sun with halo and rays, placed in the Beat 1 sky
+  const extSun = new THREE.Group();
+  extSun.position.set(16, 24, 28);
+  const sunCore = new THREE.Mesh(new THREE.CircleGeometry(4.6, 28), new THREE.MeshBasicMaterial({ color: 0xfff7c2, fog: false }));
+  const sunHalo = new THREE.Mesh(new THREE.CircleGeometry(6.6, 28), new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.55, fog: false }));
+  sunHalo.position.z = -0.2;
+  extSun.add(sunHalo, sunCore);
+  for (let i = 0; i < 10; i++) {
+    const ray = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 4.2), new THREE.MeshBasicMaterial({ color: 0xfef08a, fog: false, side: THREE.DoubleSide }));
+    const a = (i / 10) * Math.PI * 2;
+    ray.position.set(Math.cos(a) * 7.4, Math.sin(a) * 7.4, -0.1);
+    ray.rotation.z = a - Math.PI / 2;
+    extSun.add(ray);
+  }
+  extSun.lookAt(0, 8, 48);
+  exteriorGroup.add(extSun);
+
+  // Big drifting clouds behind and above the stadium roof
+  const extClouds = [];
+  [[-36, 26, 8, 1.8], [-18, 30, -6, 2.0], [22, 29, -4, 1.7], [38, 25, 6, 1.6], [6, 33, -10, 2.2]].forEach(([x, y, z, sc], i) => {
+    const c = createCelCloud(sc);
+    c.position.set(x, y, z);
+    exteriorGroup.add(c);
+    extClouds.push({ mesh: c, speed: 0.7 + i * 0.12, baseX: x });
   });
 
   // 8. Pooled Court Dust / Sparks / Confetti Particles!
@@ -1015,6 +1082,10 @@ export function buildArena(scene, gltfLoader) {
       if (exteriorGroup.visible) {
         for (const p of pennants) {
           p.flag.rotation.y = Math.sin(elapsed * 5.5 + p.phase) * 0.28;
+        }
+        for (const c of extClouds) {
+          c.mesh.position.x += c.speed * dt;
+          if (c.mesh.position.x > 40) c.mesh.position.x = -40;
         }
       }
 

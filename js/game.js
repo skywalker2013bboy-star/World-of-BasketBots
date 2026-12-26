@@ -25,49 +25,80 @@ const WIN_TARGET = 21;
 const SHOT_CLOCK_MAX = 24;
 const CHARGE_TIME_LIMIT = 1.15;
 
-// Item 17: In-game clickable Power Buff Diagram cards (live buffs vs AI + read aloud!)
-const POWER_BUFFS = [
-  {
-    id: "turbo",
-    icon: "⚡",
-    shortName: "TURBO",
-    name: "TURBO BOOST",
-    desc: NIM_CONTENT.powerUpReadouts.turbo_crossover || "Turbo Boost! Plus 25 percent sprint and crossover speed against the AI.",
-    speedMult: 1.25, greenBonus: 0, stealBonus: 0, dunkBonus: 0, blockBonus: 0,
-  },
-  {
-    id: "sniper",
-    icon: "🎯",
-    shortName: "SNIPER",
-    name: "HOT HAND",
-    desc: NIM_CONTENT.powerUpReadouts.zero_g_sniper || "Hot Hand Sniper! Widens your green shot release window for automatic swishes.",
-    speedMult: 1.0, greenBonus: 0.14, stealBonus: 0, dunkBonus: 0, blockBonus: 0,
-  },
-  {
-    id: "magnet",
-    icon: "🧲",
-    shortName: "MAGNET",
-    name: "STICKY HANDS",
-    desc: NIM_CONTENT.powerUpReadouts.gold_magnet || "Sticky Hands! Massive steal reach and faster ball-poke strips on defense.",
-    speedMult: 1.05, greenBonus: 0, stealBonus: 1.2, dunkBonus: 0, blockBonus: 0,
-  },
-  {
-    id: "springs",
-    icon: "🚀",
-    shortName: "SPRINGS",
-    name: "SKY SPRINGS",
-    desc: NIM_CONTENT.powerUpReadouts.meteor_dunk || "Sky Springs! Launch fire dunks from deeper out with higher vertical leap.",
-    speedMult: 1.06, greenBonus: 0, stealBonus: 0, dunkBonus: 2.0, blockBonus: 0.25,
-  },
-  {
-    id: "wall",
-    icon: "🛡️",
-    shortName: "WALL",
-    name: "IRON WALL",
-    desc: NIM_CONTENT.powerUpReadouts.gravity_block || "Iron Wall! Boosted block jump height and stronger defensive lockdown.",
-    speedMult: 1.04, greenBonus: 0, stealBonus: 0.5, dunkBonus: 0, blockBonus: 0.85,
-  },
-];
+// Per-character powers: each BasketBot has their signature scarf power + 2 matched skills.
+// The generic shared TURBO / SNIPER / MAGNET / SPRINGS / WALL bar is gone.
+function nimReadout(key, fallback) {
+  const own = NIM_CONTENT && NIM_CONTENT.characterPowerReadouts ? NIM_CONTENT.characterPowerReadouts[key] : null;
+  const r = own || (NIM_CONTENT && NIM_CONTENT.powerUpReadouts ? NIM_CONTENT.powerUpReadouts[key] : null);
+  return r || fallback;
+}
+function P(id, icon, shortName, name, desc, mods = {}) {
+  return {
+    id, icon, shortName, name, desc,
+    speedMult: mods.speedMult ?? 1,
+    greenBonus: mods.greenBonus ?? 0,
+    stealBonus: mods.stealBonus ?? 0,
+    dunkBonus: mods.dunkBonus ?? 0,
+    blockBonus: mods.blockBonus ?? 0,
+  };
+}
+const CHARACTER_POWERS = {
+  lightning_dash: [
+    P("lightning_dash", "⚡", "DASH", "LIGHTNING DASH", nimReadout("lightning_dash", "Electric cyan turbo burst and ankle-breaker aura."), { speedMult: 1.28 }),
+    P("bolt_cut", "✂️", "CUT", "QUICK CUT", nimReadout("bolt_cut", "Blue Bolt slices a fast off-ball cut and bursts past the first defender."), { speedMult: 1.14 }),
+    P("bolt_ankle", "👟", "ANKLE", "ANKLE SNAP", nimReadout("bolt_ankle", "Blue Bolt's crossover snaps ankles and leaves nearby defenders stumbling."), { speedMult: 1.1 }),
+  ],
+  zero_g_sniper: [
+    P("zero_g_sniper", "🎯", "SNIPER", "ZERO-G SNIPER", nimReadout("zero_g_sniper", "Floating precision shot that drops straight into the net."), { greenBonus: 0.16 }),
+    P("cyan_arc", "🌈", "ARC", "PLASMA ARC", nimReadout("cyan_arc", "Cyan Pulse floats a high rainbow arc with a wider green release."), { greenBonus: 0.1 }),
+    P("cyan_catch", "🤲", "CATCH", "CATCH AND SHOOT", nimReadout("cyan_catch", "Cyan Pulse squares up instantly off the catch for a clean jumper."), { greenBonus: 0.08, speedMult: 1.06 }),
+  ],
+  meteor_dunk: [
+    P("meteor_dunk", "☄️", "METEOR", "METEOR DUNK", nimReadout("meteor_dunk", "Crashing down with comet force into a fire slam."), { dunkBonus: 2.2 }),
+    P("cobalt_rise", "🛫", "RISE", "SKY RISE", nimReadout("cobalt_rise", "Cobalt Sky launches earlier on the drive for a bigger dunk window."), { dunkBonus: 1.4, speedMult: 1.06 }),
+    P("cobalt_poster", "🖼️", "POSTER", "POSTER SLAM", nimReadout("cobalt_poster", "Cobalt Sky powers through contact and rattles the rim."), { dunkBonus: 1.6 }),
+  ],
+  blink_spin: [
+    P("blink_spin", "🌀", "BLINK", "BLINK SPIN", nimReadout("blink_spin", "Phase-spin past defenders before they react."), { speedMult: 1.16, stealBonus: 0.6 }),
+    P("indigo_phase", "👻", "PHASE", "PHASE STEP", nimReadout("indigo_phase", "Indigo Phantom slips sideways through a tight lane."), { speedMult: 1.12 }),
+    P("indigo_rip", "🫳", "RIP", "BALL RIP", nimReadout("indigo_rip", "Indigo Phantom rips the ball on a spin move."), { stealBonus: 1.1 }),
+  ],
+  shockwave_slam: [
+    P("shockwave_slam", "💥", "SLAM", "SHOCKWAVE SLAM", nimReadout("shockwave_slam", "Golden shockwave knocks back defenders and powers the rim."), { dunkBonus: 1.5, blockBonus: 0.4 }),
+    P("gold_magnet", "🧲", "MAGNET", "GOLD MAGNET", nimReadout("gold_magnet", "Gold Titan pulls loose balls and rebounds toward himself."), { stealBonus: 0.8 }),
+    P("gold_post", "🏔️", "POST", "TITAN POST", nimReadout("gold_post", "Gold Titan seals the paint and finishes through contact."), { dunkBonus: 1.2, blockBonus: 0.35 }),
+  ],
+  inferno_cross: [
+    P("inferno_cross", "🔥", "CROSS", "INFERNO CROSS", nimReadout("inferno_cross", "Blazing double-crossover stumbles every nearby defender."), { speedMult: 1.22 }),
+    P("blaze_heat", "🌶️", "HEAT", "HEAT CHECK", nimReadout("blaze_heat", "Blaze Runner heats up and attacks the lane at full speed."), { speedMult: 1.14 }),
+    P("blaze_burn", "☄️", "BURN", "BURNER DRIVE", nimReadout("blaze_burn", "Blaze Runner burns the closeout with a sudden burst."), { speedMult: 1.18 }),
+  ],
+  venom_steal: [
+    P("venom_steal", "🐍", "VENOM", "VENOM STEAL", nimReadout("venom_steal", "Wide-arc lunge strip plus a turbo breakaway burst."), { stealBonus: 1.3, speedMult: 1.08 }),
+    P("viper_poke", "🧤", "POKE", "VIPER POKE", nimReadout("viper_poke", "Crimson Viper pokes the ball loose from a longer reach."), { stealBonus: 1.0 }),
+    P("viper_lane", "🏃", "LANE", "LANE JUMP", nimReadout("viper_lane", "Crimson Viper jumps the passing lane and races the other way."), { stealBonus: 0.7, speedMult: 1.12 }),
+  ],
+  skyline_leap: [
+    P("skyline_leap", "🚀", "LEAP", "SKYLINE LEAP", nimReadout("skyline_leap", "Gravity-defying super leap for dunks and blocks."), { dunkBonus: 2.0, blockBonus: 0.55 }),
+    P("hawk_block", "🛡️", "SWAT", "HAWK SWAT", nimReadout("hawk_block", "Emerald Hawk rises higher to swat shots at the rim."), { blockBonus: 0.9 }),
+    P("hawk_alley", "🎯", "ALLEY", "ALLEY OOP", nimReadout("hawk_alley", "Emerald Hawk finishes lobs from deeper in the paint."), { dunkBonus: 1.3 }),
+  ],
+  starburst_fade: [
+    P("starburst_fade", "⭐", "FADE", "STARBURST FADE", nimReadout("starburst_fade", "Unblockable high-arc fadeaway with a hot hand."), { greenBonus: 0.16 }),
+    P("rose_step", "💫", "STEP", "STEP BACK", nimReadout("rose_step", "Rose Nova steps back into a clean shooting pocket."), { greenBonus: 0.1, speedMult: 1.05 }),
+    P("rose_heat", "🌟", "HOT", "HOT HAND", nimReadout("rose_heat", "Rose Nova widens the green release when the shot is falling."), { greenBonus: 0.12 }),
+  ],
+  gravity_well: [
+    P("gravity_well", "🪐", "WELL", "GRAVITY WELL", nimReadout("gravity_well", "Magnetic rebound pull plus defender pushback."), { blockBonus: 0.5, dunkBonus: 0.8 }),
+    P("violet_board", "📦", "BOARD", "GLASS CLEAN", nimReadout("violet_board", "Violet Apex owns the glass and pulls rebounds in."), { blockBonus: 0.3 }),
+    P("violet_wall", "🧱", "WALL", "PAINT WALL", nimReadout("violet_wall", "Violet Apex plants in the paint and contests everything."), { blockBonus: 0.85 }),
+  ],
+};
+
+function powersForBot(bot) {
+  const id = bot && bot.special && bot.special.id;
+  return CHARACTER_POWERS[id] || CHARACTER_POWERS.lightning_dash;
+}
 
 // Randomized Pre-Game Trash Talk Pool (10 distinct 3-line exchanges, never repeats back-to-back!)
 const TRASH_TALK_POOL = [
@@ -187,7 +218,8 @@ class BasketBotsGame {
 
     // Item 17: Active live Power Buff
     this.activeBuffIndex = 0;
-    this.activeBuff = POWER_BUFFS[0];
+    this.characterPowers = CHARACTER_POWERS.lightning_dash;
+    this.activeBuff = this.characterPowers[0];
     this.lastSpokenText = "";
 
     // Character Select & Custom Creator state
@@ -237,6 +269,7 @@ class BasketBotsGame {
     this.menuTime = 0;
     this.camOrbitPhase = 0;
     this.comboStep = 0;
+    this.comboCooldown = 0;
     this.currentPassTarget = null;
     this.lastDribbleSign = 1;
     this.dribbleBounceCount = 0;
@@ -323,13 +356,23 @@ class BasketBotsGame {
   }
 
   _initPowerBuffDiagram() {
+    this._rebuildCharacterPowers(false);
+  }
+
+  _rebuildCharacterPowers(speak = false) {
+    const bot = this.humanBot || this.heroBot;
+    this.characterPowers = powersForBot(bot);
+    if (this.activeBuffIndex >= this.characterPowers.length) this.activeBuffIndex = 0;
+    this.activeBuff = this.characterPowers[this.activeBuffIndex] || this.characterPowers[0];
+    if (!this.elBuffStrip) return;
     this.elBuffStrip.innerHTML = "";
-    POWER_BUFFS.forEach((buff, idx) => {
+    this.characterPowers.forEach((buff, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "bb-buff-card" + (idx === 0 ? " active" : "");
+      btn.className = "bb-buff-card" + (idx === this.activeBuffIndex ? " active" : "");
       btn.dataset.buffId = buff.id;
       btn.innerHTML = `<span class="bb-buff-icon">${buff.icon}</span><span class="bb-buff-name">${buff.shortName}</span>`;
+      btn.title = `${buff.icon} ${buff.name}`;
       btn.addEventListener("click", () => {
         this.sound.unlock();
         this.selectPowerBuff(idx, true);
@@ -337,11 +380,16 @@ class BasketBotsGame {
       this.elBuffStrip.appendChild(btn);
     });
     this._renderActiveBuff();
+    if (speak) {
+      this.lastSpokenText = this.activeBuff.desc;
+      speakText(this.activeBuff.desc);
+    }
   }
 
   selectPowerBuff(index, speak = true) {
-    this.activeBuffIndex = ((index % POWER_BUFFS.length) + POWER_BUFFS.length) % POWER_BUFFS.length;
-    this.activeBuff = POWER_BUFFS[this.activeBuffIndex];
+    const powers = this.characterPowers && this.characterPowers.length ? this.characterPowers : CHARACTER_POWERS.lightning_dash;
+    this.activeBuffIndex = ((index % powers.length) + powers.length) % powers.length;
+    this.activeBuff = powers[this.activeBuffIndex];
     this._renderActiveBuff();
     this.sound.playBuffActivate();
     this._showCallout(`${this.activeBuff.icon} ${this.activeBuff.name} ACTIVE!`, "#facc15");
@@ -352,9 +400,10 @@ class BasketBotsGame {
   }
 
   _renderActiveBuff() {
+    if (!this.elBuffStrip || !this.activeBuff) return;
     const cards = this.elBuffStrip.querySelectorAll(".bb-buff-card");
     cards.forEach((c, idx) => c.classList.toggle("active", idx === this.activeBuffIndex));
-    this.elBuffDesc.textContent = `${this.activeBuff.icon} ${this.activeBuff.name}: ${this.activeBuff.desc}`;
+    if (this.elBuffDesc) this.elBuffDesc.textContent = `${this.activeBuff.icon} ${this.activeBuff.name}: ${this.activeBuff.desc}`;
   }
 
   _initCharSelectUI() {
@@ -604,11 +653,12 @@ class BasketBotsGame {
     // 9 Classic Game Boy ROUND circular buttons!
     const ab = document.createElement("div");
     ab.className = "bb-ab-cluster";
-    const mkAct = (cls, label, onDown, onUp) => {
+    const mkAct = (cls, icon, label, onDown, onUp) => {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "gsgp-btn bb-act-btn " + cls;
-      b.textContent = label;
+      b.innerHTML = `<span class="bb-act-ico" aria-hidden="true">${icon}</span><span class="bb-act-lbl">${label}</span>`;
+      b.setAttribute("aria-label", label);
       const down = () => { this.sound.unlock(); b.classList.add("down"); onDown && onDown(); };
       const up = () => { if (!b.classList.contains("down")) return; b.classList.remove("down"); onUp && onUp(); };
       b.addEventListener("pointerdown", (e) => { try { b.setPointerCapture(e.pointerId); } catch (_) {} down(); });
@@ -619,21 +669,21 @@ class BasketBotsGame {
       return b;
     };
 
-    mkAct("bb-btn-shoot", "SHOOT",
+    mkAct("bb-btn-shoot", "🏀", "SHOOT",
       () => { this.padButtons.shoot = true; this.handleShootDown(); },
       () => { this.padButtons.shoot = false; this.handleShootUp(); }
     );
-    mkAct("bb-btn-pass", "PASS", () => this.handlePass());
-    mkAct("bb-btn-call", "CALL", () => this.handleCallForPass());
-    mkAct("bb-btn-combo", "COMBO", () => this.handleCombo());
-    mkAct("bb-btn-sprint", "SPRINT",
+    mkAct("bb-btn-pass", "✋", "PASS", () => this.handlePass());
+    mkAct("bb-btn-call", "📣", "CALL", () => this.handleCallForPass());
+    this.btnCombo = mkAct("bb-btn-combo", "🏀", "DRIBBLE COMBO", () => this.handleCombo());
+    mkAct("bb-btn-sprint", "💨", "SPRINT",
       () => { this.padButtons.sprint = true; },
       () => { this.padButtons.sprint = false; }
     );
-    mkAct("bb-btn-steal", "STEAL", () => this.handleSteal());
-    mkAct("bb-btn-block", "BLOCK", () => this.handleBlockJump());
-    mkAct("bb-btn-switch", "SWITCH", () => this.handleSwitchOrScreen());
-    this.btnSpecial = mkAct("bb-btn-special", "⚡ SPEC", () => this.handleSpecial());
+    mkAct("bb-btn-steal", "🧤", "STEAL", () => this.handleSteal());
+    mkAct("bb-btn-block", "🛡️", "BLOCK", () => this.handleBlockJump());
+    mkAct("bb-btn-switch", "🔄", "SWITCH", () => this.handleSwitchOrScreen());
+    this.btnSpecial = mkAct("bb-btn-special", "⚡", "POWER", () => this.handleSpecial());
 
     this.pad.addToSlot("right", ab);
 
@@ -810,6 +860,9 @@ class BasketBotsGame {
         playName: this.ai.getCurrentPlayName(),
         musicPlaying: this.sound.musicPlaying,
         activeBuffId: this.activeBuff.id,
+        characterPowerIds: (this.characterPowers || []).map((p) => p.id),
+        characterPowerNames: (this.characterPowers || []).map((p) => p.name),
+        powerButtonLabel: this.btnSpecial ? (this.btnSpecial.querySelector(".bb-act-lbl")?.textContent || this.btnSpecial.textContent) : null,
         lastSpokenText: this.lastSpokenText,
         introBeat: this.introBeat,
         introTrashIdx: this.introTrash.idx,
@@ -848,6 +901,24 @@ class BasketBotsGame {
         this.ball.isShotInFlight = false;
       },
       triggerPass: () => this.handlePass(),
+      triggerQuickShot: () => {
+        if (this.state !== "playing") this.startMatch();
+        this.ball.holder = this.humanBot;
+        this.ball.isPassInFlight = false;
+        this.ball.isShotInFlight = false;
+        this.handleShootDown();
+        this.handleShootUp();
+        return {
+          holder: this.ball.holder ? this.ball.holder.id : null,
+          shotInFlight: this.ball.isShotInFlight,
+          ballVy: this.ball.vel.y,
+          shotCamTimer: this.shotCamTimer,
+          timeScale: this.timeScale,
+        };
+      },
+      getComboCooldown: () => this.comboCooldown || 0,
+      triggerCombo: () => this.handleCombo(),
+      humanPos: () => ({ x: this.humanBot.pos.x, z: this.humanBot.pos.z }),
       selectPowerBuff: (idx) => this.selectPowerBuff(idx, true),
       positionForDunk: () => {
         if (this.state !== "playing") this.startMatch();
@@ -864,6 +935,7 @@ class BasketBotsGame {
       positionForAnkleBreaker: () => {
         if (this.state !== "playing") this.startMatch();
         this.ball.holder = this.humanBot;
+        this.comboCooldown = 0;
         this.humanBot.pos.set(3.0, 0, 0);
         this.humanBot.vel.set(7.5, 0, 0);
         const def = this.bots.find((b) => b.team === "orange");
@@ -1017,9 +1089,11 @@ class BasketBotsGame {
       // BEAT 1: Exterior Competition Building framed against bright blue sky + moving cel-shaded clouds!
       this.introBeat = 1;
       this.arena.setExteriorVisible(true);
-      const angle = -0.35 + (t / 1.9) * 0.7;
-      this.camera.position.set(Math.sin(angle) * 28, 12.2, -82 + 48);
-      this.camera.lookAt(0, 6.0, -82);
+      const p = t / 1.9;
+      // Low near the plaza looking UP, then crane upward along the facade toward the roof and sky.
+      // Low corner on the plaza looking UP at the whole colossal stadium, then crane upward.
+      this.camera.position.set(-20 + p * 8, 1.15 + p * 12.5, -82 + 70 - p * 6);
+      this.camera.lookAt(0, 10 + p * 11, -82);
       this.elIntroBanner.innerHTML = `<span class="bb-dialogue-speaker">BASKETBOTS ARENA</span>OPEN-AIR CHAMPIONSHIP STADIUM • FIRST TO ${WIN_TARGET}!`;
     } else if (t < 3.9) {
       // BEAT 2: Smooth transition inside to Courtside Announcers Broadcast Desk!
@@ -1110,18 +1184,18 @@ class BasketBotsGame {
   _resetCourtPositions(possessionTeam) {
     // Wide, airy non-overlapping 5-role starting spacing on our 36m x 20m court!
     const blueStarts = [
-      [-2.5,  0.0],
-      [-7.2, -7.8],
-      [-7.2,  7.8],
-      [-13.0, -6.8],
-      [-13.0,  6.8],
+      [-3.2,  0.0],
+      [-8.8, -10.2],
+      [-8.8,  10.2],
+      [-16.2, -9.0],
+      [-16.2,  9.0],
     ];
     const orangeStarts = [
-      [2.5,   0.0],
-      [7.2,  -7.8],
-      [7.2,   7.8],
-      [13.0, -6.8],
-      [13.0,  6.8],
+      [3.2,   0.0],
+      [8.8,  -10.2],
+      [8.8,   10.2],
+      [16.2, -9.0],
+      [16.2,  9.0],
     ];
     this.bots.forEach((b) => {
       const arr = b.team === "blue" ? blueStarts : orangeStarts;
@@ -1156,6 +1230,8 @@ class BasketBotsGame {
     if (this.humanBot) this.humanBot.setHuman(false);
     this.humanBot = bot;
     this.humanBot.setHuman(true);
+    this.activeBuffIndex = 0;
+    this._rebuildCharacterPowers(false);
     this._updateHypeHud();
   }
 
@@ -1172,7 +1248,15 @@ class BasketBotsGame {
     const spec = this.humanBot.special;
     this.elSpecialLbl.textContent = pct >= 100 ? `${spec.icon} ${spec.name} READY!` : `${spec.icon} ${pct}%`;
     this.elHypeWrap.classList.toggle("bb-hype-ready", pct >= 100);
-    if (this.btnSpecial) this.btnSpecial.classList.toggle("ready", pct >= 100);
+    if (this.btnSpecial) {
+      this.btnSpecial.classList.toggle("ready", pct >= 100);
+      const ico = this.btnSpecial.querySelector(".bb-act-ico");
+      const lbl = this.btnSpecial.querySelector(".bb-act-lbl");
+      if (ico) ico.textContent = spec.icon || "⚡";
+      if (lbl) lbl.textContent = "POWER";
+      const scarf = "#" + (this.humanBot.scarfHex >>> 0).toString(16).padStart(6, "0");
+      this.btnSpecial.style.setProperty("--power-color", scarf);
+    }
   }
 
   _updateScoreHud(pop = false) {
@@ -1414,11 +1498,16 @@ class BasketBotsGame {
     }
 
     const greenBonus = this.activeBuff.greenBonus + (hb.specialTimer > 0 && ["zero_g_sniper", "starburst_fade"].includes(hb.special.id) ? 0.16 : 0);
-    const inGreen = val >= (0.56 - greenBonus) && val <= (0.86 + greenBonus);
-    const quality = inGreen ? 0.99 : Math.max(0.25, 1 - Math.abs(val - 0.72) * 1.45);
+    // Quick taps still launch a real high-arc shot. Never a weak drop.
+    const tapped = val < 0.18;
+    const inGreen = tapped || (val >= (0.56 - greenBonus) && val <= (0.86 + greenBonus));
+    const quality = inGreen ? 0.99 : Math.max(0.62, 1 - Math.abs(val - 0.72) * 1.15);
+    const distHoop = Math.hypot(COURT.HOOP_X - hb.pos.x, 0 - hb.pos.z);
+    const isThree = distHoop >= COURT.THREE_PT_R;
 
     if (isDunk) {
       this.targetTimeScale = 1.0;
+      this.shotCamTimer = 1.35;
       this.ball.slamDunk(hb, "right", true);
       hb.y = 1.65;
       hb.vy = -2.2;
@@ -1434,18 +1523,17 @@ class BasketBotsGame {
       hb.onGround = false;
       hb.yaw = Math.atan2(COURT.HOOP_X - hb.pos.x, 0 - hb.pos.z);
 
-      this.ball.launchShot(hb, "right", quality, inGreen);
-      this.shotCamTimer = 1.05;
-      this.targetTimeScale = 0.36;
+      const rim = this.arena.hoops.right.rimPos;
+      const accuracyError = inGreen ? 0 : (1 - quality) * 0.85;
+      this.ball.launchShot(hb, rim, accuracyError, isThree, inGreen, (inGreen || isThree || val > 0.7) ? 0xff6a00 : 0xfb923c);
+      if (inGreen || isThree || val > 0.55) this.ball.setFire(1.6);
+      this.shotCamTimer = 2.4;
+      this.targetTimeScale = 1.0;
       this.bots.forEach((b) => {
         if (b !== hb) b.triggerShock(this.ball.pos, 0.9);
       });
-      if (inGreen) {
-        this._addHype(18);
-        this._showCallout("🎯 GREEN RELEASE! SWISH!", "#4ade80");
-      } else {
-        this._showCallout("JUMP SHOT!", "#38bdf8");
-      }
+      if (inGreen) this._addHype(18);
+      this._showCallout(inGreen ? "🎯 GREEN RELEASE!" : "JUMP SHOT!", inGreen ? "#4ade80" : "#38bdf8");
     }
   }
 
@@ -1456,6 +1544,12 @@ class BasketBotsGame {
     if (this.ball.holder !== hb) {
       this.handleSteal();
       return;
+    }
+    if (this.comboCooldown > 0) return;
+    this.comboCooldown = 1.2;
+    if (this.btnCombo) {
+      this.btnCombo.classList.add("cooling");
+      this.btnCombo.disabled = true;
     }
     const types = ["crossover", "betweenLegs", "behindBack"];
     const labels = ["CROSSOVER!", "BETWEEN THE LEGS!", "BEHIND THE BACK!"];
@@ -1469,13 +1563,41 @@ class BasketBotsGame {
     this._addHype(11);
     this.speedLineTimer = 0.35;
 
-    const fwdX = Math.sin(hb.yaw);
-    const fwdZ = Math.cos(hb.yaw);
-    const sideX = Math.cos(hb.yaw) * hb.dribbleHand;
-    const sideZ = -Math.sin(hb.yaw) * hb.dribbleHand;
-    const burst = 1.15 * this.activeBuff.speedMult;
-    hb.vel.x += (fwdX * 3.8 + sideX * 4.5) * burst;
-    hb.vel.z += (fwdZ * 3.8 + sideZ * 4.5) * burst;
+    // Drive forward toward the hoop and slip past the nearest defender's hip.
+    let nearest = null;
+    let nearestD = Infinity;
+    for (const opp of this.bots) {
+      if (opp.team === hb.team) continue;
+      const d = Math.hypot(opp.pos.x - hb.pos.x, opp.pos.z - hb.pos.z);
+      if (d < nearestD) { nearestD = d; nearest = opp; }
+    }
+    const hoopDx = COURT.HOOP_X - hb.pos.x;
+    const hoopDz = 0 - hb.pos.z;
+    const hoopLen = Math.hypot(hoopDx, hoopDz) || 1;
+    const fwdX = hoopDx / hoopLen;
+    const fwdZ = hoopDz / hoopLen;
+    let sideX = -fwdZ;
+    let sideZ = fwdX;
+    if (nearest) {
+      const relZ = nearest.pos.z - hb.pos.z;
+      const relX = nearest.pos.x - hb.pos.x;
+      const cross = fwdX * relZ - fwdZ * relX;
+      const sign = cross >= 0 ? -1 : 1; // slip to the open hip
+      sideX = -fwdZ * sign;
+      sideZ = fwdX * sign;
+      hb.dribbleHand = sign;
+    } else {
+      sideX *= hb.dribbleHand;
+      sideZ *= hb.dribbleHand;
+    }
+    const burst = 1.35 * this.activeBuff.speedMult;
+    hb.vel.x = (fwdX * 9.2 + sideX * 6.4) * burst;
+    hb.vel.z = (fwdZ * 9.2 + sideZ * 6.4) * burst;
+    hb.yaw = Math.atan2(hb.vel.x, hb.vel.z);
+    // Physically advance past the defender so the combo is a drive, not a standstill.
+    const slip = nearest && nearestD < 4.8 ? 1.55 : 1.15;
+    hb.pos.x += (fwdX * 1.35 + sideX * 0.85) * slip;
+    hb.pos.z += (fwdZ * 1.35 + sideZ * 0.85) * slip;
 
     // Check nearby defenders -> trigger Item 22 Dramatic Ankle-Breaker Slow-Mo Cutscene!
     let anklesBroken = false;
@@ -1620,6 +1742,16 @@ class BasketBotsGame {
       this.elSpeedLines.classList.remove("active");
     }
 
+    if (this.comboCooldown > 0) {
+      this.comboCooldown = Math.max(0, this.comboCooldown - realDt);
+      if (this.btnCombo) {
+        const cooling = this.comboCooldown > 0;
+        this.btnCombo.classList.toggle("cooling", cooling);
+        this.btnCombo.disabled = cooling;
+        this.btnCombo.style.setProperty("--cool", String(Math.max(0, this.comboCooldown / 1.2)));
+      }
+    }
+
     if (this.ankleCutsceneTimer > 0) {
       this.ankleCutsceneTimer = Math.max(0, this.ankleCutsceneTimer - realDt);
       if (this.ankleCutsceneTimer <= 0 && !this.charge.active && this.shotCamTimer <= 0) {
@@ -1629,7 +1761,7 @@ class BasketBotsGame {
 
     if (this.shotCamTimer > 0) {
       this.shotCamTimer = Math.max(0, this.shotCamTimer - realDt);
-      if (this.shotCamTimer <= 0 || !this.ball.isShotInFlight) {
+      if (this.shotCamTimer <= 0 || (!this.ball.isShotInFlight && !this.ball.wasDunkFlight)) {
         this.shotCamTimer = 0;
         if (!this.charge.active && this.ankleCutsceneTimer <= 0) this.targetTimeScale = 1.0;
         if (this.arena.getCrowdState() === "gasp") this.arena.setCrowdState("idle");
@@ -1929,7 +2061,7 @@ class BasketBotsGame {
           hb.triggerPivot(cross >= 0 ? 1 : -1);
           this.sound.playSneakerSqueak(0.85);
           this.arena.spawnCourtDust(hb.pos.x, hb.pos.z, 6);
-          hb.vel.multiplyScalar(0.32);
+          hb.vel.multiplyScalar(0.86);
         }
       }
 
@@ -2016,10 +2148,8 @@ class BasketBotsGame {
     this.scoredPauseTimer = isFireDunk ? 2.2 : 1.75;
     this.nextInboundTeam = scoringTeam === "blue" ? "orange" : "blue";
 
-    const label = isFireDunk
-      ? `🔥 FIRE DUNK! +${pts}`
-      : `${scoringTeam === "blue" ? "COMETS" : "STRIKERS"} +${pts}!`;
-    const col = isFireDunk ? "#ff7b00" : (scoringTeam === "blue" ? "#38bdf8" : "#fb923c");
+    const label = isFireDunk ? "🔥 SWOOSH!" : "SWOOSH!";
+    const col = isFireDunk ? "#ff7b00" : "#facc15";
     this._showCallout(label, col);
   }
 
@@ -2094,22 +2224,21 @@ class BasketBotsGame {
       const hb = this.humanBot;
       desiredPos = new THREE.Vector3(hb.pos.x - 2.8, hb.y + 2.6, hb.pos.z + 6.2);
       desiredLook = new THREE.Vector3((hb.pos.x + COURT.HOOP_X) * 0.52, hb.y + 1.9, hb.pos.z * 0.45);
-    } else if (this.shotCamTimer > 0 && this.ball.isShotInFlight) {
-      desiredPos = new THREE.Vector3(this.ball.pos.x - 3.6, Math.max(3.8, this.ball.pos.y + 1.25), this.ball.pos.z + 6.0);
-      desiredLook = new THREE.Vector3((this.ball.pos.x + COURT.HOOP_X) * 0.5, Math.max(2.6, this.ball.pos.y - 0.1), this.ball.pos.z * 0.35);
+    } else if (this.shotCamTimer > 0 && (this.ball.isShotInFlight || this.ball.wasDunkFlight)) {
+      desiredPos = new THREE.Vector3(this.ball.pos.x - 2.1, Math.max(2.4, this.ball.pos.y + 0.85), this.ball.pos.z + 3.6);
+      desiredLook = new THREE.Vector3(this.ball.pos.x, Math.max(1.8, this.ball.pos.y), this.ball.pos.z);
     } else {
-      // Smooth dynamic auto-rotating angle between overhead broadcast and corner/sideline view!
-      const sideSwing = Math.sin(this.camOrbitPhase) * 3.2 + (focusX / COURT.HALF_W) * 3.4;
-      const heightWave = 9.4 + Math.cos(this.camOrbitPhase * 0.7) * 1.4;
+      // High overhead / high-corner broadcast follow camera.
+      const corner = 6.5 + Math.sin(this.camOrbitPhase * 0.35) * 1.6;
       desiredPos = new THREE.Vector3(
-        THREE.MathUtils.clamp(focusX * 0.68 + sideSwing, -13.5, 13.5),
-        heightWave,
-        19.6 + THREE.MathUtils.clamp(focusZ * 0.28, -2.0, 2.4)
+        THREE.MathUtils.clamp(focusX * 0.72 + corner, -16, 18),
+        20.2,
+        16.8 + THREE.MathUtils.clamp(focusZ * 0.22, -2.2, 2.4)
       );
       desiredLook = new THREE.Vector3(
-        THREE.MathUtils.clamp(focusX * 0.85, -14.5, 14.5),
-        2.15,
-        THREE.MathUtils.clamp(focusZ * 0.45 - 1.2, -4.5, 3.0)
+        THREE.MathUtils.clamp(focusX, -16, 16),
+        1.2,
+        THREE.MathUtils.clamp(focusZ, -6, 6)
       );
     }
 

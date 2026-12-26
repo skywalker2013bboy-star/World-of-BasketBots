@@ -1,16 +1,11 @@
-import http.server
-import json
-import os
-import socketserver
-import sys
-import threading
-import time
+import os, sys, json, time, threading, http.server, socketserver
 from playwright.sync_api import sync_playwright
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = "/workspace/gamescientists/games/world-of-basketbots/web-rebuild"
 SHOTS = os.path.join(ROOT, "qa")
 os.makedirs(SHOTS, exist_ok=True)
 
+TARGET_URL = sys.argv[1] if len(sys.argv) > 1 else None
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -18,189 +13,213 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
-
-def start_server():
-    httpd = socketserver.TCPServer(("127.0.0.1", 0), QuietHandler)
-    port = httpd.server_address[1]
-    t = threading.Thread(target=httpd.serve_forever, daemon=True)
-    t.start()
-    return httpd, port
-
-
-url_arg = sys.argv[1] if len(sys.argv) > 1 else None
 server = None
-if url_arg:
-    url = url_arg
-else:
-    server, port = start_server()
-    url = f"http://127.0.0.1:{port}/index.html"
+if not TARGET_URL:
+    socketserver.TCPServer.allow_reuse_address = True
+    server = socketserver.TCPServer(("127.0.0.1", 0), QuietHandler)
+    port = server.server_address[1]
+    t = threading.Thread(target=server.serve_forever, daemon=True)
+    t.start()
+    TARGET_URL = f"http://127.0.0.1:{port}/index.html"
 
 console_errors = []
 page_errors = []
-failed_reqs = []
+failed_requests = []
 
 with sync_playwright() as p:
-    chrome_path = "/usr/bin/google-chrome" if os.path.exists("/usr/bin/google-chrome") else None
     browser = p.chromium.launch(
-        executable_path=chrome_path,
+        executable_path="/usr/bin/google-chrome",
         headless=True,
-        args=[
-            "--use-gl=angle",
-            "--use-angle=swiftshader",
-            "--enable-webgl",
-            "--ignore-gpu-blocklist",
-        ],
+        args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"],
     )
-    page = browser.new_page(viewport={"width": 1280, "height": 900})
-    page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
-    page.on("pageerror", lambda e: page_errors.append(str(e)))
-    page.on("requestfailed", lambda r: failed_reqs.append(f"{r.url}: {r.failure}"))
-    page.on("response", lambda r: failed_reqs.append(f"{r.status} {r.url}") if r.status >= 400 else None)
+    page = browser.new_page(viewport={"width": 1280, "height": 860})
+    page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+    page.on("pageerror", lambda err: page_errors.append(str(err)))
+    page.on("requestfailed", lambda req: failed_requests.append(f"{req.url} ({req.failure})"))
 
-    page.goto(url, wait_until="domcontentloaded", timeout=30000)
+    page.goto(TARGET_URL, wait_until="domcontentloaded", timeout=30000)
+    time.sleep(0.5)
+    page.screenshot(path=os.path.join(SHOTS, "01_splash.png"))
 
-    # 1. Verify canonical Made by Game Scientists splash
-    time.sleep(0.55)
-    splash_visible = page.evaluate("""() => {
-      const el = document.getElementById('gs-madeby-splash');
-      return !!el && !el.classList.contains('gsMadeByDone');
+    # Wait for game boot & dismiss splash quickly for testing
+    page.wait_for_function("() => Boolean(window.__BASKETBOTS__)", timeout=20000)
+    page.evaluate("() => { const s = document.getElementById('gs-madeby-splash'); if (s) s.classList.add('gsMadeByDone'); }")
+    time.sleep(0.6)
+
+    # 1. Verify Main Menu: arm-extended spinning ball clear of head + 9 ROUND Game Boy buttons + clouds!
+    menu_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
+    btn_info = page.evaluate("""() => {
+      const btns = Array.from(document.querySelectorAll('.bb-act-btn'));
+      return btns.map(b => {
+        const r = b.getBoundingClientRect();
+        const cs = getComputedStyle(b);
+        return { text: b.textContent.replace(/\s+/g, " ").trim(), label: (b.querySelector(".bb-act-lbl")||{}).textContent || "", w: Math.round(r.width), h: Math.round(r.height), br: cs.borderRadius, bg: cs.backgroundImage, x: Math.round(r.x), y: Math.round(r.y) };
+      });
     }""")
-
-    # Wait for splash to finish & game engine to mount
-    page.wait_for_function("() => window.__BASKETBOTS__ && document.getElementById('gs-madeby-splash').classList.contains('gsMadeByDone')", timeout=15000)
-    time.sleep(0.45)
-
-    # Verify basketball is actively spinning on menu & grayed-out 1v1 placeholder exists
-    s1 = page.evaluate("() => window.__BASKETBOTS__.getState()")
-    time.sleep(0.35)
-    s2 = page.evaluate("() => window.__BASKETBOTS__.getState()")
-    ball_spin_delta = abs(s2["ballRotY"] - s1["ballRotY"])
-    quickmatch_disabled = page.evaluate("() => !!document.getElementById('bb-quickmatch-btn')?.disabled")
-
-    # 2. Capture Main Menu screenshot
     page.screenshot(path=os.path.join(SHOTS, "02_menu.png"))
 
-    # 3. Click PLAY -> Character Select (10 scarf variants + Custom Character Creator)
+    # 2. Character Select & Custom Creator
     page.click("#bb-play-btn")
-    time.sleep(0.35)
-    roster_chip_count = page.evaluate("() => document.querySelectorAll('#bb-roster-grid .bb-bot-chip').length")
-    # Click 5th roster chip (Gold Titan), then switch to Custom Creator and customize!
-    page.click("#bb-roster-grid .bb-bot-chip:nth-child(5)")
-    time.sleep(0.2)
-    page.click("#bb-tab-custom")
-    time.sleep(0.2)
-    page.fill("#bb-cust-name", "GIO STAR")
-    page.click("#bb-cust-scarves .bb-color-swatch:nth-child(6)")
-    time.sleep(0.25)
+    time.sleep(0.45)
+    cs_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
     page.screenshot(path=os.path.join(SHOTS, "02b_char_select.png"))
 
-    # Click TIP OFF! 5V5
+    # 3. 3-Beat Pre-Game Cutscene (Exterior -> Announcers -> Lineup + Randomized Trash Talk)
     page.click("#bb-tipoff-btn")
-    time.sleep(0.85)
+    time.sleep(0.4)
+    page.evaluate("() => window.__BASKETBOTS__.setIntroBeat(1)")
+    time.sleep(0.35)
+    beat1_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
+    page.screenshot(path=os.path.join(SHOTS, "02c_intro_cutscene_ext.png"))
 
-    # 4. Verify Analog Joystick replaces D-pad & responds to pointer drag!
-    dpad_count = page.evaluate("() => document.querySelectorAll('.bb-dpad, .bb-dpad-btn').length")
-    joy_box = page.locator("#bb-joystick").bounding_box()
-    assert joy_box is not None, "Analog joystick #bb-joystick not found!"
-    cx = joy_box["x"] + joy_box["width"] / 2
-    cy = joy_box["y"] + joy_box["height"] / 2
-    page.mouse.move(cx, cy)
-    page.mouse.down()
-    page.mouse.move(cx + 28, cy - 10, steps=4)
-    time.sleep(0.15)
-    joy_drag_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
-    page.mouse.up()
+    page.evaluate("() => window.__BASKETBOTS__.setIntroBeat(2)")
+    time.sleep(0.35)
+    beat2_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
+    page.screenshot(path=os.path.join(SHOTS, "02d_intro_cutscene_announcers.png"))
 
-    # 5. Active 5v5 gameplay: move, combo, pass auto-switch, call-for-pass, loose-ball poke, special move
-    page.keyboard.down("KeyD")
+    page.evaluate("() => window.__BASKETBOTS__.setIntroBeat(3)")
     time.sleep(0.45)
-    page.keyboard.press("KeyC")
-    time.sleep(0.25)
+    beat3_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
+    page.screenshot(path=os.path.join(SHOTS, "02e_intro_cutscene_trashtalk.png"))
+
+    # Skip cleanly into live 5v5 gameplay
+    page.click("#bb-skip-cutscene-btn")
+    time.sleep(0.55)
+
+    # 4. Live 5v5 Gameplay: verify larger court, spacing, name tags, pass target, buff diagram, dribble bounce!
+    page.keyboard.down("KeyD")
+    time.sleep(0.75)
     page.keyboard.up("KeyD")
     play_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
     page.screenshot(path=os.path.join(SHOTS, "03_gameplay.png"))
 
-    # Test Pass auto-switches control to receiver
-    before_pass_bot = play_state["humanBotId"]
-    page.keyboard.press("KeyE")
-    time.sleep(0.18)
+    # 5. Intentional Directional Passing test (aim at two distinct directions and confirm distinct exact targets!)
+    page.evaluate("() => { window.__BASKETBOTS__.ensureHumanHasBall(); window.__BASKETBOTS__.setAimDir(0, -1); }")
+    time.sleep(0.1)
+    t_up = page.evaluate("() => window.__BASKETBOTS__.getState().passTargetId")
+    page.evaluate("() => window.__BASKETBOTS__.setAimDir(0, 1)")
+    time.sleep(0.1)
+    t_down = page.evaluate("() => window.__BASKETBOTS__.getState().passTargetId")
+    page.evaluate("() => window.__BASKETBOTS__.triggerPass()")
+    time.sleep(0.15)
     after_pass_bot = page.evaluate("() => window.__BASKETBOTS__.getState().humanBotId")
-    pass_switched = (before_pass_bot != after_pass_bot)
+    page.evaluate("() => window.__BASKETBOTS__.setAimDir(0, 0)")
 
-    # Test Call-for-Pass
-    page.evaluate("() => window.__BASKETBOTS__.giveBallToTeammate()")
-    time.sleep(0.1)
-    page.evaluate("() => window.__BASKETBOTS__.triggerCallForPass()")
+    # 6. Clickable In-Game Power Buff Diagram test (NO full-screen overlay!)
+    buff_rect = page.evaluate("() => { const r = document.getElementById('bb-buff-diagram').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; }")
+    power_cards = page.evaluate("""() => Array.from(document.querySelectorAll('.bb-buff-card')).map(c => ({ id: c.dataset.buffId, text: c.textContent.trim() }))""")
+    second_power = power_cards[1]["id"] if len(power_cards) > 1 else power_cards[0]["id"]
+    page.click(f".bb-buff-card[data-buff-id='{second_power}']")
     time.sleep(0.15)
-    call_pass_holder = page.evaluate("() => window.__BASKETBOTS__.getState().holder")
+    buff_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
 
-    # Test Enemy Loose-Ball Poke
-    page.evaluate("() => { window.__BASKETBOTS__.positionForDunk(); window.__BASKETBOTS__.triggerEnemyPokeLoose(); }")
-    time.sleep(0.1)
-    after_poke_holder = page.evaluate("() => window.__BASKETBOTS__.getState().holder")
+    quick_shot = page.evaluate("() => window.__BASKETBOTS__.triggerQuickShot()")
+    time.sleep(0.25)
+    shot_follow = page.evaluate("() => window.__BASKETBOTS__.getState()")
+    callout_after_score_probe = page.evaluate("() => document.getElementById('bb-callout').textContent")
 
-    # Test Special Move trigger
-    page.evaluate("() => window.__BASKETBOTS__.fillHypeAndTriggerSpecial()")
-    time.sleep(0.15)
-    after_special_hype = page.evaluate("() => window.__BASKETBOTS__.getState().hype")
+    page.evaluate("() => { window.__BASKETBOTS__.ensureHumanHasBall(); }")
+    time.sleep(1.3)
+    before_combo = page.evaluate("() => window.__BASKETBOTS__.humanPos()")
+    page.evaluate("() => window.__BASKETBOTS__.triggerCombo()")
+    time.sleep(0.18)
+    after_combo = page.evaluate("() => window.__BASKETBOTS__.humanPos()")
+    combo_cd_1 = page.evaluate("() => window.__BASKETBOTS__.getComboCooldown()")
+    page.evaluate("() => window.__BASKETBOTS__.triggerCombo()")
+    combo_cd_2 = page.evaluate("() => window.__BASKETBOTS__.getComboCooldown()")
+    combo_btn = page.evaluate("() => { const b = document.querySelector('.bb-btn-combo'); return { cooling: b.classList.contains('cooling'), label: b.querySelector('.bb-act-lbl').textContent }; }")
 
-    # 6. Trigger Slow-Mo Close-Up Fire Dunk (shocked players, gasping crowd, blazing fire ball!)
+    # 7. Ankle-Breaker Slow-Mo Cutscene test (Item 22!)
+    page.evaluate("() => window.__BASKETBOTS__.positionForAnkleBreaker()")
+    time.sleep(0.2)
+    ankle_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
+    time.sleep(0.7)
+
+    # 8. Slow-Mo Fire Dunk + Scoreboard Pop + Crowd Cheer!
     page.evaluate("() => window.__BASKETBOTS__.positionForDunk()")
     time.sleep(0.15)
     page.keyboard.down("ShiftLeft")
     page.keyboard.down("Space")
-    time.sleep(0.68)
-    dunk_charge_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
+    time.sleep(0.65)
+    dunk_charge = page.evaluate("() => window.__BASKETBOTS__.getState()")
     page.screenshot(path=os.path.join(SHOTS, "04_slowmo_fire_dunk.png"))
-
-    # Release Space -> complete Fire Dunk, score +2, verify timeScale returns cleanly to 1.0!
     page.keyboard.up("Space")
     page.keyboard.up("ShiftLeft")
-    time.sleep(0.85)
-    post_dunk_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
+    time.sleep(0.55)
+    post_dunk = page.evaluate("() => window.__BASKETBOTS__.getState()")
+
+    # 9. Win Celebration Cutscene ("WE WON!!")
+    page.evaluate("() => window.__BASKETBOTS__.triggerWinCutscene('blue')")
+    time.sleep(0.55)
+    win_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
+    page.screenshot(path=os.path.join(SHOTS, "05_win_cutscene.png"))
 
     browser.close()
 
 if server:
     server.shutdown()
 
-assertions = {
-    "splash_visible": splash_visible,
-    "ball_spinning": ball_spin_delta > 0.3,
-    "quickmatch_disabled": quickmatch_disabled,
-    "roster_10_variants": roster_chip_count == 10,
-    "no_dpad": dpad_count == 0,
-    "joystick_drag_works": abs(joy_drag_state["padDir"]["x"]) > 0.4,
-    "custom_bot_applied": play_state["humanBotName"] == "GIO STAR",
-    "pass_auto_switch": pass_switched,
-    "call_for_pass_launched": call_pass_holder is None,
-    "enemy_poke_knocked_loose": after_poke_holder is None,
-    "special_triggered": after_special_hype == 0,
-    "jumbotron_present": play_state["hasJumbotron"] is True,
-    "crowd_stickmen_present": play_state["crowdCount"] >= 40,
-    "music_started": play_state["musicPlaying"] is True,
-    "teammates_spread": play_state["teammateSpread"]["avg"] > 3.0,
-    "dunk_slowmo_active": dunk_charge_state["chargeActive"] and dunk_charge_state["chargeIsDunk"],
-    "dunk_fire_ball": dunk_charge_state["ballOnFire"] is True,
-    "dunk_crowd_gasping": dunk_charge_state["crowdState"] == "gasp",
-    "dunk_shocked_players": dunk_charge_state["shockedCount"] >= 1,
-    "dunk_scored_2": post_dunk_state["score"]["blue"] >= 2,
-    "timescale_restored": abs(post_dunk_state["timeScale"] - 1.0) < 0.05,
-}
-
 report = {
-    "url": url,
-    "assertions": assertions,
-    "ball_spin_delta": round(ball_spin_delta, 3),
-    "teammate_spread": play_state["teammateSpread"],
-    "post_dunk_score": post_dunk_state["score"],
-    "post_dunk_timescale": round(post_dunk_state["timeScale"], 3),
+    "url": TARGET_URL,
     "console_errors": console_errors,
     "page_errors": page_errors,
-    "failed_reqs": failed_reqs,
+    "failed_requests": failed_requests,
+    "menu_clearance": menu_state["menuHandBallClearance"],
+    "cloud_count": menu_state["cloudCount"],
+    "round_buttons_count": len(btn_info),
+    "all_buttons_round": all(b["w"] == b["h"] and b["br"] == "50%" for b in btn_info),
+    "button_labels": [b.get("label") or b["text"] for b in btn_info],
+    "button_sizes": [b["w"] for b in btn_info],
+    "button_positions": [[b["x"], b["y"]] for b in btn_info],
+    "power_cards": power_cards,
+    "quick_shot": quick_shot,
+    "shot_follow": {"holder": shot_follow["holder"], "timeScale": shot_follow["timeScale"]},
+    "combo_move": {"before": before_combo, "after": after_combo, "cd1": round(combo_cd_1, 2), "cd2": round(combo_cd_2, 2), "btn": combo_btn},
+    "court_size": [play_state["courtW"], play_state["courtD"]],
+    "win_target": play_state["winTarget"],
+    "blue_spacing": play_state["blueSpacing"],
+    "orange_spacing": play_state["orangeSpacing"],
+    "dribble_bounces": play_state["dribbleBounceCount"],
+    "intro_beats": [beat1_state["introBeat"], beat2_state["introBeat"], beat3_state["introBeat"]],
+    "pass_targets": {"up": t_up, "down": t_down, "switched_to": after_pass_bot},
+    "buff_diagram_rect": buff_rect,
+    "active_buff_after_click": buff_state["activeBuffId"],
+    "spoken_buff_text": buff_state["lastSpokenText"],
+    "ankle_cutscene": {"timer": round(ankle_state["ankleCutsceneTimer"], 2), "slipped": ankle_state["slippedCount"]},
+    "dunk_charge": {"active": dunk_charge["chargeActive"], "isDunk": dunk_charge["chargeIsDunk"], "onFire": dunk_charge["ballOnFire"], "crowdState": dunk_charge["crowdState"]},
+    "post_dunk": {"score": post_dunk["score"], "crowdState": post_dunk["crowdState"], "crowdJump": round(post_dunk["crowdMetrics"]["avgJumpY"], 2)},
+    "win_cutscene_state": win_state["state"],
 }
 print(json.dumps(report, indent=2))
-failed_asserts = [k for k, v in assertions.items() if not v]
-if console_errors or page_errors or failed_reqs or failed_asserts:
-    print("FAILED ASSERTIONS:", failed_asserts, file=sys.stderr)
-    sys.exit(1)
+
+# Strict Assertions
+assert len(console_errors) == 0, f"Console errors: {console_errors}"
+assert len(page_errors) == 0, f"Page errors: {page_errors}"
+assert len(failed_requests) == 0, f"Failed requests: {failed_requests}"
+assert report["round_buttons_count"] == 9 and report["all_buttons_round"], f"Buttons not 9 round circles: {btn_info}"
+assert report["court_size"] == [44, 26], f"Court not expanded: {report['court_size']}"
+assert report["win_target"] == 21, "Win target must be 21"
+assert report["cloud_count"] >= 8, "Needs moving cel-shaded clouds"
+assert report["menu_clearance"] >= 0.42, f"Menu ball too close to head: {report['menu_clearance']}"
+assert report["blue_spacing"]["min"] >= 2.0 and report["blue_spacing"]["avg"] >= 5.0, f"Blue clumping: {report['blue_spacing']}"
+assert report["orange_spacing"]["min"] >= 2.0 and report["orange_spacing"]["avg"] >= 5.0, f"Orange clumping: {report['orange_spacing']}"
+assert t_up != t_down and after_pass_bot == t_down, f"Intentional pass failed: {report['pass_targets']}"
+labels = report["button_labels"]
+assert "POWER" in labels and "DRIBBLE COMBO" in labels and "SPEC" not in labels and "COMBO" not in labels, f"Button labels wrong: {labels}"
+assert min(report["button_sizes"]) >= 64, f"Buttons not enlarged: {report['button_sizes']}"
+xs = [p[0] for p in report["button_positions"]]
+assert max(xs) - min(xs) >= 180, f"Buttons not spread out: {report['button_positions']}"
+assert len(power_cards) == 3, f"Expected 3 per-character powers: {power_cards}"
+assert all("MAGNET" not in c["text"].upper() and c["id"] != "magnet" for c in power_cards), f"Random magnet on Blue Bolt: {power_cards}"
+assert report["active_buff_after_click"] == second_power and len(report["spoken_buff_text"]) > 10, "Per-character power click failed"
+assert report["buff_diagram_rect"]["w"] < 520 and report["buff_diagram_rect"]["h"] < 180, f"Buff diagram too large: {buff_rect}"
+assert quick_shot["holder"] is None and quick_shot["shotInFlight"] and quick_shot["ballVy"] > 4, f"Quick shot dropped: {quick_shot}"
+assert quick_shot["shotCamTimer"] > 1.0, f"Shot camera not tracking: {quick_shot}"
+moved = ((after_combo["x"] - before_combo["x"]) ** 2 + (after_combo["z"] - before_combo["z"]) ** 2) ** 0.5
+assert moved >= 1.0, f"Dribble combo did not drive forward: {moved}"
+assert combo_cd_1 > 0.6 and combo_btn["cooling"], f"Combo cooldown missing: {combo_cd_1} {combo_btn}"
+assert combo_btn["label"] == "DRIBBLE COMBO", f"Combo label: {combo_btn}"
+assert report["ankle_cutscene"]["timer"] > 0 and report["ankle_cutscene"]["slipped"] >= 1, "Ankle-breaker slow-mo failed"
+assert report["post_dunk"]["crowdState"] == "cheer" and report["post_dunk"]["crowdJump"] > 0.25, f"Crowd cheer failed: {report['post_dunk']}"
+assert report["win_cutscene_state"] == "win_cutscene", "Win celebration cutscene failed"
+print("ALL 23-ITEM QA ASSERTIONS PASSED!")

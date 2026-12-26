@@ -128,5 +128,37 @@ export const NIM_CONTENT = {
     "WE WON! Solar flares fade to blue!",
     "WE WON! Crimson slams turned to dust!",
     "WE WON! Gold magnet pulled in the victory!"
-  ]
+  ],
+  "characterPowerReadouts": {
+    "lightning_dash": "Feel the electric surge as turbo speed blasts past the defense.",
+    "bolt_cut": "Execute a lightning-fast off-ball cut that leaves the first defender in the dust.",
+    "bolt_ankle": "Watch the mean crossover stumble defenders with a wicked ankle-break move.",
+    "zero_g_sniper": "Shoot with floating precision as the ball floats on a high, rainbow arc.",
+    "cyan_arc": "Launch a high rainbow arc shot with a wider green release for extra range.",
+    "cyan_catch": "Catch and shoot instantly off the pass for a quick jumper look.",
+    "meteor_dunk": "Crash the boards like a comet, throwing down a powerful slam dunk.",
+    "cobalt_rise": "Launch earlier for a bigger dunk window, rising up for authority.",
+    "cobalt_poster": "Slam through contact with authority, throwing down a posterizing slam.",
+    "blink_spin": "Spin past defenders with a slippery phase move that changes direction fast.",
+    "indigo_phase": "Slip sideways through a tight lane, phase-shifting past the defense.",
+    "indigo_rip": "Rip the ball loose on a spin, stealing it away from the handler.",
+    "shockwave_slam": "Knockback opponents with a golden shockwave, clearing the paint.",
+    "gold_magnet": "Pull loose balls and rebounds toward you like a magnet in the paint.",
+    "gold_post": "Seal the paint and finish strong through contact for the bucket.",
+    "inferno_cross": "Attack the lane at blazing speed with a double crossover flair.",
+    "blaze_heat": "Bring the fire, attacking the lane at full speed to score.",
+    "blaze_burn": "Sudden burst past the closeout, burning the defender off the dribble.",
+    "venom_steal": "Wide strip and breakaway speed, snatching the ball away cleanly.",
+    "viper_poke": "Poke the ball loose with longer reach, catching opponents off guard.",
+    "viper_lane": "Jump the passing lane for a clean steal and breakaway opportunity.",
+    "skyline_leap": "Catch some air with a super leap, elevating for dunks and blocks.",
+    "hawk_block": "Rise up to swat shots into the stands with hawk-like timing.",
+    "hawk_alley": "Finish alley-oop lobs with authority for the high-flying finish.",
+    "starburst_fade": "Hit a high-arc fadeaway jumper, stepping back into the pocket.",
+    "rose_step": "Step back into a shooting pocket, creating space with a smooth move.",
+    "rose_heat": "Wider green release when hot, feeling the heat from deep.",
+    "gravity_well": "Rebound pull and defender pushback, controlling the glass battle.",
+    "violet_board": "Own the glass with authority, grabbing every board in sight.",
+    "violet_wall": "Plant in the paint and contest shots, acting as an impenetrable wall."
+  }
 };

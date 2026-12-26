@@ -177,6 +177,15 @@ export class BasketballPhysics {
 
   // Solve ballistic velocity to reach target hoop with clean high arc
   launchShot(shooter, targetRimPos, accuracyError = 0, isThree = false, isPerfect = false, trailHex = null) {
+    // Accept a rim-side name ("right"/"left") OR a Vector3. A string used to throw
+    // on .clone(), which dropped the ball out of the shooter's hands.
+    if (typeof targetRimPos === "string") {
+      const side = targetRimPos === "left" ? "left" : "right";
+      targetRimPos = this.arena.hoops[side].rimPos;
+    }
+    if (!targetRimPos || typeof targetRimPos.clone !== "function") {
+      targetRimPos = this.arena.hoops.right.rimPos;
+    }
     this.holder = null;
     this.lastShooter = shooter;
     this.shotTeam = shooter.team;

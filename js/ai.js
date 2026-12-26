@@ -1,45 +1,45 @@
 import { COURT } from "./arena.js";
 
-// Strict non-overlapping 5-role anchors scaled for the expanded 36m x 20m court!
+// Strict non-overlapping 5-role anchors scaled for the expanded 44m x 26m court!
 // Pairwise spacing between all 5 roles is 6.5m–16m so teammates NEVER clump.
 const PLAY_SETS = {
   fiveOut: [
-    { x: 4.5,  z: 0.0  }, // PG: Top of Key
-    { x: 8.6,  z: -8.2 }, // SG: Left Wing
-    { x: 8.6,  z: 8.2  }, // SF: Right Wing
-    { x: 14.4, z: -8.4 }, // PF: Left Corner
-    { x: 14.4, z: 8.4  }, // C:  Right Corner
+    { x: 6.8,  z: 0.0  }, // PG: Top of Key
+    { x: 10.4, z: -10.6 }, // SG: Left Wing
+    { x: 10.4, z: 10.6  }, // SF: Right Wing
+    { x: 17.6, z: -10.8 }, // PF: Left Corner
+    { x: 17.6, z: 10.8  }, // C:  Right Corner
   ],
   wingCut: [
-    { x: 5.2,  z: -2.0 },
-    { x: 12.6, z: -2.2 }, // SG slashing backdoor cut
-    { x: 9.0,  z: 8.3  },
-    { x: 14.6, z: -8.4 },
-    { x: 13.8, z: 5.8  },
+    { x: 6.4,  z: -2.4 },
+    { x: 15.2, z: -2.6 }, // SG slashing backdoor cut
+    { x: 11.0, z: 10.6 },
+    { x: 17.8, z: -10.8 },
+    { x: 16.6, z: 7.4  },
   ],
   screenRoll: [
     { x: 5.6,  z: 0.0  },
-    { x: 14.4, z: -8.4 },
-    { x: 14.4, z: 8.4  },
-    { x: 8.8,  z: -7.2 },
-    { x: 8.2,  z: 2.2  }, // C sets screen / rolls
+    { x: 17.6, z: -10.8 },
+    { x: 17.6, z: 10.8  },
+    { x: 10.6, z: -9.4 },
+    { x: 10.0, z: 2.8  }, // C sets screen / rolls
   ],
   fastBreak: [
-    { x: 6.2,  z: 0.0  },
-    { x: 11.4, z: -8.0 },
-    { x: 11.4, z: 8.0  },
-    { x: 14.2, z: -4.2 },
-    { x: 14.2, z: 4.2  },
+    { x: 7.4,  z: 0.0  },
+    { x: 13.8, z: -10.2 },
+    { x: 13.8, z: 10.2  },
+    { x: 17.2, z: -5.4 },
+    { x: 17.2, z: 5.4  },
   ],
 };
 const PLAY_NAMES = ["fiveOut", "wingCut", "screenRoll", "fastBreak"];
 
 const TRANSITION_SPOTS = [
-  { x: -5.5,  z: 0.0  },
-  { x: -9.8,  z: -7.6 },
-  { x: -9.8,  z: 7.6  },
-  { x: -13.6, z: -4.5 },
-  { x: -13.6, z: 4.5  },
+  { x: -6.8,  z: 0.0  },
+  { x: -12.0, z: -9.8 },
+  { x: -12.0, z: 9.8  },
+  { x: -16.6, z: -5.8 },
+  { x: -16.6, z: 5.8  },
 ];
 
 export class BasketballAI {

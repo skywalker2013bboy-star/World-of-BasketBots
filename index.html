@@ -240,7 +240,9 @@
       font-size: 12px;
     }
     .bb-roster-name {
-      font-size: 8.5px;
+      font-size: 9px;
+      flex-direction: column;
+      gap: 1px;
       font-weight: 900;
       letter-spacing: 0.03em;
       text-align: center;
@@ -532,14 +534,14 @@
       left: 10px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 10px;
       pointer-events: auto;
       z-index: 8;
-      max-width: min(56%, 340px);
+      max-width: min(72%, 420px);
     }
     .bb-buff-strip {
       display: flex;
-      gap: 4px;
+      gap: 12px;
       flex-wrap: nowrap;
       align-items: center;
     }
@@ -555,7 +557,8 @@
       flex-direction: column;
       align-items: center;
       gap: 1px;
-      min-width: 54px;
+      min-width: 78px;
+      padding: 7px 10px;
       box-shadow: 0 3px 0 #090d16;
       transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
     }
@@ -566,8 +569,8 @@
       border-color: #ffffff;
       box-shadow: 0 3px 0 #090d16, 0 0 14px rgba(250, 204, 21, 0.72);
     }
-    .bb-buff-icon { font-size: 13px; line-height: 1; }
-    .bb-buff-name { font-size: 7.5px; font-weight: 900; letter-spacing: 0.03em; white-space: nowrap; }
+    .bb-buff-icon { font-size: 18px; line-height: 1; }
+    .bb-buff-name { font-size: 9px; font-weight: 900; letter-spacing: 0.03em; white-space: nowrap; }
     #bb-buff-desc {
       padding: 3px 8px;
       border-radius: 8px;
@@ -833,18 +836,17 @@
     }
 
     .bb-ab-cluster {
-      display: grid;
-      grid-template-columns: repeat(5, 48px);
-      gap: 6px 8px;
-      align-items: center;
-      justify-items: center;
+      position: relative;
+      width: 100%;
+      height: 100%;
     }
     /* Classic Game Boy-style ROUND circular buttons (NEVER rectangular boxes!) */
     .bb-act-btn {
-      width: 48px;
-      height: 48px;
+      position: absolute;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
-      border: 2.5px solid #090d16;
+      border: 3px solid #090d16;
       font-size: 8.5px;
       font-weight: 900;
       letter-spacing: 0.02em;
@@ -854,6 +856,7 @@
       cursor: pointer;
       touch-action: none;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
@@ -865,23 +868,42 @@
       box-shadow: 0 1px 0 #090d16, inset 0 2px 4px rgba(0,0,0,0.4);
       filter: brightness(1.16);
     }
-    .bb-btn-shoot   { background: radial-gradient(circle at 32% 28%, #fb923c, #ea580c 60%, #9a3412); }
-    .bb-btn-pass    { background: radial-gradient(circle at 32% 28%, #38bdf8, #0284c7 60%, #075985); }
-    .bb-btn-call    { background: radial-gradient(circle at 32% 28%, #22d3ee, #0891b2 60%, #155e75); }
-    .bb-btn-combo   { background: radial-gradient(circle at 32% 28%, #a78bfa, #7c3aed 60%, #4c1d95); }
-    .bb-btn-sprint  { background: radial-gradient(circle at 32% 28%, #64748b, #334155 60%, #1e293b); }
-    .bb-btn-steal   { background: radial-gradient(circle at 32% 28%, #34d399, #059669 60%, #065f46); }
-    .bb-btn-block   { background: radial-gradient(circle at 32% 28%, #f43f5e, #be123c 60%, #881337); }
-    .bb-btn-switch  { background: radial-gradient(circle at 32% 28%, #60a5fa, #2563eb 60%, #1e3a8a); }
+    .bb-act-ico { font-size: 16px; line-height: 1; }
+    .bb-act-lbl { font-size: 8px; font-weight: 900; letter-spacing: 0.02em; line-height: 1.05; max-width: 58px; }
+    .bb-btn-combo { width: 78px; height: 78px; }
+    .bb-btn-combo .bb-act-lbl { font-size: 7.4px; }
+    .bb-btn-shoot  { left: 2%;  top: 4%;  background: radial-gradient(circle at 32% 28%, #fdba74, #f97316 58%, #c2410c); }
+    .bb-btn-pass   { left: 24%; top: 2%;  background: radial-gradient(circle at 32% 28%, #7dd3fc, #0ea5e9 58%, #0369a1); }
+    .bb-btn-call   { left: 46%; top: 4%;  background: radial-gradient(circle at 32% 28%, #67e8f9, #06b6d4 58%, #0e7490); }
     .bb-btn-special {
-      background: radial-gradient(circle at 32% 28%, #94a3b8, #475569 60%, #1e293b);
-      color: rgba(255,255,255,0.8);
+      right: 1%; top: 0%;
+      width: 78px; height: 78px;
+      background: radial-gradient(circle at 32% 28%, #f0abfc, #d946ef 55%, #a21caf);
+      color: #ffffff;
+      border-color: #090d16;
+    }
+    .bb-btn-combo  { left: 8%;  top: 46%; background: radial-gradient(circle at 32% 28%, #c4b5fd, #8b5cf6 58%, #6d28d9); }
+    .bb-btn-sprint { left: 32%; top: 48%; background: radial-gradient(circle at 32% 28%, #fde047, #eab308 58%, #ca8a04); color: #1c1917; text-shadow: none; }
+    .bb-btn-steal  { left: 54%; top: 46%; background: radial-gradient(circle at 32% 28%, #6ee7b7, #10b981 58%, #047857); }
+    .bb-btn-block  { left: 22%; top: 70%; background: radial-gradient(circle at 32% 28%, #fda4af, #f43f5e 58%, #be123c); }
+    .bb-btn-switch { left: 46%; top: 70%; background: radial-gradient(circle at 32% 28%, #93c5fd, #3b82f6 58%, #1d4ed8); }
+    .bb-btn-combo.cooling {
+      filter: saturate(0.75) brightness(0.92);
+      box-shadow: 0 4px 0 #090d16, inset 0 0 0 4px rgba(255,255,255,0.35);
+    }
+    .bb-btn-combo.cooling::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: conic-gradient(rgba(9,13,22,0.45) calc(var(--cool, 0) * 360deg), transparent 0);
+      pointer-events: none;
     }
     .bb-btn-special.ready {
-      background: radial-gradient(circle at 32% 28%, #fef08a, #facc15 55%, #ea580c);
+      background: radial-gradient(circle at 32% 28%, #ffffff, var(--power-color, #facc15) 52%, #ea580c);
       color: #090d16;
       text-shadow: none;
-      box-shadow: 0 4px 0 #090d16, 0 0 18px rgba(250, 204, 21, 0.9);
+      box-shadow: 0 4px 0 #090d16, 0 0 22px var(--power-color, #facc15);
       animation: bbPulse 0.85s infinite alternate;
     }
     @keyframes bbPulse {
@@ -892,9 +914,9 @@
     .bb-pill-btn {
       padding: 5px 12px;
       border-radius: 999px;
-      border: 2px solid #1e293b;
-      background: #cbd5e1;
-      color: #0f172a;
+      border: 2px solid #090d16;
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #ffffff;
       font-size: 10px;
       font-weight: 900;
       letter-spacing: 0.08em;
@@ -1080,7 +1102,7 @@ setTimeout(done,20000);
       <!-- ITEM 17: COMPACT DOCKED IN-GAME CLICKABLE POWER BUFF DIAGRAM (NO FULL-SCREEN OVERLAY!) -->
       <div id="bb-buff-diagram">
         <div id="bb-buff-strip" class="bb-buff-strip"></div>
-        <div id="bb-buff-desc">⚡ TURBO BOOST: +25% sprint &amp; crossover speed vs AI!</div>
+        <div id="bb-buff-desc">⚡ LIGHTNING DASH: Electric cyan turbo burst and ankle-breaker aura.</div>
       </div>
 
       <div id="bb-hype-wrap" class="bb-hype-wrap">
