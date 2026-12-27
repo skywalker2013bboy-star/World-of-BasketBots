@@ -141,7 +141,7 @@ function makeHardwoodTexture() {
   return tex;
 }
 
-function makeRibbonTexture(text = "★ A WORLD OF BASKETBOTS ★   COBALT COMETS vs SOLAR STRIKERS   ★ GAME SCIENTISTS ★   ") {
+function makeRibbonTexture(text = " A WORLD OF BASKETBOTS    COBALT COMETS vs SOLAR STRIKERS    GAME SCIENTISTS    ") {
   const c = document.createElement("canvas");
   c.width = 1024;
   c.height = 96;
@@ -697,6 +697,8 @@ export function buildArena(scene, gltfLoader) {
   let crowdCheerBoost = 0;
   let crowdRise = 0;
   let lastAvgJump = 0;
+  let lastWaveSample = 0;
+  let lastArmSample = 0;
 
   function updateCrowdInstances(time) {
     const targetRise = crowdState === "gasp" ? 1.0 : (crowdCheerBoost > 0 ? 1.0 : 0.0);
@@ -705,13 +707,16 @@ export function buildArena(scene, gltfLoader) {
     let jumpSum = 0;
     for (let i = 0; i < N_CROWD; i++) {
       const e = crowdEntries[i];
-      const wave = Math.sin(time * 11.5 + e.x * 0.35 + e.z * 0.25 + e.phase * 0.4);
+      const seatAngle = Math.atan2(e.x, e.z + 0.001);
+      const stadiumWave = Math.sin(time * 2.4 - seatAngle * 2.0);
+      const beat = Math.sin(time * (144 / 60) * Math.PI * 2 * 0.25 + seatAngle);
+      const wave = stadiumWave;
       const hop = crowdCheerBoost > 0
-        ? (0.28 + Math.abs(wave) * 0.56) * Math.min(1, crowdCheerBoost * 0.85)
-        : (crowdState === "gasp" ? 0.42 : Math.sin(time * 2.8 + e.phase) * 0.045);
+        ? (0.42 + Math.max(0, stadiumWave) * 0.72) * Math.min(1, crowdCheerBoost * 0.85)
+        : (crowdState === "gasp" ? 0.22 + Math.max(0, stadiumWave) * 0.16 : Math.max(0, stadiumWave) * 0.38 + beat * 0.05);
       jumpSum += hop;
 
-      const leanAmt = crowdCheerBoost > 0 ? 0.44 : (crowdState === "gasp" ? 0.32 : 0);
+      const leanAmt = crowdCheerBoost > 0 ? 0.28 : (crowdState === "gasp" ? 0.46 : Math.max(0, stadiumWave) * 0.06);
       const px = e.x + e.dirX * leanAmt;
       const pz = e.z + e.dirZ * leanAmt;
       const baseY = e.y + crowdRise * 0.28 + hop;
@@ -724,7 +729,8 @@ export function buildArena(scene, gltfLoader) {
       bodyInst.setMatrixAt(i, cDummy.matrix);
 
       // Oversized white cel head + bold black outline
-      const headY = baseY + 0.58;
+      const headBob = Math.sin(time * (144 / 60) * Math.PI + seatAngle) * 0.045;
+      const headY = baseY + 0.58 + headBob;
       cDummy.position.set(px, headY, pz);
       cDummy.rotation.set(0, e.rotY, 0);
       cDummy.updateMatrix();
@@ -739,25 +745,28 @@ export function buildArena(scene, gltfLoader) {
 
       // Chunky colorful scarf collar
       cDummy.position.set(px, baseY + 0.28, pz);
-      cDummy.rotation.set(Math.PI / 2, 0, e.rotY);
+      cDummy.rotation.set(Math.PI / 2, Math.sin(time * 3.2 + seatAngle) * 0.18, e.rotY);
       cDummy.updateMatrix();
       scarfInst.setMatrixAt(i, cDummy.matrix);
 
       // Arms + white orb hands throwing high in unison on cheer or gasp!
+      const armWave = Math.sin(time * 3.4 - seatAngle * 2.0);
       const armUp = crowdState === "gasp"
-        ? 2.82
-        : (crowdCheerBoost > 0 ? 2.65 + Math.sin(time * 16 + e.phase) * 0.42 : 0.38 + Math.sin(time * 2.5 + e.phase) * 0.14);
+        ? 2.15 + armWave * 0.18
+        : (crowdCheerBoost > 0 ? 2.45 + Math.sin(time * 8.5 - seatAngle) * 0.38 : 0.55 + armWave * 0.42 + Math.max(0, stadiumWave) * 0.35);
       const armY = baseY + 0.22 + (armUp > 1.5 ? 0.24 : 0);
       const sideX = Math.cos(e.rotY);
       const sideZ = -Math.sin(e.rotY);
 
       cDummy.position.set(px - sideX * 0.28, armY, pz - sideZ * 0.28);
       cDummy.rotation.set(0, e.rotY, armUp);
+      cDummy.scale.set(1.35, 1.7, 1.35);
       cDummy.updateMatrix();
       leftArmInst.setMatrixAt(i, cDummy.matrix);
 
       cDummy.position.set(px + sideX * 0.28, armY, pz + sideZ * 0.28);
       cDummy.rotation.set(0, e.rotY, -armUp);
+      cDummy.scale.set(1.35, 1.7, 1.35);
       cDummy.updateMatrix();
       rightArmInst.setMatrixAt(i, cDummy.matrix);
 
@@ -772,6 +781,8 @@ export function buildArena(scene, gltfLoader) {
       rightHandInst.setMatrixAt(i, cDummy.matrix);
     }
     lastAvgJump = jumpSum / Math.max(1, N_CROWD);
+    lastWaveSample = Math.sin(time * 2.4);
+    lastArmSample = Math.sin(time * 3.4);
     headInst.instanceMatrix.needsUpdate = true;
     headOutlineInst.instanceMatrix.needsUpdate = true;
     eyeInst.instanceMatrix.needsUpdate = true;
@@ -1043,7 +1054,7 @@ export function buildArena(scene, gltfLoader) {
     getCloudCount: () => clouds.length,
     getCrowdCount: () => N_CROWD,
     getCrowdState: () => crowdState,
-    getCrowdMetrics: () => ({ state: crowdState, cheerBoost: crowdCheerBoost, rise: crowdRise, avgJumpY: lastAvgJump }),
+    getCrowdMetrics: () => ({ state: crowdState, cheerBoost: crowdCheerBoost, rise: crowdRise, avgJumpY: lastAvgJump, wave: lastWaveSample, arm: lastArmSample }),
     setExteriorVisible(vis) {
       exteriorGroup.visible = vis;
       arenaGroup.visible = !vis;

@@ -82,6 +82,13 @@ with sync_playwright() as p:
       };
     }""")
     page.screenshot(path=os.path.join(SHOTS, "02b_char_select.png"))
+    cs_before = page.evaluate("() => window.__BASKETBOTS__.getState()")
+    page.click("#bb-wheel-right")
+    time.sleep(0.45)
+    cs_after = page.evaluate("() => window.__BASKETBOTS__.getState()")
+    time.sleep(0.7)
+    page.screenshot(path=os.path.join(SHOTS, "02b_char_select.png"))
+    emoji_cs = page.evaluate("() => document.body.innerText")
 
     # 3. 3-Beat Pre-Game Cutscene (Exterior -> Announcers -> Lineup + Randomized Trash Talk)
     page.click("#bb-tipoff-btn")
@@ -111,6 +118,13 @@ with sync_playwright() as p:
     page.keyboard.up("KeyD")
     play_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
     page.screenshot(path=os.path.join(SHOTS, "03_gameplay.png"))
+    crowd_a = page.evaluate("() => window.__BASKETBOTS__.getState().crowdMetrics")
+    time.sleep(0.45)
+    crowd_b = page.evaluate("() => window.__BASKETBOTS__.getState().crowdMetrics")
+    power_fx = page.evaluate("() => window.__BASKETBOTS__.forcePower()")
+    time.sleep(0.25)
+    page.screenshot(path=os.path.join(SHOTS, "04_power_fx.png"))
+    emoji_play = page.evaluate("() => document.body.innerText")
 
     # 5. Intentional Directional Passing test (aim at two distinct directions and confirm distinct exact targets!)
     page.evaluate("() => { window.__BASKETBOTS__.ensureHumanHasBall(); window.__BASKETBOTS__.setAimDir(0, -1); }")
@@ -217,6 +231,15 @@ report = {
 print(json.dumps(report, indent=2))
 
 # Strict Assertions
+import re
+EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B50\uFE0F\u200D\u23ED]")
+emoji_hits = EMOJI_RE.findall((emoji_cs or "") + "\n" + (emoji_play or ""))
+assert len(emoji_hits) == 0, f"Emojis found in page text: {emoji_hits}"
+assert cs_after["selectedRosterIndex"] != cs_before["selectedRosterIndex"], f"Wheel did not change character: {cs_before.get('selectedRosterIndex')} -> {cs_after.get('selectedRosterIndex')}"
+assert cs_after.get("previewPose") and cs_after.get("previewPose") != cs_before.get("previewPose"), f"Pose did not change: {cs_before.get('previewPose')} -> {cs_after.get('previewPose')}"
+assert cs_before.get("powerFxActive") or cs_after.get("powerFxActive"), "Character preview power aura missing"
+assert power_fx.get("active"), f"Power FX not visible: {power_fx}"
+assert crowd_a and crowd_b and (crowd_a.get("wave") != crowd_b.get("wave") or crowd_a.get("arm") != crowd_b.get("arm")), f"Crowd animation not changing: {crowd_a} {crowd_b}"
 assert len(console_errors) == 0, f"Console errors: {console_errors}"
 assert len(page_errors) == 0, f"Page errors: {page_errors}"
 assert len(failed_requests) == 0, f"Failed requests: {failed_requests}"

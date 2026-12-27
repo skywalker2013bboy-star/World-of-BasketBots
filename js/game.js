@@ -18,6 +18,7 @@ import {
 import { BasketballPhysics, GRAVITY } from "./physics.js";
 import { BasketballAI } from "./ai.js";
 import { NIM_CONTENT } from "./nim-content.js";
+import { PowerFx } from "./powerfx.js";
 
 // Item 5 & 8: Longer 5:00 match clock + First to 21 win target!
 const GAME_DURATION = 300;
@@ -42,56 +43,81 @@ function P(id, icon, shortName, name, desc, mods = {}) {
     blockBonus: mods.blockBonus ?? 0,
   };
 }
+
+const SVG_ICONS = {
+  ball: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#fb923c" stroke="#111827" stroke-width="2"/><path d="M3 12h18M12 3v18M5.5 6.5c3 2 10 2 13 0M5.5 17.5c3-2 10-2 13 0" fill="none" stroke="#111827" stroke-width="1.4"/></svg>',
+  pass: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M13 7l6 5-6 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  call: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l6 4V6L8 10H4z" fill="#fff" stroke="#0f172a" stroke-width="1.2"/><path d="M17 9c1.4 1.2 1.4 4.8 0 6" fill="none" stroke="#fff" stroke-width="1.8"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 13h6l-1 9 9-12h-6l0-8z" fill="#fde047" stroke="#111827" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  combo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7c4-4 10-2 10 3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M15 4l3 3-4 1" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M17 17c-4 4-10 2-10-3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M9 20l-3-3 4-1" fill="none" stroke="#fff" stroke-width="2.2"/></svg>',
+  sprint: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10M2 12h13M4 16h9" stroke="#fff7cc" stroke-width="2.2" stroke-linecap="round"/><path d="M15 6l6 6-6 6" fill="none" stroke="#fff7cc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6l8-3z" fill="#6ee7b7" stroke="#064e3b" stroke-width="1.6"/></svg>',
+  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5.4 5.8.6-4.4 3.9 1.3 5.7L12 16.8 6.9 18.6l1.3-5.7L3.8 9l5.8-.6z" fill="#fde047" stroke="#111827" stroke-width="1.2"/></svg>',
+  target: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#22d3ee" stroke="#111827" stroke-width="1.2"/></svg>',
+  flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2 4-2 5 1 8 3-1 4-4 3-6 4 3 5 8 2 12-2 2-8 3-11 0-3-3-2-8 2-11 0 3 1 4 3 3-1-3 0-5 0-6z" fill="#fb923c" stroke="#7c2d12" stroke-width="1.2"/></svg>',
+  ring: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="#fde047" stroke-width="3"/><circle cx="12" cy="12" r="3" fill="#facc15"/></svg>',
+};
+function iconSvg(name) { return SVG_ICONS[name] || SVG_ICONS.star; }
+function iconForPower(id) {
+  if (!id) return iconSvg("star");
+  if (id.includes("lightning") || id.includes("bolt")) return iconSvg("bolt");
+  if (id.includes("sniper") || id.includes("arc") || id.includes("catch")) return iconSvg("target");
+  if (id.includes("meteor") || id.includes("inferno") || id.includes("blaze") || id.includes("dunk")) return iconSvg("flame");
+  if (id.includes("magnet") || id.includes("gold") || id.includes("gravity") || id.includes("violet")) return iconSvg("ring");
+  if (id.includes("steal") || id.includes("viper") || id.includes("defend")) return iconSvg("shield");
+  return iconSvg("star");
+}
+
 const CHARACTER_POWERS = {
   lightning_dash: [
-    P("lightning_dash", "⚡", "DASH", "LIGHTNING DASH", nimReadout("lightning_dash", "Electric cyan turbo burst and ankle-breaker aura."), { speedMult: 1.28 }),
-    P("bolt_cut", "✂️", "CUT", "QUICK CUT", nimReadout("bolt_cut", "Blue Bolt slices a fast off-ball cut and bursts past the first defender."), { speedMult: 1.14 }),
-    P("bolt_ankle", "👟", "ANKLE", "ANKLE SNAP", nimReadout("bolt_ankle", "Blue Bolt's crossover snaps ankles and leaves nearby defenders stumbling."), { speedMult: 1.1 }),
+    P("lightning_dash", "", "DASH", "LIGHTNING DASH", nimReadout("lightning_dash", "Electric cyan turbo burst and ankle-breaker aura."), { speedMult: 1.28 }),
+    P("bolt_cut", "", "CUT", "QUICK CUT", nimReadout("bolt_cut", "Blue Bolt slices a fast off-ball cut and bursts past the first defender."), { speedMult: 1.14 }),
+    P("bolt_ankle", "", "ANKLE", "ANKLE SNAP", nimReadout("bolt_ankle", "Blue Bolt's crossover snaps ankles and leaves nearby defenders stumbling."), { speedMult: 1.1 }),
   ],
   zero_g_sniper: [
-    P("zero_g_sniper", "🎯", "SNIPER", "ZERO-G SNIPER", nimReadout("zero_g_sniper", "Floating precision shot that drops straight into the net."), { greenBonus: 0.16 }),
-    P("cyan_arc", "🌈", "ARC", "PLASMA ARC", nimReadout("cyan_arc", "Cyan Pulse floats a high rainbow arc with a wider green release."), { greenBonus: 0.1 }),
-    P("cyan_catch", "🤲", "CATCH", "CATCH AND SHOOT", nimReadout("cyan_catch", "Cyan Pulse squares up instantly off the catch for a clean jumper."), { greenBonus: 0.08, speedMult: 1.06 }),
+    P("zero_g_sniper", "", "SNIPER", "ZERO-G SNIPER", nimReadout("zero_g_sniper", "Floating precision shot that drops straight into the net."), { greenBonus: 0.16 }),
+    P("cyan_arc", "", "ARC", "PLASMA ARC", nimReadout("cyan_arc", "Cyan Pulse floats a high rainbow arc with a wider green release."), { greenBonus: 0.1 }),
+    P("cyan_catch", "", "CATCH", "CATCH AND SHOOT", nimReadout("cyan_catch", "Cyan Pulse squares up instantly off the catch for a clean jumper."), { greenBonus: 0.08, speedMult: 1.06 }),
   ],
   meteor_dunk: [
-    P("meteor_dunk", "☄️", "METEOR", "METEOR DUNK", nimReadout("meteor_dunk", "Crashing down with comet force into a fire slam."), { dunkBonus: 2.2 }),
-    P("cobalt_rise", "🛫", "RISE", "SKY RISE", nimReadout("cobalt_rise", "Cobalt Sky launches earlier on the drive for a bigger dunk window."), { dunkBonus: 1.4, speedMult: 1.06 }),
-    P("cobalt_poster", "🖼️", "POSTER", "POSTER SLAM", nimReadout("cobalt_poster", "Cobalt Sky powers through contact and rattles the rim."), { dunkBonus: 1.6 }),
+    P("meteor_dunk", "", "METEOR", "METEOR DUNK", nimReadout("meteor_dunk", "Crashing down with comet force into a fire slam."), { dunkBonus: 2.2 }),
+    P("cobalt_rise", "", "RISE", "SKY RISE", nimReadout("cobalt_rise", "Cobalt Sky launches earlier on the drive for a bigger dunk window."), { dunkBonus: 1.4, speedMult: 1.06 }),
+    P("cobalt_poster", "", "POSTER", "POSTER SLAM", nimReadout("cobalt_poster", "Cobalt Sky powers through contact and rattles the rim."), { dunkBonus: 1.6 }),
   ],
   blink_spin: [
-    P("blink_spin", "🌀", "BLINK", "BLINK SPIN", nimReadout("blink_spin", "Phase-spin past defenders before they react."), { speedMult: 1.16, stealBonus: 0.6 }),
-    P("indigo_phase", "👻", "PHASE", "PHASE STEP", nimReadout("indigo_phase", "Indigo Phantom slips sideways through a tight lane."), { speedMult: 1.12 }),
-    P("indigo_rip", "🫳", "RIP", "BALL RIP", nimReadout("indigo_rip", "Indigo Phantom rips the ball on a spin move."), { stealBonus: 1.1 }),
+    P("blink_spin", "", "BLINK", "BLINK SPIN", nimReadout("blink_spin", "Phase-spin past defenders before they react."), { speedMult: 1.16, stealBonus: 0.6 }),
+    P("indigo_phase", "", "PHASE", "PHASE STEP", nimReadout("indigo_phase", "Indigo Phantom slips sideways through a tight lane."), { speedMult: 1.12 }),
+    P("indigo_rip", "", "RIP", "BALL RIP", nimReadout("indigo_rip", "Indigo Phantom rips the ball on a spin move."), { stealBonus: 1.1 }),
   ],
   shockwave_slam: [
-    P("shockwave_slam", "💥", "SLAM", "SHOCKWAVE SLAM", nimReadout("shockwave_slam", "Golden shockwave knocks back defenders and powers the rim."), { dunkBonus: 1.5, blockBonus: 0.4 }),
-    P("gold_magnet", "🧲", "MAGNET", "GOLD MAGNET", nimReadout("gold_magnet", "Gold Titan pulls loose balls and rebounds toward himself."), { stealBonus: 0.8 }),
-    P("gold_post", "🏔️", "POST", "TITAN POST", nimReadout("gold_post", "Gold Titan seals the paint and finishes through contact."), { dunkBonus: 1.2, blockBonus: 0.35 }),
+    P("shockwave_slam", "", "SLAM", "SHOCKWAVE SLAM", nimReadout("shockwave_slam", "Golden shockwave knocks back defenders and powers the rim."), { dunkBonus: 1.5, blockBonus: 0.4 }),
+    P("gold_magnet", "", "MAGNET", "GOLD MAGNET", nimReadout("gold_magnet", "Gold Titan pulls loose balls and rebounds toward himself."), { stealBonus: 0.8 }),
+    P("gold_post", "", "POST", "TITAN POST", nimReadout("gold_post", "Gold Titan seals the paint and finishes through contact."), { dunkBonus: 1.2, blockBonus: 0.35 }),
   ],
   inferno_cross: [
-    P("inferno_cross", "🔥", "CROSS", "INFERNO CROSS", nimReadout("inferno_cross", "Blazing double-crossover stumbles every nearby defender."), { speedMult: 1.22 }),
-    P("blaze_heat", "🌶️", "HEAT", "HEAT CHECK", nimReadout("blaze_heat", "Blaze Runner heats up and attacks the lane at full speed."), { speedMult: 1.14 }),
-    P("blaze_burn", "☄️", "BURN", "BURNER DRIVE", nimReadout("blaze_burn", "Blaze Runner burns the closeout with a sudden burst."), { speedMult: 1.18 }),
+    P("inferno_cross", "", "CROSS", "INFERNO CROSS", nimReadout("inferno_cross", "Blazing double-crossover stumbles every nearby defender."), { speedMult: 1.22 }),
+    P("blaze_heat", "", "HEAT", "HEAT CHECK", nimReadout("blaze_heat", "Blaze Runner heats up and attacks the lane at full speed."), { speedMult: 1.14 }),
+    P("blaze_burn", "", "BURN", "BURNER DRIVE", nimReadout("blaze_burn", "Blaze Runner burns the closeout with a sudden burst."), { speedMult: 1.18 }),
   ],
   venom_steal: [
-    P("venom_steal", "🐍", "VENOM", "VENOM STEAL", nimReadout("venom_steal", "Wide-arc lunge strip plus a turbo breakaway burst."), { stealBonus: 1.3, speedMult: 1.08 }),
-    P("viper_poke", "🧤", "POKE", "VIPER POKE", nimReadout("viper_poke", "Crimson Viper pokes the ball loose from a longer reach."), { stealBonus: 1.0 }),
-    P("viper_lane", "🏃", "LANE", "LANE JUMP", nimReadout("viper_lane", "Crimson Viper jumps the passing lane and races the other way."), { stealBonus: 0.7, speedMult: 1.12 }),
+    P("venom_steal", "", "VENOM", "VENOM STEAL", nimReadout("venom_steal", "Wide-arc lunge strip plus a turbo breakaway burst."), { stealBonus: 1.3, speedMult: 1.08 }),
+    P("viper_poke", "", "POKE", "VIPER POKE", nimReadout("viper_poke", "Crimson Viper pokes the ball loose from a longer reach."), { stealBonus: 1.0 }),
+    P("viper_lane", "", "LANE", "LANE JUMP", nimReadout("viper_lane", "Crimson Viper jumps the passing lane and races the other way."), { stealBonus: 0.7, speedMult: 1.12 }),
   ],
   skyline_leap: [
-    P("skyline_leap", "🚀", "LEAP", "SKYLINE LEAP", nimReadout("skyline_leap", "Gravity-defying super leap for dunks and blocks."), { dunkBonus: 2.0, blockBonus: 0.55 }),
-    P("hawk_block", "🛡️", "SWAT", "HAWK SWAT", nimReadout("hawk_block", "Emerald Hawk rises higher to swat shots at the rim."), { blockBonus: 0.9 }),
-    P("hawk_alley", "🎯", "ALLEY", "ALLEY OOP", nimReadout("hawk_alley", "Emerald Hawk finishes lobs from deeper in the paint."), { dunkBonus: 1.3 }),
+    P("skyline_leap", "", "LEAP", "SKYLINE LEAP", nimReadout("skyline_leap", "Gravity-defying super leap for dunks and blocks."), { dunkBonus: 2.0, blockBonus: 0.55 }),
+    P("hawk_block", "", "SWAT", "HAWK SWAT", nimReadout("hawk_block", "Emerald Hawk rises higher to swat shots at the rim."), { blockBonus: 0.9 }),
+    P("hawk_alley", "", "ALLEY", "ALLEY OOP", nimReadout("hawk_alley", "Emerald Hawk finishes lobs from deeper in the paint."), { dunkBonus: 1.3 }),
   ],
   starburst_fade: [
-    P("starburst_fade", "⭐", "FADE", "STARBURST FADE", nimReadout("starburst_fade", "Unblockable high-arc fadeaway with a hot hand."), { greenBonus: 0.16 }),
-    P("rose_step", "💫", "STEP", "STEP BACK", nimReadout("rose_step", "Rose Nova steps back into a clean shooting pocket."), { greenBonus: 0.1, speedMult: 1.05 }),
-    P("rose_heat", "🌟", "HOT", "HOT HAND", nimReadout("rose_heat", "Rose Nova widens the green release when the shot is falling."), { greenBonus: 0.12 }),
+    P("starburst_fade", "", "FADE", "STARBURST FADE", nimReadout("starburst_fade", "Unblockable high-arc fadeaway with a hot hand."), { greenBonus: 0.16 }),
+    P("rose_step", "", "STEP", "STEP BACK", nimReadout("rose_step", "Rose Nova steps back into a clean shooting pocket."), { greenBonus: 0.1, speedMult: 1.05 }),
+    P("rose_heat", "", "HOT", "HOT HAND", nimReadout("rose_heat", "Rose Nova widens the green release when the shot is falling."), { greenBonus: 0.12 }),
   ],
   gravity_well: [
-    P("gravity_well", "🪐", "WELL", "GRAVITY WELL", nimReadout("gravity_well", "Magnetic rebound pull plus defender pushback."), { blockBonus: 0.5, dunkBonus: 0.8 }),
-    P("violet_board", "📦", "BOARD", "GLASS CLEAN", nimReadout("violet_board", "Violet Apex owns the glass and pulls rebounds in."), { blockBonus: 0.3 }),
-    P("violet_wall", "🧱", "WALL", "PAINT WALL", nimReadout("violet_wall", "Violet Apex plants in the paint and contests everything."), { blockBonus: 0.85 }),
+    P("gravity_well", "", "WELL", "GRAVITY WELL", nimReadout("gravity_well", "Magnetic rebound pull plus defender pushback."), { blockBonus: 0.5, dunkBonus: 0.8 }),
+    P("violet_board", "", "BOARD", "GLASS CLEAN", nimReadout("violet_board", "Violet Apex owns the glass and pulls rebounds in."), { blockBonus: 0.3 }),
+    P("violet_wall", "", "WALL", "PAINT WALL", nimReadout("violet_wall", "Violet Apex plants in the paint and contests everything."), { blockBonus: 0.85 }),
   ],
 };
 
@@ -371,8 +397,8 @@ class BasketBotsGame {
       btn.type = "button";
       btn.className = "bb-buff-card" + (idx === this.activeBuffIndex ? " active" : "");
       btn.dataset.buffId = buff.id;
-      btn.innerHTML = `<span class="bb-buff-icon">${buff.icon}</span><span class="bb-buff-name">${buff.shortName}</span>`;
-      btn.title = `${buff.icon} ${buff.name}`;
+      btn.innerHTML = `<span class="bb-buff-icon">${iconForPower(buff.id)}</span><span class="bb-buff-name">${buff.shortName}</span>`;
+      btn.title = buff.name;
       btn.addEventListener("click", () => {
         this.sound.unlock();
         this.selectPowerBuff(idx, true);
@@ -392,7 +418,7 @@ class BasketBotsGame {
     this.activeBuff = powers[this.activeBuffIndex];
     this._renderActiveBuff();
     this.sound.playBuffActivate();
-    this._showCallout(`${this.activeBuff.icon} ${this.activeBuff.name} ACTIVE!`, "#facc15");
+    this._showCallout(`${this.activeBuff.name} ACTIVE!`, "#facc15");
     if (speak) {
       this.lastSpokenText = this.activeBuff.desc;
       speakText(this.activeBuff.desc);
@@ -403,7 +429,7 @@ class BasketBotsGame {
     if (!this.elBuffStrip || !this.activeBuff) return;
     const cards = this.elBuffStrip.querySelectorAll(".bb-buff-card");
     cards.forEach((c, idx) => c.classList.toggle("active", idx === this.activeBuffIndex));
-    if (this.elBuffDesc) this.elBuffDesc.textContent = `${this.activeBuff.icon} ${this.activeBuff.name}: ${this.activeBuff.desc}`;
+    if (this.elBuffDesc) this.elBuffDesc.textContent = `${this.activeBuff.name}: ${this.activeBuff.desc}`;
   }
 
   _initCharSelectUI() {
@@ -433,21 +459,31 @@ class BasketBotsGame {
       card.className = "bb-roster-card" + (idx === 0 ? " selected" : "");
       card.dataset.index = String(idx);
       card.innerHTML = `
-        <span class="bb-roster-swatch" style="background:${bot.scarfCss}">${bot.special.icon}</span>
+        <span class="bb-roster-swatch" style="background:${bot.scarfCss}">${iconForPower(bot.special.id)}</span>
         <span class="bb-roster-name">${bot.name}</span>
         <span class="bb-roster-role">${bot.role}</span>
       `;
       card.addEventListener("click", () => {
         this.sound.unlock();
         this.sound.playCardFlip();
-        this.selectedRosterIndex = idx;
-        grid.querySelectorAll(".bb-roster-card").forEach((c) => c.classList.remove("selected"));
-        card.classList.add("selected");
-        this._renderRosterInfo();
-        this._applyPreviewToHero();
+        this._selectRosterIndex(idx);
       });
       grid.appendChild(card);
     });
+
+
+    this._layoutRosterWheel();
+    const leftBtn = document.getElementById("bb-wheel-left");
+    const rightBtn = document.getElementById("bb-wheel-right");
+    if (leftBtn) leftBtn.addEventListener("click", () => this._spinRoster(-1));
+    if (rightBtn) rightBtn.addEventListener("click", () => this._spinRoster(1));
+    const wheelEl = document.getElementById("bb-roster-grid");
+    if (wheelEl) {
+      wheelEl.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        this._spinRoster(e.deltaY > 0 || e.deltaX > 0 ? 1 : -1);
+      }, { passive: false });
+    }
 
     const nameInput = document.getElementById("bb-cf-name");
     nameInput.value = this.customBot.name || "GIO CUSTOM";
@@ -538,7 +574,7 @@ class BasketBotsGame {
   _renderRosterInfo() {
     const cfg = this._getSelectedPlayerConfig();
     document.getElementById("bb-info-name").textContent = `${cfg.name} (${cfg.role})`;
-    document.getElementById("bb-info-special").textContent = `${cfg.special.icon} ${cfg.special.name}`;
+    document.getElementById("bb-info-special").innerHTML = `${iconForPower(cfg.special.id)}<span>${cfg.special.name}</span>`;
     document.getElementById("bb-info-desc").textContent = cfg.special.desc;
     const st = cfg.stats;
     document.getElementById("bb-st-spd").style.width = st.speed + "%";
@@ -556,6 +592,7 @@ class BasketBotsGame {
       const arch = CUSTOM_ARCHETYPES[this.customBot.archetype] || CUSTOM_ARCHETYPES.dunker;
       const specBot = ROSTER_BOTS[this.customBot.specialIndex || 0] || ROSTER_BOTS[0];
       return {
+        key: specBot.key,
         name: this.customBot.name || "GIO CUSTOM",
         role: "PG",
         scarf: this.customBot.scarf ?? 0x1d9bf0,
@@ -568,6 +605,7 @@ class BasketBotsGame {
     }
     const r = ROSTER_BOTS[this.selectedRosterIndex] || ROSTER_BOTS[0];
     return {
+      key: r.key,
       name: r.name,
       role: r.role,
       scarf: r.scarf,
@@ -577,6 +615,55 @@ class BasketBotsGame {
       stats: r.stats,
       special: r.special,
     };
+  }
+
+
+  _selectRosterIndex(idx) {
+    const n = ROSTER_BOTS.length;
+    this.selectedRosterIndex = ((idx % n) + n) % n;
+    this.previewSpin = 1;
+    const grid = document.getElementById("bb-roster-grid");
+    if (grid) {
+      grid.querySelectorAll(".bb-roster-card").forEach((c) => c.classList.toggle("selected", Number(c.dataset.index) === this.selectedRosterIndex));
+    }
+    this._layoutRosterWheel();
+    this._renderRosterInfo();
+    this._applyPreviewToHero();
+    this._showPreviewPower();
+  }
+
+  _spinRoster(dir) {
+    if (this.csMode === "custom") return;
+    this.sound.playCardFlip();
+    this._selectRosterIndex((this.selectedRosterIndex || 0) + dir);
+  }
+
+  _layoutRosterWheel() {
+    const grid = document.getElementById("bb-roster-grid");
+    if (!grid) return;
+    const cards = Array.from(grid.querySelectorAll(".bb-roster-card"));
+    const n = cards.length || 1;
+    const sel = this.selectedRosterIndex || 0;
+    cards.forEach((card, idx) => {
+      let d = idx - sel;
+      if (d > n / 2) d -= n;
+      if (d < -n / 2) d += n;
+      const x = d * 112;
+      const y = Math.abs(d) * 10;
+      const scale = d === 0 ? 1.18 : Math.max(0.78, 1 - Math.abs(d) * 0.08);
+      const rot = d * 6;
+      card.style.transform = "translate(-50%, -50%) translate(" + x + "px, " + y + "px) rotate(" + rot + "deg) scale(" + scale + ")";
+      card.style.opacity = Math.abs(d) > 2 ? "0" : String(Math.max(0.55, 1 - Math.abs(d) * 0.16));
+      card.style.zIndex = String(20 - Math.abs(d));
+      card.style.pointerEvents = Math.abs(d) > 2 ? "none" : "auto";
+    });
+  }
+
+  _showPreviewPower() {
+    if (!this.powerFx || !this.heroBot) return;
+    const cfg = this._getSelectedPlayerConfig();
+    const id = cfg && cfg.special ? cfg.special.id : "lightning_dash";
+    this.powerFx.show(id, this.heroBot, true);
   }
 
   _applyPreviewToHero() {
@@ -669,18 +756,18 @@ class BasketBotsGame {
       return b;
     };
 
-    mkAct("bb-btn-shoot", "🏀", "SHOOT",
+    mkAct("bb-btn-shoot", iconSvg("ball"), "SHOOT",
       () => { this.padButtons.shoot = true; this.handleShootDown(); },
       () => { this.padButtons.shoot = false; this.handleShootUp(); }
     );
-    this.btnPass = mkAct("bb-btn-pass", "✋", "PASS", () => this.handlePass());
-    this.btnSpecial = mkAct("bb-btn-special", "⚡", "POWER", () => this.handleSpecial());
-    this.btnCombo = mkAct("bb-btn-combo", "🔀", "DRIBBLE COMBO", () => this.handleCombo());
-    mkAct("bb-btn-sprint", "💨", "SPRINT",
+    this.btnPass = mkAct("bb-btn-pass", iconSvg("pass"), "PASS", () => this.handlePass());
+    this.btnSpecial = mkAct("bb-btn-special", iconSvg("bolt"), "POWER", () => this.handleSpecial());
+    this.btnCombo = mkAct("bb-btn-combo", iconSvg("combo"), "DRIBBLE COMBO", () => this.handleCombo());
+    mkAct("bb-btn-sprint", iconSvg("sprint"), "SPRINT",
       () => { this.padButtons.sprint = true; },
       () => { this.padButtons.sprint = false; }
     );
-    this.btnDefend = mkAct("bb-btn-defend", "🛡️", "DEFEND", () => this.handleDefend());
+    this.btnDefend = mkAct("bb-btn-defend", iconSvg("shield"), "DEFEND", () => this.handleDefend());
 
     this.pad.addToSlot("right", ab);
 
@@ -714,6 +801,8 @@ class BasketBotsGame {
 
   _initRenderer() {
     this.scene = new THREE.Scene();
+    this.powerFx = null;
+    this.previewSpin = 0;
     this.scene.background = new THREE.Color(0x38a3f7);
     this.scene.fog = new THREE.Fog(0x7dd3fc, 62, 138);
 
@@ -762,6 +851,10 @@ class BasketBotsGame {
         this.startIntroCutscene();
         return;
       }
+      if (this.state === "charselect" && (code === "ArrowLeft" || code === "ArrowRight")) {
+        this._spinRoster(code === "ArrowRight" ? 1 : -1);
+        return;
+      }
       if (this.state === "intro_cutscene" && (code === "Enter" || code === "Space" || code === "Escape")) {
         this.startMatch();
         return;
@@ -791,6 +884,7 @@ class BasketBotsGame {
   async _boot() {
     const loader = new GLTFLoader();
     this.arena = buildArena(this.scene, loader);
+    this.powerFx = new PowerFx(this.scene);
     const { stickmanTemplate, ballTemplate, gradientMap } = await loadModels(loader);
     await this.arena.hoopReady;
 
@@ -873,6 +967,10 @@ class BasketBotsGame {
         blueSpacing: this._measureTeamSpacing("blue"),
         orangeSpacing: this._measureTeamSpacing("orange"),
         menuHandBallClearance: this._measureMenuBallClearance(),
+        selectedRosterIndex: this.selectedRosterIndex || 0,
+        previewPose: this.heroBot ? (this.heroBot.previewPose || null) : null,
+        powerFxActive: !!(this.powerFx && this.powerFx.isVisible()),
+        powerFxId: this.powerFx ? this.powerFx.id : null,
         camPos: { x: +this.camera.position.x.toFixed(2), y: +this.camera.position.y.toFixed(2), z: +this.camera.position.z.toFixed(2) },
       }),
       openCharSelect: () => this.openCharSelect(),
@@ -917,6 +1015,12 @@ class BasketBotsGame {
       },
       getComboCooldown: () => this.comboCooldown || 0,
       triggerCombo: () => this.handleCombo(),
+      forcePower: () => {
+        if (this.state !== "playing") this.startMatch();
+        this.hype = 100;
+        this.handleSpecial();
+        return { active: !!(this.powerFx && this.powerFx.isVisible()), id: this.powerFx ? this.powerFx.id : null };
+      },
       humanPos: () => ({ x: this.humanBot.pos.x, z: this.humanBot.pos.z }),
       selectPowerBuff: (idx) => this.selectPowerBuff(idx, true),
       positionForDunk: () => {
@@ -1101,7 +1205,7 @@ class BasketBotsGame {
       const p = (t - 1.9) / 2.0;
       this.camera.position.set(-2.4 + p * 4.8, 2.75, -5.8);
       this.camera.lookAt(0, 1.55, -10.5);
-      this.elIntroBanner.innerHTML = `<span class="bb-dialogue-speaker">🎙️ COURTSIDE ANNOUNCERS</span>"${this.introAnnouncerLine}"`;
+      this.elIntroBanner.innerHTML = `<span class="bb-dialogue-speaker"> COURTSIDE ANNOUNCERS</span>"${this.introAnnouncerLine}"`;
       if (!this.introAnnouncerSpoken) {
         this.introAnnouncerSpoken = true;
         speakText(this.introAnnouncerLine);
@@ -1132,7 +1236,7 @@ class BasketBotsGame {
         }
       } else {
         this.elIntroBanner.style.borderColor = "#facc15";
-        this.elIntroBanner.innerHTML = `<span class="bb-dialogue-speaker" style="color:#facc15">🏀 REFEREE WHISTLE</span>TIP OFF!! FIRST TO ${WIN_TARGET} WINS!`;
+        this.elIntroBanner.innerHTML = `<span class="bb-dialogue-speaker" style="color:#facc15"> REFEREE WHISTLE</span>TIP OFF!! FIRST TO ${WIN_TARGET} WINS!`;
       }
     } else {
       this.startMatch();
@@ -1147,6 +1251,7 @@ class BasketBotsGame {
 
     this.state = "playing";
     this.arena.setExteriorVisible(false);
+    if (this.powerFx) this.powerFx.hide();
     this.score.blue = 0;
     this.score.orange = 0;
     this.gameClock = GAME_DURATION;
@@ -1177,7 +1282,7 @@ class BasketBotsGame {
     this._updateScoreHud();
     this._updateHypeHud();
     this.arena.setCrowdState("idle");
-    this._showCallout(`🏀 TIP-OFF! FIRST TO ${WIN_TARGET}!`, "#38bdf8");
+    this._showCallout(` TIP-OFF! FIRST TO ${WIN_TARGET}!`, "#38bdf8");
   }
 
   _resetCourtPositions(possessionTeam) {
@@ -1245,13 +1350,13 @@ class BasketBotsGame {
     this.elHypeFill.style.width = pct + "%";
     this.elActiveName.textContent = this.humanBot.name;
     const spec = this.humanBot.special;
-    this.elSpecialLbl.textContent = pct >= 100 ? `${spec.icon} ${spec.name} READY!` : `${spec.icon} ${pct}%`;
+    this.elSpecialLbl.textContent = pct >= 100 ? `${spec.name} READY!` : `${pct}%`;
     this.elHypeWrap.classList.toggle("bb-hype-ready", pct >= 100);
     if (this.btnSpecial) {
       this.btnSpecial.classList.toggle("ready", pct >= 100);
       const ico = this.btnSpecial.querySelector(".bb-act-ico");
       const lbl = this.btnSpecial.querySelector(".bb-act-lbl");
-      if (ico) ico.textContent = spec.icon || "⚡";
+      if (ico) ico.innerHTML = iconForPower(spec.id);
       if (lbl) lbl.textContent = "POWER";
       const scarf = "#" + (this.humanBot.scarfHex >>> 0).toString(16).padStart(6, "0");
       this.btnSpecial.style.setProperty("--power-color", scarf);
@@ -1363,7 +1468,7 @@ class BasketBotsGame {
         this.ball.launchPass(hb, target);
         this._setHumanBot(target);
         this._addHype(8);
-        this._showCallout(`PASS → ${target.name}`, "#38bdf8");
+        this._showCallout(`PASS > ${target.name}`, "#38bdf8");
       }
     } else if (this.ball.holder && this.ball.holder.team === "blue" && this.ball.holder !== hb) {
       this.handleCallForPass();
@@ -1397,7 +1502,7 @@ class BasketBotsGame {
     const teammateHasBall = holder && holder.team === "blue" && holder !== this.humanBot;
     const ico = this.btnPass.querySelector(".bb-act-ico");
     const lbl = this.btnPass.querySelector(".bb-act-lbl");
-    if (ico) ico.textContent = teammateHasBall ? "📣" : "✋";
+    if (ico) ico.innerHTML = teammateHasBall ? iconSvg("call") : iconSvg("pass");
     if (lbl) lbl.textContent = teammateHasBall ? "CALL" : "PASS";
     this.btnPass.setAttribute("aria-label", teammateHasBall ? "CALL" : "PASS");
   }
@@ -1422,7 +1527,7 @@ class BasketBotsGame {
     if (this.ball.holder === hb) {
       this.ai.triggerManualScreen();
       this.sound.playCallForPass();
-      this._showCallout("🧱 SCREEN CALLED!", "#38bdf8");
+      this._showCallout(" SCREEN CALLED!", "#38bdf8");
       return;
     }
     const blues = this.bots.filter((b) => b.team === "blue");
@@ -1434,7 +1539,7 @@ class BasketBotsGame {
     const next = blues[0] === hb && blues[1] ? blues[1] : blues[0];
     if (next) {
       this._setHumanBot(next);
-      this._showCallout(`SWITCH → ${next.name}`, "#facc15");
+      this._showCallout(`SWITCH > ${next.name}`, "#facc15");
     }
   }
 
@@ -1452,7 +1557,7 @@ class BasketBotsGame {
       this.ball.vel.y = 4.2;
       this.ball.isShotInFlight = false;
       this.arena.spawnHitSparks(this.ball.pos.x, this.ball.pos.y, this.ball.pos.z, 0x38bdf8, 12);
-      this._showCallout("✋ REJECTED!!", "#38bdf8");
+      this._showCallout(" REJECTED!!", "#38bdf8");
       this._addHype(16);
     }
   }
@@ -1492,11 +1597,11 @@ class BasketBotsGame {
     });
 
     this.elChargeWrap.classList.remove("hidden");
-    this.elChargeLabel.textContent = isDunk ? "🔥 DUNK" : "SHOT";
+    this.elChargeLabel.textContent = isDunk ? " DUNK" : "SHOT";
 
     if (isDunk) {
       this.ball.setFire(2.4);
-      this._showCallout("🔥 FIRE DUNK CHARGE!", "#ff7b00");
+      this._showCallout(" FIRE DUNK CHARGE!", "#ff7b00");
       this.speedLineTimer = 0.85;
     }
   }
@@ -1543,7 +1648,7 @@ class BasketBotsGame {
       hb.onGround = false;
       this.camShake = 0.85;
       this._addHype(26);
-      this._showCallout("🔥 FIRE DUNK SLAM!!", "#ff7b00");
+      this._showCallout(" FIRE DUNK SLAM!!", "#ff7b00");
       this.speedLineTimer = 0.6;
     } else {
       hb.animMode = "shoot";
@@ -1562,7 +1667,7 @@ class BasketBotsGame {
         if (b !== hb) b.triggerShock(this.ball.pos, 0.9);
       });
       if (inGreen) this._addHype(18);
-      this._showCallout(inGreen ? "🎯 GREEN RELEASE!" : "JUMP SHOT!", inGreen ? "#4ade80" : "#38bdf8");
+      this._showCallout(inGreen ? " GREEN RELEASE!" : "JUMP SHOT!", inGreen ? "#4ade80" : "#38bdf8");
     }
   }
 
@@ -1657,7 +1762,7 @@ class BasketBotsGame {
       this.speedLineTimer = 0.75;
       const abPool = NIM_CONTENT?.ankleBreakerCallouts || ["ANKLE BREAKER!"];
       const abText = abPool[Math.floor(Math.random() * abPool.length)];
-      this._showCallout("💥 " + abText, "#facc15");
+      this._showCallout(" " + abText, "#facc15");
     } else {
       this._showCallout(labels[idx], "#a855f7");
     }
@@ -1676,7 +1781,7 @@ class BasketBotsGame {
     holder.stunTimer = 0.38;
     this.sound.playSlap();
     this.arena.spawnHitSparks(this.ball.pos.x, 1.0, this.ball.pos.z, 0xfacc15, 12);
-    this._showCallout("✋ STRIPPED! LOOSE BALL!", "#facc15");
+    this._showCallout("STRIPPED! LOOSE BALL!", "#facc15");
   }
 
   handleSteal() {
@@ -1705,12 +1810,13 @@ class BasketBotsGame {
     this.hype = 0;
     this._updateHypeHud();
     hb.triggerSpecialVisual(4.8);
+    if (this.powerFx) this.powerFx.show(spec.id, hb, false);
     this.sound.playSpecialActivate();
     this.camShake = 0.45;
     this.speedLineTimer = 0.85;
     this.ball.triggerShockwave(hb.pos, spec.color || 0xfacc15);
     this.arena.spawnHitSparks(hb.pos.x, 1.2, hb.pos.z, spec.color || 0xfacc15, 18);
-    this._showCallout(`${spec.icon} ${spec.name}!!`, "#facc15");
+    this._showCallout(`${spec.name}!!`, "#facc15");
 
     const id = spec.id;
     if (id === "lightning_dash" || id === "inferno_cross") {
@@ -1738,7 +1844,7 @@ class BasketBotsGame {
       if (this.ball.holder && this.ball.holder.team !== hb.team) {
         this.ball.holder.stunTimer = 0.55;
         this.ball.holder = hb;
-        this._showCallout(`${spec.icon} MAGNETIC STEAL!`, "#ef4444");
+        this._showCallout("MAGNETIC STEAL!", "#ef4444");
       } else {
         hb.vel.x += Math.sin(hb.yaw) * 10;
         hb.vel.z += Math.cos(hb.yaw) * 10;
@@ -1810,6 +1916,7 @@ class BasketBotsGame {
       this._updateWinCutscene(realDt);
     }
 
+    if (this.powerFx && this.state !== "charselect") this.powerFx.update(realDt);
     this.arena.update(realDt);
     this.renderer.render(this.scene, this.camera);
   }
@@ -1819,7 +1926,20 @@ class BasketBotsGame {
   _updateMenu(dt) {
     this.menuTime += dt;
     this.heroBot.yaw = 0.22 + Math.sin(this.menuTime * 0.7) * 0.16;
-    this.heroBot.poseMenuSpin(this.menuTime);
+    if (this.state === "charselect") {
+      const cfg = this._getSelectedPlayerConfig();
+      const key = (cfg && cfg.key) || "blue_bolt";
+      if (this.previewSpin > 0) {
+        this.previewSpin = Math.max(0, this.previewSpin - dt * 3.6);
+        this.heroBot.yaw += Math.sin(this.previewSpin * Math.PI) * 0.42;
+      }
+      this.heroBot.posePersonality(this.menuTime, key);
+      if (this.powerFx && !this.powerFx.active) this._showPreviewPower();
+      if (this.powerFx) this.powerFx.update(dt);
+    } else {
+      this.heroBot.poseMenuSpin(this.menuTime);
+      if (this.powerFx && this.powerFx.preview) this.powerFx.hide();
+    }
 
     const hand = this.heroBot.getRightHandWorldPos();
     // Place ball cleanly ON TOP/OUTSIDE of the outstretched white orb hand — far clear of the head!
@@ -1830,8 +1950,8 @@ class BasketBotsGame {
     this.ball._updateShadowTrailAndFire(dt);
 
     if (this.state === "charselect") {
-      this.camera.position.lerp(new THREE.Vector3(1.55, 1.55, 4.1), Math.min(1, dt * 6));
-      this.camLookAt.lerp(new THREE.Vector3(1.15, 1.25, 0), Math.min(1, dt * 6));
+      this.camera.position.lerp(new THREE.Vector3(1.35, 2.15, 6.4), Math.min(1, dt * 6));
+      this.camLookAt.lerp(new THREE.Vector3(0.85, 1.55, 0), Math.min(1, dt * 6));
     } else {
       this.camera.position.lerp(new THREE.Vector3(0.35, 1.55, 4.6), Math.min(1, dt * 6));
       this.camLookAt.lerp(new THREE.Vector3(0.2, 1.28, 0), Math.min(1, dt * 6));
@@ -2018,7 +2138,7 @@ class BasketBotsGame {
           this.ball.isShotInFlight = false;
           this.sound.playBlockSwat();
           this.arena.spawnHitSparks(this.ball.pos.x, this.ball.pos.y, this.ball.pos.z, 0xfacc15, 10);
-          this._showCallout("✋ BLOCKED!!", "#facc15");
+          this._showCallout(" BLOCKED!!", "#facc15");
           break;
         }
 
@@ -2179,7 +2299,7 @@ class BasketBotsGame {
     this.scoredPauseTimer = isFireDunk ? 2.2 : 1.75;
     this.nextInboundTeam = scoringTeam === "blue" ? "orange" : "blue";
 
-    const label = isFireDunk ? "🔥 SWOOSH!" : "SWOOSH!";
+    const label = isFireDunk ? " SWOOSH!" : "SWOOSH!";
     const col = isFireDunk ? "#ff7b00" : "#facc15";
     this._showCallout(label, col);
   }
@@ -2196,7 +2316,7 @@ class BasketBotsGame {
     const teamName = TEAM_NAMES[winnerTeam];
     const wChants = NIM_CONTENT?.winChants || ["WE WON!!"];
     const wChant = wChants[Math.floor(Math.random() * wChants.length)];
-    this.elWinBanner.textContent = winnerTeam === "blue" ? "🏆 WE WON!!" : `🏆 ${teamName} WIN!`;
+    this.elWinBanner.textContent = winnerTeam === "blue" ? " WE WON!!" : ` ${teamName} WIN!`;
     this.elWinSub.textContent = `${wChant} • COMETS ${this.score.blue} — ${this.score.orange} STRIKERS`;
     this.elWinSub.textContent = `COBALT COMETS ${this.score.blue} — ${this.score.orange} SOLAR STRIKERS`;
 
@@ -2232,7 +2352,7 @@ class BasketBotsGame {
     this.elGameOver.classList.remove("hidden");
 
     const title = this.score.blue > this.score.orange
-      ? "🏆 COBALT COMETS WIN!"
+      ? " COBALT COMETS WIN!"
       : (this.score.orange > this.score.blue ? "SOLAR STRIKERS WIN!" : "TIE GAME!");
     this.elWinnerTitle.textContent = title;
     this.elFinalScore.textContent = `COBALT COMETS ${this.score.blue} — ${this.score.orange} SOLAR STRIKERS`;

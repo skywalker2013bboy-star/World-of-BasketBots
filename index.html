@@ -1079,6 +1079,23 @@
     }
     .bb-cs-footer { margin-top: auto; }
 
+
+    .bb-wheel-wrap { display: flex; align-items: center; gap: 8px; min-height: 132px; }
+    .bb-wheel-btn {
+      flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.8); background: rgba(15,23,42,0.55);
+      color: white; font-size: 26px; line-height: 1; cursor: pointer;
+    }
+    .bb-roster-wheel {
+      position: relative; flex: 1; height: 132px; overflow: hidden;
+    }
+    .bb-roster-wheel .bb-roster-card {
+      position: absolute; left: 50%; top: 50%; width: 104px;
+      transition: transform 0.38s cubic-bezier(.2,.8,.2,1), opacity 0.3s ease, border-color 0.2s;
+    }
+    .bb-act-ico svg, .bb-roster-swatch svg, .bb-buff-icon svg { width: 26px; height: 26px; display: block; }
+    .bb-roster-wheel .bb-roster-name { font-size: 11px; font-weight: 800; letter-spacing: 0.02em; line-height: 1.1; text-align: center; }
+
   </style>
 <style id="gs-madeby-splash-style">
 #gs-madeby-splash{position:fixed;inset:0;z-index:2147483647;background:#000;display:flex;align-items:center;justify-content:center;opacity:1}
@@ -1151,7 +1168,11 @@ setTimeout(done,20000);
         </div>
 
         <div id="bb-roster-view">
-          <div id="bb-roster-grid" class="bb-roster-grid"></div>
+          <div class="bb-wheel-wrap">
+            <button id="bb-wheel-left" class="bb-wheel-btn" type="button" aria-label="Previous BasketBot">&#8249;</button>
+            <div id="bb-roster-grid" class="bb-roster-wheel"></div>
+            <button id="bb-wheel-right" class="bb-wheel-btn" type="button" aria-label="Next BasketBot">&#8250;</button>
+          </div>
         </div>
 
         <div id="bb-custom-view" class="bb-custom-form hidden">
@@ -1180,7 +1201,7 @@ setTimeout(done,20000);
         <div class="bb-info-card">
           <div class="bb-info-top">
             <div id="bb-info-name" class="bb-info-name">BLUE BOLT (PG)</div>
-            <div id="bb-info-special" class="bb-info-special">⚡ LIGHTNING DASH</div>
+            <div id="bb-info-special" class="bb-info-special">LIGHTNING DASH</div>
           </div>
           <div id="bb-info-desc" class="bb-info-desc">Electric cyan turbo burst + ankle-breaker aura</div>
           <div class="bb-stats-row">
@@ -1205,7 +1226,7 @@ setTimeout(done,20000);
 
         <div class="bb-cs-footer">
           <button id="bb-cs-back" class="bb-back-btn" type="button">BACK</button>
-          <button id="bb-tipoff-btn" class="bb-tipoff-btn" type="button">TIP OFF (5V5) →</button>
+          <button id="bb-tipoff-btn" class="bb-tipoff-btn" type="button">TIP OFF (5V5) ></button>
         </div>
       </div>
     </div>
@@ -1216,7 +1237,7 @@ setTimeout(done,20000);
         <div class="bb-vs-badge">
           <span class="bb-vs-blue">COBALT COMETS</span> vs <span class="bb-vs-orange">SOLAR STRIKERS</span>
         </div>
-        <button id="bb-skip-cutscene-btn" type="button">SKIP ⏭</button>
+        <button id="bb-skip-cutscene-btn" type="button">SKIP</button>
       </div>
       <div id="bb-intro-banner">
         <span class="bb-dialogue-speaker">BASKETBOTS ARENA</span>
@@ -1226,7 +1247,7 @@ setTimeout(done,20000);
 
     <!-- ITEM 6: WIN CELEBRATION CUTSCENE OVERLAY -->
     <div id="bb-win-cutscene" class="hidden">
-      <div id="bb-win-banner" class="bb-win-banner">🏆 WE WON!!</div>
+      <div id="bb-win-banner" class="bb-win-banner">WE WON!!</div>
       <div id="bb-win-sub" class="bb-win-sub">COBALT COMETS 21 — 14 SOLAR STRIKERS</div>
     </div>
 
@@ -1256,13 +1277,13 @@ setTimeout(done,20000);
       <!-- ITEM 17: COMPACT DOCKED IN-GAME CLICKABLE POWER BUFF DIAGRAM (NO FULL-SCREEN OVERLAY!) -->
       <div id="bb-buff-diagram" class="hidden" hidden>
         <div id="bb-buff-strip" class="bb-buff-strip"></div>
-        <div id="bb-buff-desc">⚡ LIGHTNING DASH: Electric cyan turbo burst and ankle-breaker aura.</div>
+        <div id="bb-buff-desc">LIGHTNING DASH: Electric cyan turbo burst and ankle-breaker aura.</div>
       </div>
 
       <div id="bb-hype-wrap" class="bb-hype-wrap">
         <div class="bb-hype-top">
           <span id="bb-active-name">BLUE BOLT</span>
-          <span id="bb-special-lbl">⚡ 0%</span>
+          <span id="bb-special-lbl">0%</span>
         </div>
         <div class="bb-hype-bar"><div id="bb-hype-fill"></div></div>
       </div>

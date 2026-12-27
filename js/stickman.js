@@ -27,62 +27,62 @@ export const ROSTER_BOTS = [
     key: "blue_bolt", team: "blue", name: "BLUE BOLT", role: "PG",
     scarf: 0x1d9bf0, scarfCss: "#1d9bf0", accent: 0xf9fafb, headStyle: "classic",
     stats: { speed: 96, shot: 85, dunk: 78, def: 82 },
-    special: { id: "lightning_dash", icon: "⚡", name: "LIGHTNING DASH", desc: "Electric cyan turbo burst + ankle-breaker aura", color: 0x38bdf8 }
+    special: { id: "lightning_dash", icon: "", name: "LIGHTNING DASH", desc: "Electric cyan turbo burst + ankle-breaker aura", color: 0x38bdf8 }
   },
   {
     key: "cyan_pulse", team: "blue", name: "CYAN PULSE", role: "SG",
     scarf: 0x06b6d4, scarfCss: "#06b6d4", accent: 0x67e8f9, headStyle: "visor",
     stats: { speed: 85, shot: 97, dunk: 75, def: 81 },
-    special: { id: "zero_g_sniper", icon: "🎯", name: "ZERO-G SNIPER", desc: "Widened green sweet-spot + plasma 3PT arc", color: 0x22d3ee }
+    special: { id: "zero_g_sniper", icon: "", name: "ZERO-G SNIPER", desc: "Widened green sweet-spot + plasma 3PT arc", color: 0x22d3ee }
   },
   {
     key: "cobalt_sky", team: "blue", name: "COBALT SKY", role: "SF",
     scarf: 0x3b82f6, scarfCss: "#3b82f6", accent: 0x93c5fd, headStyle: "headband",
     stats: { speed: 90, shot: 82, dunk: 97, def: 85 },
-    special: { id: "meteor_dunk", icon: "☄️", name: "METEOR DUNK", desc: "Super-leap from deep straight into a fire slam!", color: 0x60a5fa }
+    special: { id: "meteor_dunk", icon: "", name: "METEOR DUNK", desc: "Super-leap from deep straight into a fire slam!", color: 0x60a5fa }
   },
   {
     key: "indigo_phantom", team: "blue", name: "INDIGO PHANTOM", role: "PF",
     scarf: 0x6366f1, scarfCss: "#6366f1", accent: 0xc4b5fd, headStyle: "stars",
     stats: { speed: 87, shot: 81, dunk: 89, def: 95 },
-    special: { id: "blink_spin", icon: "🌀", name: "BLINK SPIN", desc: "Phase-spin past defenders or magnetic ball-rip", color: 0x818cf8 }
+    special: { id: "blink_spin", icon: "", name: "BLINK SPIN", desc: "Phase-spin past defenders or magnetic ball-rip", color: 0x818cf8 }
   },
   {
     key: "gold_titan", team: "blue", name: "GOLD TITAN", role: "C",
     scarf: 0xeab308, scarfCss: "#eab308", accent: 0xfef08a, headStyle: "headband",
     stats: { speed: 78, shot: 77, dunk: 96, def: 97 },
-    special: { id: "shockwave_slam", icon: "💥", name: "SHOCKWAVE SLAM", desc: "Golden shockwave knocks back defenders + rim power", color: 0xfacc15 }
+    special: { id: "shockwave_slam", icon: "", name: "SHOCKWAVE SLAM", desc: "Golden shockwave knocks back defenders + rim power", color: 0xfacc15 }
   },
   // SOLAR STRIKERS (ORANGE SQUAD 5..9)
   {
     key: "blaze_runner", team: "orange", name: "BLAZE RUNNER", role: "PG",
     scarf: 0xf97316, scarfCss: "#f97316", accent: 0xfdba74, headStyle: "headband",
     stats: { speed: 95, shot: 86, dunk: 81, def: 81 },
-    special: { id: "inferno_cross", icon: "🔥", name: "INFERNO CROSS", desc: "Blazing double-crossover stumbles all defenders", color: 0xf97316 }
+    special: { id: "inferno_cross", icon: "", name: "INFERNO CROSS", desc: "Blazing double-crossover stumbles all defenders", color: 0xf97316 }
   },
   {
     key: "crimson_viper", team: "orange", name: "CRIMSON VIPER", role: "SG",
     scarf: 0xef4444, scarfCss: "#ef4444", accent: 0xfca5a5, headStyle: "visor",
     stats: { speed: 91, shot: 89, dunk: 83, def: 94 },
-    special: { id: "venom_steal", icon: "🧲", name: "VENOM STEAL", desc: "Wide-arc lunge strip + turbo breakaway burst", color: 0xef4444 }
+    special: { id: "venom_steal", icon: "", name: "VENOM STEAL", desc: "Wide-arc lunge strip + turbo breakaway burst", color: 0xef4444 }
   },
   {
     key: "emerald_hawk", team: "orange", name: "EMERALD HAWK", role: "SF",
     scarf: 0x10b981, scarfCss: "#10b981", accent: 0x6ee7b7, headStyle: "stars",
     stats: { speed: 89, shot: 84, dunk: 95, def: 89 },
-    special: { id: "skyline_leap", icon: "🚀", name: "SKYLINE LEAP", desc: "Gravity-defying super leap for dunks & blocks", color: 0x10b981 }
+    special: { id: "skyline_leap", icon: "", name: "SKYLINE LEAP", desc: "Gravity-defying super leap for dunks & blocks", color: 0x10b981 }
   },
   {
     key: "rose_nova", team: "orange", name: "ROSE NOVA", role: "PF",
     scarf: 0xf43f5e, scarfCss: "#f43f5e", accent: 0xfda4af, headStyle: "visor",
     stats: { speed: 86, shot: 96, dunk: 83, def: 84 },
-    special: { id: "starburst_fade", icon: "⭐", name: "STARBURST FADE", desc: "Unblockable high-arc fadeaway with hot hand", color: 0xf43f5e }
+    special: { id: "starburst_fade", icon: "", name: "STARBURST FADE", desc: "Unblockable high-arc fadeaway with hot hand", color: 0xf43f5e }
   },
   {
     key: "violet_apex", team: "orange", name: "VIOLET APEX", role: "C",
     scarf: 0xa855f7, scarfCss: "#a855f7", accent: 0xd8b4fe, headStyle: "classic",
     stats: { speed: 80, shot: 80, dunk: 94, def: 96 },
-    special: { id: "gravity_well", icon: "🪐", name: "GRAVITY WELL", desc: "Magnetic rebound pull + defender pushback", color: 0xa855f7 }
+    special: { id: "gravity_well", icon: "", name: "GRAVITY WELL", desc: "Magnetic rebound pull + defender pushback", color: 0xa855f7 }
   },
 ];
 
@@ -199,7 +199,7 @@ function getPassTargetTexture() {
   ctx.font = "900 32px system-ui, Segoe UI, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("▼ PASS", 128, 42);
+  ctx.fillText(" PASS", 128, 42);
   _passTargetTex = new THREE.CanvasTexture(c);
   _passTargetTex.colorSpace = THREE.SRGBColorSpace;
   return _passTargetTex;
@@ -230,7 +230,7 @@ function makeNameTagTexture(name, team, isHuman) {
   ctx.roundRect(19, 17, 322, 54, 27);
   ctx.stroke();
 
-  const tag = isHuman ? "★ YOU ▼ " + name : name + (team === "blue" ? " • BLUE" : " • OPP");
+  const tag = isHuman ? "YOU  " + name : name + (team === "blue" ? " - BLUE" : " - OPP");
   ctx.fillStyle = ink;
   ctx.font = "900 26px system-ui, Segoe UI, sans-serif";
   ctx.textAlign = "center";
@@ -337,7 +337,9 @@ export class StickmanBot {
     this.hips = this.model.getObjectByName("Hips");
     this.torso = this.model.getObjectByName("Torso");
     this.head = this.model.getObjectByName("Head");
-    this.scarf = this.model.getObjectByName("ScarfGroup");
+    this.scarf = this.model.getObjectByName("ScarfGroup") || this.model.getObjectByName("Scarf") || this.model.getObjectByName("ScarfTail");
+    this.eyeSlit = this.model.getObjectByName("EyeSlit");
+    this._buildFlowingScarf();
     this.leftArm = this.model.getObjectByName("LeftArm");
     this.rightArm = this.model.getObjectByName("RightArm");
     this.leftLeg = this.model.getObjectByName("LeftLeg");
@@ -539,6 +541,36 @@ export class StickmanBot {
     this.rightKnee = buildLeg(this.rightLeg).knee;
   }
 
+  _buildFlowingScarf() {
+    if (this.scarfFlow) return;
+    const anchor = this.scarf || this.torso;
+    if (!anchor) return;
+    this.scarfFlow = new THREE.Group();
+    this.scarfSegs = [];
+    const mat = new THREE.MeshToonMaterial({ color: this.scarfHex });
+    let parent = this.scarfFlow;
+    for (let i = 0; i < 4; i++) {
+      const seg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.32), mat);
+      seg.position.set(0, 0, -0.18);
+      const pivot = new THREE.Group();
+      pivot.add(seg);
+      if (i > 0) pivot.position.z = -0.28;
+      parent.add(pivot);
+      this.scarfSegs.push(pivot);
+      parent = pivot;
+    }
+    this.scarfFlow.position.set(0.06, 0.05, -0.12);
+    anchor.add(this.scarfFlow);
+  }
+
+  _animateFlowingScarf(time, amp = 0.22) {
+    if (!this.scarfSegs) return;
+    this.scarfSegs.forEach((seg, i) => {
+      seg.rotation.x = Math.sin(time * 4.2 - i * 0.7) * amp;
+      seg.rotation.y = Math.cos(time * 3.1 - i * 0.55) * amp * 0.7;
+    });
+  }
+
   _buildHeadAccessory(style) {
     while (this.headAccessoryGroup.children.length) {
       this.headAccessoryGroup.remove(this.headAccessoryGroup.children[0]);
@@ -671,6 +703,160 @@ export class StickmanBot {
 
   // Item 14: Dedicated Menu Hero Pose — Right arm cleanly extended OUT to the side/front
   // spinning the 3D basketball on the white orb hand, completely clear of the head!
+
+  posePersonality(time, key) {
+    this.group.position.set(this.pos.x, this.y, this.pos.z);
+    this.group.rotation.set(0, this.yaw, 0);
+    if (!this.hips) return;
+    const bob = Math.sin(time * 3.2) * 0.035;
+    const set = (obj, x, y, z) => { if (obj) obj.rotation.set(x, y, z); };
+    this.hips.position.y = this.baseHipsY + bob;
+    set(this.torso, 0.05, 0, 0);
+    set(this.head, 0, 0, 0);
+    set(this.leftLeg, 0, 0, 0.08);
+    set(this.rightLeg, 0, 0, -0.08);
+    set(this.leftKnee, 0.15, 0, 0);
+    set(this.rightKnee, 0.15, 0, 0);
+    set(this.leftArm, 0.1, 0, -0.25);
+    set(this.rightArm, 0.1, 0, 0.25);
+    set(this.leftElbow, -0.3, 0, 0);
+    set(this.rightElbow, -0.3, 0, 0);
+    this.group.rotation.z = 0;
+    this.y = 0;
+
+    if (key === "blue_bolt") {
+      this.hips.position.y = this.baseHipsY - 0.28 + bob;
+      set(this.torso, 0.55, 0.1, 0);
+      set(this.head, -0.25, 0.15, -0.08);
+      set(this.leftLeg, -0.7, 0, 0.25);
+      set(this.rightLeg, 0.55, 0, -0.2);
+      set(this.leftKnee, 1.15, 0, 0);
+      set(this.rightKnee, 0.85, 0, 0);
+      set(this.leftArm, -0.9, 0, -0.7);
+      set(this.rightArm, 0.7, 0, 0.85);
+      set(this.leftElbow, -1.1, 0, 0);
+      set(this.rightElbow, -0.9, 0, 0);
+    } else if (key === "cyan_pulse") {
+      this.y = 0.55 + Math.sin(time * 2.4) * 0.06;
+      this.hips.position.y = this.baseHipsY;
+      set(this.torso, -0.15, 0, 0);
+      set(this.head, -0.35, 0, 0);
+      set(this.rightArm, -2.5, 0, 0.35);
+      set(this.leftArm, -2.2, 0, -0.25);
+      set(this.rightElbow, -0.35, 0, 0);
+      set(this.leftElbow, -0.2, 0, 0);
+      set(this.leftLeg, 0.35, 0, 0.1);
+      set(this.rightLeg, -0.25, 0, -0.1);
+      set(this.leftKnee, 0.7, 0, 0);
+      set(this.rightKnee, 0.45, 0, 0);
+    } else if (key === "cobalt_sky") {
+      this.y = 0.85 + Math.sin(time * 2.2) * 0.08;
+      set(this.torso, -0.2, 0.2, 0);
+      set(this.rightArm, -2.8, 0.2, 0.4);
+      set(this.leftArm, -1.4, 0, -0.8);
+      set(this.rightElbow, -0.2, 0, 0);
+      set(this.leftLeg, -0.6, 0, 0.2);
+      set(this.rightLeg, 0.8, 0, -0.15);
+      set(this.leftKnee, 1.2, 0, 0);
+      set(this.rightKnee, 0.3, 0, 0);
+      set(this.head, -0.2, 0, 0);
+    } else if (key === "indigo_phantom") {
+      this.y = 0.42 + Math.sin(time * 1.8) * 0.08;
+      this.group.rotation.z = 0.18;
+      set(this.torso, 0, 0.3, 0.1);
+      set(this.head, 0.05, -0.25, 0.12);
+      set(this.leftArm, -0.2, 0.8, -1.15);
+      set(this.rightArm, -0.2, -0.8, 1.15);
+      set(this.leftElbow, -1.5, 0, 0);
+      set(this.rightElbow, -1.5, 0, 0);
+      set(this.leftLeg, 0.2, 0, 0.15);
+      set(this.rightLeg, -0.15, 0, -0.1);
+    } else if (key === "gold_titan") {
+      this.hips.position.y = this.baseHipsY - 0.12;
+      set(this.leftLeg, 0.1, 0, 0.55);
+      set(this.rightLeg, 0.1, 0, -0.55);
+      set(this.leftKnee, 0.45, 0, 0);
+      set(this.rightKnee, 0.45, 0, 0);
+      set(this.leftArm, -0.4, 0, -1.7);
+      set(this.rightArm, -0.4, 0, 1.7);
+      set(this.leftElbow, -1.7, 0, 0);
+      set(this.rightElbow, -1.7, 0, 0);
+      set(this.torso, -0.08, 0, 0);
+      set(this.head, 0.05, 0, 0);
+    } else if (key === "blaze_runner") {
+      this.hips.position.y = this.baseHipsY - 0.22 + bob;
+      this.group.rotation.z = -0.16;
+      set(this.torso, 0.42, -0.35, -0.12);
+      set(this.head, -0.1, 0.3, 0);
+      set(this.rightArm, 0.9, 0, 0.4);
+      set(this.leftArm, 0.4, 0, -0.9);
+      set(this.rightElbow, -0.6, 0, 0);
+      set(this.leftLeg, -0.45, 0, 0.2);
+      set(this.rightLeg, 0.5, 0, -0.25);
+      set(this.leftKnee, 0.9, 0, 0);
+      set(this.rightKnee, 0.7, 0, 0);
+    } else if (key === "crimson_viper") {
+      this.y = 0.35;
+      set(this.rightArm, -2.9, 0, 0.15);
+      set(this.leftArm, 0.3, 0, -0.7);
+      set(this.rightElbow, -0.15, 0, 0);
+      set(this.torso, -0.12, 0, 0.08);
+      set(this.head, -0.4, 0, 0);
+      set(this.leftLeg, 0.2, 0, 0.12);
+      set(this.rightLeg, -0.55, 0, -0.1);
+      set(this.rightKnee, 0.8, 0, 0);
+    } else if (key === "emerald_hawk") {
+      set(this.leftArm, -0.15, 0, -1.85);
+      set(this.rightArm, -0.15, 0, 1.85);
+      set(this.leftElbow, -0.15, 0, 0);
+      set(this.rightElbow, -0.15, 0, 0);
+      set(this.leftLeg, 0.05, 0, 0.42);
+      set(this.rightLeg, 0.05, 0, -0.42);
+      set(this.torso, 0.08, 0, 0);
+      set(this.head, -0.08, 0, 0);
+      this.hips.position.y = this.baseHipsY - 0.08;
+    } else if (key === "rose_nova") {
+      this.group.rotation.z = 0.14;
+      set(this.torso, 0.05, -0.25, 0.16);
+      set(this.head, 0, 0.2, -0.1);
+      set(this.rightArm, -0.15, 0, 1.55);
+      set(this.rightElbow, -0.2, 0, 0.1);
+      set(this.leftArm, 0.25, 0, -0.45);
+      set(this.leftElbow, -0.9, 0, 0);
+      set(this.leftLeg, 0.1, 0, 0.18);
+      set(this.rightLeg, -0.2, 0, -0.28);
+    } else if (key === "violet_apex") {
+      this.y = 0.7 + Math.sin(time * 1.6) * 0.1;
+      set(this.leftLeg, -0.9, 0, 0.7);
+      set(this.rightLeg, -0.9, 0, -0.7);
+      set(this.leftKnee, 1.6, 0, 0);
+      set(this.rightKnee, 1.6, 0, 0);
+      set(this.leftArm, 0.2, 0, -0.9);
+      set(this.rightArm, 0.2, 0, 0.9);
+      set(this.leftElbow, -1.3, 0, 0);
+      set(this.rightElbow, -1.3, 0, 0);
+      set(this.torso, 0.05, 0, 0);
+      set(this.head, 0.12, 0, 0);
+    }
+
+    this.group.position.y = this.y;
+    if (this.scarf) {
+      this.scarf.rotation.x = 0.2 + Math.sin(time * 3.1) * 0.12;
+      this.scarf.rotation.z = Math.cos(time * 2.4) * 0.1;
+    }
+    this._animateFlowingScarf(time, 0.28);
+    if (this.eyeSlit) {
+      const tilt = {
+        blue_bolt: -0.28, cyan_pulse: -0.12, cobalt_sky: 0.18, indigo_phantom: 0.32,
+        gold_titan: -0.06, blaze_runner: 0.22, crimson_viper: -0.34, emerald_hawk: 0.08,
+        rose_nova: 0.26, violet_apex: 0.0,
+      }[key] || 0;
+      this.eyeSlit.rotation.z = tilt;
+      this.eyeSlit.scale.y = (key === "indigo_phantom" || key === "crimson_viper") ? 0.62 : 1;
+    }
+    this.previewPose = key;
+  }
+
   poseMenuSpin(time) {
     this.group.position.set(this.pos.x, this.y, this.pos.z);
     this.group.rotation.set(0, this.yaw, 0);
