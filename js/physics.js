@@ -347,8 +347,11 @@ export class BasketballPhysics {
     const sdt = dt / subSteps;
     for (let s = 0; s < subSteps; s++) {
       this.prevY = this.pos.y;
-      this.vel.y += GRAVITY * sdt;
+      // Exact constant-acceleration step (velocity Verlet). Semi-implicit Euler dropped
+      // the ball early, so aimed shots landed short of the rim and hit the front iron.
       this.pos.addScaledVector(this.vel, sdt);
+      this.pos.y += 0.5 * GRAVITY * sdt * sdt;
+      this.vel.y += GRAVITY * sdt;
 
       // Floor bounce
       if (this.pos.y < BALL_R) {

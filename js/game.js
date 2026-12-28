@@ -868,6 +868,7 @@ class BasketBotsGame {
 
   _bindInputs() {
     window.addEventListener("keydown", (e) => {
+      if (e.repeat && (e.code === "Space" || e.code === "KeyJ")) return;
       if (document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT")) {
         return;
       }
@@ -1033,8 +1034,18 @@ class BasketBotsGame {
         }
       },
       getBotPositions: () => this.bots.map((b) => ({ id: b.id, team: b.team, x: +b.pos.x.toFixed(2), z: +b.pos.z.toFixed(2) })),
-      ensureHumanHasBall: () => {
+      ensureHumanHasBall: (spot = null) => {
         if (this.state !== "playing") this.startMatch();
+        if (spot) {
+          // QA helper: put the human at a known spot with the ball and park the other bots away.
+          this.humanBot.pos.set(spot.x, 0, spot.z);
+          this.humanBot.vel.set(0, 0, 0);
+          for (const b of this.bots) {
+            if (b === this.humanBot) continue;
+            b.pos.set(-19.5, 0, b.team === "blue" ? 11.5 : -11.5);
+            b.vel.set(0, 0, 0);
+          }
+        }
         this.ball.holder = this.humanBot;
         this.ball.isPassInFlight = false;
         this.ball.isShotInFlight = false;
@@ -1698,10 +1709,11 @@ class BasketBotsGame {
 
     const powerShot = this.powerEffectTimer > 0 && ["fire_shot", "zero_g_sniper", "starburst_fade"].includes(this.powerEffectId);
     const greenBonus = this.activeBuff.greenBonus + (hb.specialTimer > 0 && ["zero_g_sniper", "starburst_fade"].includes(hb.special.id) ? 0.16 : 0) + (powerShot ? 0.45 : 0);
-    // Quick taps still launch a real high-arc shot. Never a weak drop.
+    // Quick taps still launch a real high-arc shot, but only a timed green release is perfect.
     const tapped = val < 0.18;
-    const inGreen = powerShot || tapped || (val >= (0.56 - greenBonus) && val <= (0.86 + greenBonus));
-    const quality = inGreen ? 0.99 : Math.max(0.62, 1 - Math.abs(val - 0.72) * 1.15);
+    const inGreen = powerShot || (val >= (0.56 - greenBonus) && val <= (0.86 + greenBonus));
+    let quality = inGreen ? 0.99 : Math.max(0.45, 1 - Math.abs(val - 0.72) * 1.15);
+    if (tapped) quality = 0.92; // a quick tap is a normal shot, not a badly timed one
     const distHoop = Math.hypot(COURT.HOOP_X - hb.pos.x, 0 - hb.pos.z);
     const isThree = distHoop >= COURT.THREE_PT_R;
 
@@ -1724,7 +1736,10 @@ class BasketBotsGame {
       hb.yaw = Math.atan2(COURT.HOOP_X - hb.pos.x, 0 - hb.pos.z);
 
       const rim = this.arena.hoops.right.rimPos;
-      const accuracyError = inGreen ? 0 : (1 - quality) * 0.85;
+      // Distance widens the miss spread: close shots forgive, threes punish loose timing.
+      const rangeScale = isThree ? 2.3 : (distHoop > 4.6 ? 1.45 : 0.85);
+      const tapScale = tapped ? 0.55 : 1.0;
+      const accuracyError = inGreen ? (isThree ? 0.05 : 0.02) : ((1 - quality) * 0.85 * rangeScale + (isThree ? 0.22 : distHoop > 4.6 ? 0.10 : 0.04)) * tapScale;
       this.ball.launchShot(hb, rim, accuracyError, isThree, inGreen, (inGreen || isThree || val > 0.7) ? 0xff6a00 : 0xfb923c);
       if (inGreen || isThree || val > 0.55) this.ball.setFire(1.6);
       this.shotCamTimer = 2.4;

@@ -437,6 +437,34 @@ with sync_playwright() as p:
         phone.screenshot(path=os.path.join(SHOTS, f"12_portrait_custom_{st}.png"))
     portrait_play_buttons = {"roster": roster_play, "custom": custom_play}
 
+    # Human shot make rate on the portrait phone: quick-tap SHOOT releases from wherever the human holds the ball.
+    shot_attempts = 0
+    shot_makes = 0
+    shot_spots = [{"x": 16.5, "z": 1.5}, {"x": 13.5, "z": 0.0}, {"x": 12.0, "z": 3.0}, {"x": 13.0, "z": -3.5}, {"x": 11.0, "z": 0.0}, {"x": 16.5, "z": -1.5}, {"x": 13.5, "z": 1.0}, {"x": 12.0, "z": -3.0}, {"x": 12.5, "z": 6.5}, {"x": 14.0, "z": -2.0}]
+    for _i in range(10):
+        for _w in range(80):
+            st = phone.evaluate("() => window.__BASKETBOTS__.getState().state")
+            if st == "playing":
+                break
+            time.sleep(0.1)
+        phone.evaluate("(spot) => window.__BASKETBOTS__.ensureHumanHasBall(spot)", shot_spots[_i])
+        time.sleep(0.5)
+        before_score = phone.evaluate("() => window.__BASKETBOTS__.getState().score.blue")
+        phone.evaluate("() => window.__BASKETBOTS__.triggerQuickShot()")
+        shot_attempts += 1
+        t0 = time.time()
+        while time.time() - t0 < 9.0:
+            time.sleep(0.15)
+            gs = phone.evaluate("() => { const s = window.__BASKETBOTS__.getState(); return { state: s.state, blue: s.score.blue, holder: s.holder }; }")
+            if gs["blue"] > before_score:
+                shot_makes += 1
+                if shot_makes == 1:
+                    phone.screenshot(path=os.path.join(SHOTS, "13_made_shot.png"))
+                break
+            if gs["state"] == "playing" and gs["holder"] and time.time() - t0 > 2.0:
+                break
+    shot_make_rate = shot_makes / max(1, shot_attempts)
+
     phone.close()
 
     browser.close()
@@ -563,6 +591,8 @@ for _name, _pb in [("roster", portrait_play_buttons["roster"])] + [(f"custom/{k}
     assert _pb["visible"] and _pb["inViewport"] and _pb["hittable"], f"PLAY not within 460x1024 viewport on {_name}: {_pb}"
     assert "PLAY" in _pb["text"], f"Button is not PLAY on {_name}: {_pb}"
 print("PORTRAIT PLAY IN VIEWPORT (roster + custom look/build/power):", json.dumps(portrait_play_buttons))
+assert shot_attempts >= 10 and shot_make_rate >= 0.5, f"Human shot make rate too low: {shot_makes}/{shot_attempts}"
+print(f"HUMAN SHOT MAKE RATE: {shot_makes}/{shot_attempts}")
 print("ALL 23-ITEM QA ASSERTIONS PASSED!")
 
 
