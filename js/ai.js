@@ -1,4 +1,4 @@
-import { COURT } from "./arena.js?v=d70974d-1798460891";
+import { COURT } from "./arena.js?v=gfx-1798461483";
 
 // Strict non-overlapping 5-role anchors scaled for the expanded 44m x 26m court!
 // Pairwise spacing between all 5 roles is 6.5m–16m so teammates NEVER clump.

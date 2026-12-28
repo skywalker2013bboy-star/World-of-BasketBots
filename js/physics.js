@@ -1,5 +1,5 @@
-import * as THREE from "../vendor/three.module.js?v=d70974d-1798460891";
-import { COURT } from "./arena.js?v=d70974d-1798460891";
+import * as THREE from "../vendor/three.module.js?v=gfx-1798461483";
+import { COURT } from "./arena.js?v=gfx-1798461483";
 
 export const BALL_R = 0.145 * 1.68; // ~1.68x larger, still fits the rim
 export const SCORE_R = COURT.RIM_R * 1.6; // forgiving scoring radius

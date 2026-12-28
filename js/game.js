@@ -1,11 +1,11 @@
-import * as THREE from "../vendor/three.module.js?v=d70974d-1798460891";
-import { GLTFLoader } from "../vendor/loaders/GLTFLoader.js?v=d70974d-1798460891";
-import { EffectComposer } from "../vendor/postprocessing/EffectComposer.js?v=d70974d-1798460891";
-import { RenderPass } from "../vendor/postprocessing/RenderPass.js?v=d70974d-1798460891";
-import { UnrealBloomPass } from "../vendor/postprocessing/UnrealBloomPass.js?v=d70974d-1798460891";
-import { OutputPass } from "../vendor/postprocessing/OutputPass.js?v=d70974d-1798460891";
-import { SoundEngine } from "./audio.js?v=d70974d-1798460891";
-import { buildArena, COURT } from "./arena.js?v=d70974d-1798460891";
+import * as THREE from "../vendor/three.module.js?v=gfx-1798461483";
+import { GLTFLoader } from "../vendor/loaders/GLTFLoader.js?v=gfx-1798461483";
+import { EffectComposer } from "../vendor/postprocessing/EffectComposer.js?v=gfx-1798461483";
+import { RenderPass } from "../vendor/postprocessing/RenderPass.js?v=gfx-1798461483";
+import { UnrealBloomPass } from "../vendor/postprocessing/UnrealBloomPass.js?v=gfx-1798461483";
+import { OutputPass } from "../vendor/postprocessing/OutputPass.js?v=gfx-1798461483";
+import { SoundEngine } from "./audio.js?v=gfx-1798461483";
+import { buildArena, COURT } from "./arena.js?v=gfx-1798461483";
 import {
   loadModels,
   StickmanBot,
@@ -19,11 +19,12 @@ import {
   loadCustomBot,
   saveCustomBot,
   POWER_CATALOG,
-} from "./stickman.js?v=d70974d-1798460891";
-import { BasketballPhysics, GRAVITY } from "./physics.js?v=d70974d-1798460891";
-import { BasketballAI } from "./ai.js?v=d70974d-1798460891";
-import { NIM_CONTENT } from "./nim-content.js?v=d70974d-1798460891";
-import { PowerFx } from "./powerfx.js?v=d70974d-1798460891";
+} from "./stickman.js?v=gfx-1798461483";
+import { BasketballPhysics, GRAVITY } from "./physics.js?v=gfx-1798461483";
+import { BasketballAI } from "./ai.js?v=gfx-1798461483";
+import { NIM_CONTENT } from "./nim-content.js?v=gfx-1798461483";
+import { PowerFx } from "./powerfx.js?v=gfx-1798461483";
+import { installGraphics, createGraphicsPipeline } from "./graphics.js?v=gfx-1798461483";
 
 // Item 5 & 8: Longer 5:00 match clock + First to 21 win target!
 const GAME_DURATION = 300;
@@ -922,6 +923,8 @@ class BasketBotsGame {
     const loader = new GLTFLoader();
     this.arena = buildArena(this.scene, loader);
     this.powerFx = new PowerFx(this.scene);
+    if (this.powerFx && this.powerFx.group) this.powerFx.group.userData.bloomRoot = true;
+    try { this.gfx = installGraphics(this.scene, this.arena, this.renderer); } catch (e) { console.warn("graphics install failed", e); this.gfx = null; }
     const { stickmanTemplate, ballTemplate, gradientMap } = await loadModels(loader);
     this._loadPowerProps(loader);
     await this.arena.hoopReady;
@@ -2476,6 +2479,7 @@ class BasketBotsGame {
 
     if (this.powerFx && this.state !== "charselect") this.powerFx.update(realDt);
     this.arena.update(realDt);
+    if (this.gfx) this.gfx.update(realDt);
     this._layoutNameTags();
     if (this.scene) {
       const portrait = window.innerHeight > window.innerWidth * 1.05;
@@ -2493,10 +2497,7 @@ class BasketBotsGame {
         if (!this.composer && !this._composerFailed) {
           try {
             const sz = this.renderer.getSize(new THREE.Vector2());
-            this.composer = new EffectComposer(this.renderer);
-            this.composer.addPass(new RenderPass(this.scene, this.camera));
-            this.composer.addPass(new UnrealBloomPass(sz, 0.22, 0.5, 0.88));
-            this.composer.addPass(new OutputPass());
+            this.composer = createGraphicsPipeline(this.renderer, this.scene, this.camera, (this.gfx && this.gfx.tier) || "high");
           } catch (e) {
             this._composerFailed = true;
             this.composer = null;
