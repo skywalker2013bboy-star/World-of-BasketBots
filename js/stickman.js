@@ -468,6 +468,7 @@ export class StickmanBot {
     this.shockTimer = 0;
     this.shockLookAt = new THREE.Vector3();
     this.specialTimer = 0;
+    this.stamina = 100;
     this.stealCooldown = 0;
     this.callPulseTimer = 0;
     this.hudVisible = true;
@@ -571,11 +572,22 @@ export class StickmanBot {
     });
   }
 
+  _applyCleanFace() {
+    if (!this.eyeSlit) return;
+    // GLB EyeSlit is authored vertical and rotated -90deg about Z to lie horizontal.
+    // Keep that authored horizontal orientation; never overwrite it with a small tilt.
+    this.eyeSlit.rotation.set(0, 0, -Math.PI / 2);
+    this.eyeSlit.scale.set(1, 1, 1);
+    const usesEyeLine = this.headStyle === "classic" || this.headStyle === "headband";
+    this.eyeSlit.visible = usesEyeLine;
+  }
+
   _buildHeadAccessory(style) {
     while (this.headAccessoryGroup.children.length) {
       this.headAccessoryGroup.remove(this.headAccessoryGroup.children[0]);
     }
     this.headStyle = style || "classic";
+    this._applyCleanFace();
     if (style === "visor") {
       const visor = new THREE.Mesh(
         new THREE.BoxGeometry(0.46, 0.11, 0.14),
@@ -741,8 +753,8 @@ export class StickmanBot {
       this.hips.position.y = this.baseHipsY;
       set(this.torso, -0.15, 0, 0);
       set(this.head, -0.35, 0, 0);
-      set(this.rightArm, -2.5, 0, 0.35);
-      set(this.leftArm, -2.2, 0, -0.25);
+      set(this.rightArm, -2.35, 0, 1.15);
+      set(this.leftArm, -2.15, 0, -1.15);
       set(this.rightElbow, -0.35, 0, 0);
       set(this.leftElbow, -0.2, 0, 0);
       set(this.leftLeg, 0.35, 0, 0.1);
@@ -845,15 +857,7 @@ export class StickmanBot {
       this.scarf.rotation.z = Math.cos(time * 2.4) * 0.1;
     }
     this._animateFlowingScarf(time, 0.28);
-    if (this.eyeSlit) {
-      const tilt = {
-        blue_bolt: -0.28, cyan_pulse: -0.12, cobalt_sky: 0.18, indigo_phantom: 0.32,
-        gold_titan: -0.06, blaze_runner: 0.22, crimson_viper: -0.34, emerald_hawk: 0.08,
-        rose_nova: 0.26, violet_apex: 0.0,
-      }[key] || 0;
-      this.eyeSlit.rotation.z = tilt;
-      this.eyeSlit.scale.y = (key === "indigo_phantom" || key === "crimson_viper") ? 0.62 : 1;
-    }
+    this._applyCleanFace();
     this.previewPose = key;
   }
 
@@ -867,11 +871,13 @@ export class StickmanBot {
     this.torso.rotation.set(0.06, -0.18, -0.05);
     this.head.rotation.set(-0.04, 0.22, 0.04);
 
-    // Athletic relaxed wide stance with slight knee bend
-    this.leftLeg.rotation.set(-0.18, 0, 0.14);
-    if (this.leftKnee) this.leftKnee.rotation.set(0.32, 0, 0);
-    this.rightLeg.rotation.set(0.14, 0, -0.14);
-    if (this.rightKnee) this.rightKnee.rotation.set(0.24, 0, 0);
+    // Wide planted stance: feet clearly apart, not crossed.
+    if (this.leftLeg) this.leftLeg.position.x = -0.20;
+    if (this.rightLeg) this.rightLeg.position.x = 0.20;
+    this.leftLeg.rotation.set(-0.04, 0, -0.55);
+    if (this.leftKnee) this.leftKnee.rotation.set(0.18, 0, 0);
+    this.rightLeg.rotation.set(0.04, 0, 0.55);
+    if (this.rightKnee) this.rightKnee.rotation.set(0.18, 0, 0);
 
     // Right arm extended cleanly OUT to the right (+X) and slightly forward (+Z), elbow slightly flexed upward!
     // Hand orb ends up at approx (+0.52, 1.38, +0.26) — far clear of the head!

@@ -212,23 +212,6 @@ function pickNextTrashTalk() {
   return { idx, lines };
 }
 
-function speakText(text) {
-  try {
-    if (typeof window === "undefined" || !window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
-      return false;
-    }
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = 1.08;
-    u.pitch = 1.05;
-    u.volume = 0.85;
-    window.speechSynthesis.speak(u);
-    return true;
-  } catch (_) {
-    return false;
-  }
-}
-
 class BasketBotsGame {
   constructor() {
     this.sound = new SoundEngine();
@@ -239,6 +222,8 @@ class BasketBotsGame {
     this.gameClock = GAME_DURATION;
     this.shotClock = SHOT_CLOCK_MAX;
     this.hype = 0;
+    this.powerEffectTimer = 0;
+    this.powerEffectId = "";
     this.timeScale = 1.0;
     this.targetTimeScale = 1.0;
 
@@ -408,7 +393,6 @@ class BasketBotsGame {
     this._renderActiveBuff();
     if (speak) {
       this.lastSpokenText = this.activeBuff.desc;
-      speakText(this.activeBuff.desc);
     }
   }
 
@@ -421,7 +405,6 @@ class BasketBotsGame {
     this._showCallout(`${this.activeBuff.name} ACTIVE!`, "#facc15");
     if (speak) {
       this.lastSpokenText = this.activeBuff.desc;
-      speakText(this.activeBuff.desc);
     }
   }
 
@@ -946,6 +929,11 @@ class BasketBotsGame {
         ballRotY: this.ball.mesh.rotation.y,
         ballOnFire: this.ball.isOnFire,
         hype: this.hype,
+        stamina: this.humanBot ? Math.round(this.humanBot.stamina ?? 100) : 100,
+        powerEffectTimer: this.powerEffectTimer || 0,
+        powerEffectId: this.powerEffectId || "",
+        powerActivatedCount: this.powerActivatedCount || 0,
+        speechCalls: window.__speechCalls || 0,
         cloudCount: this.arena.getCloudCount(),
         crowdCount: this.arena.getCrowdCount(),
         crowdState: this.arena.getCrowdState(),
@@ -1208,7 +1196,6 @@ class BasketBotsGame {
       this.elIntroBanner.innerHTML = `<span class="bb-dialogue-speaker"> COURTSIDE ANNOUNCERS</span>"${this.introAnnouncerLine}"`;
       if (!this.introAnnouncerSpoken) {
         this.introAnnouncerSpoken = true;
-        speakText(this.introAnnouncerLine);
       }
     } else if (t < 7.8) {
       // BEAT 3: Both 5v5 squads lined up facing each other + Randomized 3-line Trash-Talk Exchange -> TIP OFF!
@@ -1573,7 +1560,7 @@ class BasketBotsGame {
     const distToRightHoop = Math.hypot(COURT.HOOP_X - hb.pos.x, 0 - hb.pos.z);
     const speed = Math.hypot(hb.vel.x, hb.vel.z);
     const isSprinting = this.keys.has("ShiftLeft") || this.keys.has("ShiftRight") || this.padButtons.sprint;
-    const dunkReach = 5.4 + this.activeBuff.dunkBonus + (hb.specialTimer > 0 && ["meteor_dunk", "skyline_leap"].includes(hb.special.id) ? 3.2 : 0);
+    const dunkReach = 5.4 + this.activeBuff.dunkBonus + (hb.specialTimer > 0 && ["meteor_dunk", "skyline_leap"].includes(hb.special.id) ? 3.2 : 0) + (this.powerEffectTimer > 0 && ["meteor_dunk", "skyline_leap", "venom_steal"].includes(this.powerEffectId) ? 4.2 : 0);
     const isDunk = distToRightHoop < dunkReach && (speed > 2.2 || isSprinting || distToRightHoop < 3.4);
 
     this.charge.active = true;
@@ -1631,10 +1618,11 @@ class BasketBotsGame {
       return;
     }
 
-    const greenBonus = this.activeBuff.greenBonus + (hb.specialTimer > 0 && ["zero_g_sniper", "starburst_fade"].includes(hb.special.id) ? 0.16 : 0);
+    const powerShot = this.powerEffectTimer > 0 && ["zero_g_sniper", "starburst_fade"].includes(this.powerEffectId);
+    const greenBonus = this.activeBuff.greenBonus + (hb.specialTimer > 0 && ["zero_g_sniper", "starburst_fade"].includes(hb.special.id) ? 0.16 : 0) + (powerShot ? 0.45 : 0);
     // Quick taps still launch a real high-arc shot. Never a weak drop.
     const tapped = val < 0.18;
-    const inGreen = tapped || (val >= (0.56 - greenBonus) && val <= (0.86 + greenBonus));
+    const inGreen = powerShot || tapped || (val >= (0.56 - greenBonus) && val <= (0.86 + greenBonus));
     const quality = inGreen ? 0.99 : Math.max(0.62, 1 - Math.abs(val - 0.72) * 1.15);
     const distHoop = Math.hypot(COURT.HOOP_X - hb.pos.x, 0 - hb.pos.z);
     const isThree = distHoop >= COURT.THREE_PT_R;
@@ -1680,6 +1668,11 @@ class BasketBotsGame {
       return;
     }
     if (this.comboCooldown > 0) return;
+    if ((hb.stamina ?? 100) < 22) {
+      this._showCallout("LOW STAMINA", "#fb923c");
+      return;
+    }
+    hb.stamina = Math.max(0, (hb.stamina ?? 100) - 18);
     this.comboCooldown = 1.2;
     if (this.btnCombo) {
       this.btnCombo.classList.add("cooling");
@@ -1809,7 +1802,10 @@ class BasketBotsGame {
     const spec = hb.special;
     this.hype = 0;
     this._updateHypeHud();
-    hb.triggerSpecialVisual(4.8);
+    hb.triggerSpecialVisual(5.2);
+    this.powerEffectTimer = 5.2;
+    this.powerEffectId = spec.id;
+    this.powerActivatedCount = (this.powerActivatedCount || 0) + 1;
     if (this.powerFx) this.powerFx.show(spec.id, hb, false);
     this.sound.playSpecialActivate();
     this.camShake = 0.45;
@@ -1990,7 +1986,92 @@ class BasketBotsGame {
     }
   }
 
+  _tickStaminaAndPower(dt) {
+    const hb = this.humanBot;
+    if (hb) {
+      if (this.humanSprinting) hb.stamina = Math.max(0, (hb.stamina ?? 100) - 70 * dt);
+      else hb.stamina = Math.min(100, (hb.stamina ?? 100) + 40 * dt);
+      this.humanSprinting = false;
+    }
+    for (const b of this.bots || []) {
+      if (b === hb) continue;
+      const spd = Math.hypot(b.vel.x, b.vel.z);
+      if (spd > 7.6) b.stamina = Math.max(0, (b.stamina ?? 100) - 18 * dt);
+      else b.stamina = Math.min(100, (b.stamina ?? 100) + 12 * dt);
+      if ((b.stamina ?? 100) < 22 && spd > 6.2) b.vel.multiplyScalar(0.92);
+    }
+    if (this.state === "playing") {
+      this._addHype(22 * dt);
+    }
+    if (this.powerEffectTimer > 0) {
+      this.powerEffectTimer = Math.max(0, this.powerEffectTimer - dt);
+      this._applyPowerDuration(dt);
+      if (this.powerEffectTimer <= 0) {
+        this.powerEffectId = "";
+        if (this.powerFx && !this.powerFx.preview) this.powerFx.hide();
+      }
+    }
+    this._updateStaminaHud();
+    this._updatePowerButtonCharge();
+  }
+
+  _applyPowerDuration(dt) {
+    const hb = this.humanBot;
+    if (!hb) return;
+    const id = this.powerEffectId;
+    if (["venom_steal", "blink_spin", "shockwave_slam"].includes(id)) {
+      const holder = this.ball.holder;
+      if (holder && holder.team !== hb.team) {
+        const d = Math.hypot(holder.pos.x - hb.pos.x, holder.pos.z - hb.pos.z);
+        if (d < 4.6) {
+          holder.stunTimer = 0.4;
+          this.ball.holder = hb;
+          this.ball.isPassInFlight = false;
+        }
+      }
+    }
+    if (["gravity_well", "shockwave_slam", "inferno_cross", "starburst_fade"].includes(id)) {
+      for (const opp of this.bots) {
+        if (opp.team === hb.team) continue;
+        const d = Math.hypot(opp.pos.x - hb.pos.x, opp.pos.z - hb.pos.z);
+        if (d < 6.2) {
+          opp.vel.multiplyScalar(id === "gravity_well" ? 0.72 : 0.84);
+          if (id === "gravity_well") opp.stunTimer = Math.max(opp.stunTimer || 0, 0.12);
+        }
+      }
+    }
+    if (["meteor_dunk", "lightning_dash"].includes(id) && this.ball.holder === hb) {
+      hb.vel.x += Math.sin(hb.yaw) * 2.2 * dt * 8;
+      hb.vel.z += Math.cos(hb.yaw) * 2.2 * dt * 8;
+    }
+  }
+
+  _updateStaminaHud() {
+    const fill = document.getElementById("bb-stamina-fill");
+    const lbl = document.getElementById("bb-stamina-lbl");
+    if (!fill || !this.humanBot) return;
+    const pct = Math.round(this.humanBot.stamina ?? 100);
+    fill.style.width = pct + "%";
+    fill.classList.toggle("low", pct < 28);
+    if (lbl) lbl.textContent = pct + "%";
+  }
+
+  _updatePowerButtonCharge() {
+    if (!this.btnSpecial) return;
+    let bar = this.btnSpecial.querySelector(".bb-power-charge");
+    if (!bar) {
+      bar = document.createElement("span");
+      bar.className = "bb-power-charge";
+      bar.innerHTML = "<i></i>";
+      this.btnSpecial.appendChild(bar);
+    }
+    const i = bar.querySelector("i");
+    if (i) i.style.width = Math.round(this.hype) + "%";
+    this.btnSpecial.style.setProperty("--power-pct", String(Math.round(this.hype)));
+  }
+
   _updatePlaying(dt, realDt) {
+    this._tickStaminaAndPower(realDt);
     this.gameClock = Math.max(0, this.gameClock - realDt);
     this.shotClock = Math.max(0, this.shotClock - dt);
     this.ai.updateGlobal(dt);
@@ -2192,10 +2273,15 @@ class BasketBotsGame {
       const scale = mag > 1 ? 1 / mag : 1;
       ix *= scale;
       iz *= scale;
-      const sprinting = this.keys.has("ShiftLeft") || this.keys.has("ShiftRight") || this.padButtons.sprint;
+      const wantsSprint = this.keys.has("ShiftLeft") || this.keys.has("ShiftRight") || this.padButtons.sprint;
+      const stamina = hb.stamina ?? 100;
+      const sprinting = wantsSprint && stamina > 4;
+      this.humanSprinting = sprinting;
       const statBoost = ((hb.stats?.speed || 88) - 85) * 0.055;
-      const specialBoost = hb.specialTimer > 0 ? 2.1 : 0;
-      const speed = ((sprinting ? 11.8 : 8.8) + statBoost + specialBoost) * this.activeBuff.speedMult;
+      const powerSpeed = this.powerEffectTimer > 0 && ["lightning_dash", "inferno_cross", "skyline_leap"].includes(this.powerEffectId) ? 3.4 : 0;
+      const specialBoost = (hb.specialTimer > 0 ? 2.1 : 0) + powerSpeed;
+      const sprintSpeed = stamina < 28 ? 9.6 : 11.8;
+      const speed = ((sprinting ? sprintSpeed : 8.8) + statBoost + specialBoost) * this.activeBuff.speedMult;
 
       if (sprinting && Math.hypot(hb.vel.x, hb.vel.z) > 9.5) {
         this.speedLineTimer = Math.max(this.speedLineTimer, 0.08);

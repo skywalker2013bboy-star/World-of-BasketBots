@@ -37,6 +37,19 @@ with sync_playwright() as p:
     page.on("pageerror", lambda err: page_errors.append(str(err)))
     page.on("requestfailed", lambda req: failed_requests.append(f"{req.url} ({req.failure})"))
 
+    page.add_init_script("""
+      window.__speechCalls = 0;
+      const bump = () => { window.__speechCalls = (window.__speechCalls || 0) + 1; };
+      try {
+        if (window.speechSynthesis) {
+          window.speechSynthesis.speak = function() { bump(); };
+        }
+      } catch (e) {}
+      const Orig = window.SpeechSynthesisUtterance;
+      if (Orig) {
+        window.SpeechSynthesisUtterance = function(...args) { bump(); return new Orig(...args); };
+      }
+    """)
     page.goto(TARGET_URL, wait_until="domcontentloaded", timeout=30000)
     time.sleep(0.5)
     page.screenshot(path=os.path.join(SHOTS, "01_splash.png"))
@@ -121,10 +134,34 @@ with sync_playwright() as p:
     crowd_a = page.evaluate("() => window.__BASKETBOTS__.getState().crowdMetrics")
     time.sleep(0.45)
     crowd_b = page.evaluate("() => window.__BASKETBOTS__.getState().crowdMetrics")
+    hype_early = page.evaluate("() => window.__BASKETBOTS__.getState().hype")
+    time.sleep(1.3)
+    hype_later = page.evaluate("() => window.__BASKETBOTS__.getState().hype")
+    stam_before = page.evaluate("() => window.__BASKETBOTS__.getState().stamina")
+    page.keyboard.down("ShiftLeft")
+    page.keyboard.down("KeyD")
+    time.sleep(1.2)
+    stam_sprint = page.evaluate("() => window.__BASKETBOTS__.getState().stamina")
+    page.keyboard.up("ShiftLeft")
+    page.keyboard.up("KeyD")
+    time.sleep(1.3)
+    stam_regen = page.evaluate("() => window.__BASKETBOTS__.getState().stamina")
     power_fx = page.evaluate("() => window.__BASKETBOTS__.forcePower()")
     time.sleep(0.25)
     page.screenshot(path=os.path.join(SHOTS, "04_power_fx.png"))
     emoji_play = page.evaluate("() => document.body.innerText")
+    # Real POWER activation through E and the overlay button, after the meter charges in play.
+    page.wait_for_function("() => window.__BASKETBOTS__.getState().hype >= 99.5", timeout=30000)
+    hype_full = page.evaluate("() => window.__BASKETBOTS__.getState().hype")
+    page.keyboard.press("KeyE")
+    time.sleep(0.2)
+    power_key = page.evaluate("() => window.__BASKETBOTS__.getState()")
+    page.wait_for_function("() => window.__BASKETBOTS__.getState().hype >= 99.5", timeout=30000)
+    page.locator(".bb-btn-special").dispatch_event("pointerdown")
+    time.sleep(0.2)
+    power_btn = page.evaluate("() => window.__BASKETBOTS__.getState()")
+    speech_calls = page.evaluate("() => window.__speechCalls || 0")
+    stamina_bar = page.evaluate("() => { const el = document.getElementById('bb-stamina-fill'); return el ? { w: el.style.width, visible: !!(el.offsetWidth || el.offsetHeight) } : null; }")
 
     # 5. Intentional Directional Passing test (aim at two distinct directions and confirm distinct exact targets!)
     page.evaluate("() => { window.__BASKETBOTS__.ensureHumanHasBall(); window.__BASKETBOTS__.setAimDir(0, -1); }")
@@ -273,4 +310,12 @@ assert combo_btn["label"] == "DRIBBLE COMBO", f"Combo label: {combo_btn}"
 assert report["ankle_cutscene"]["timer"] > 0 and report["ankle_cutscene"]["slipped"] >= 1, "Ankle-breaker slow-mo failed"
 assert report["post_dunk"]["crowdState"] == "cheer" and report["post_dunk"]["crowdJump"] > 0.25, f"Crowd cheer failed: {report['post_dunk']}"
 assert report["win_cutscene_state"] == "win_cutscene", "Win celebration cutscene failed"
+assert hype_later > hype_early + 1, f"Power meter did not charge in play: {hype_early} -> {hype_later}"
+assert stam_sprint < stam_before - 4, f"Stamina did not drain on sprint: {stam_before} -> {stam_sprint}"
+assert stam_regen > stam_sprint + 2, f"Stamina did not regenerate: {stam_sprint} -> {stam_regen}"
+assert hype_full >= 99.5, f"Power meter never filled: {hype_full}"
+assert power_key.get("powerEffectTimer", 0) > 0 and power_key.get("powerFxActive"), f"E key did not activate power: {power_key.get('powerEffectTimer')} {power_key.get('powerFxActive')}"
+assert power_btn.get("powerEffectTimer", 0) > 0 and power_btn.get("powerFxActive"), f"POWER button did not activate power: {power_btn.get('powerEffectTimer')} {power_btn.get('powerFxActive')}"
+assert speech_calls == 0, f"speechSynthesis was called {speech_calls} times"
+assert stamina_bar and stamina_bar.get("visible"), f"Stamina bar missing: {stamina_bar}"
 print("ALL 23-ITEM QA ASSERTIONS PASSED!")

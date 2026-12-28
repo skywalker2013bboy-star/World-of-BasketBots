@@ -519,6 +519,17 @@
       background: linear-gradient(90deg, #38bdf8, #facc15, #f97316);
       transition: width 0.14s ease;
     }
+
+    .bb-stamina-row { display: flex; justify-content: space-between; font-size: 9px; font-weight: 800; letter-spacing: 0.04em; color: #bbf7d0; margin-top: 2px; }
+    .bb-stamina-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; border: 1px solid rgba(255,255,255,0.18); }
+    #bb-stamina-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #22c55e, #86efac); transition: width 0.12s linear; }
+    #bb-stamina-fill.low { background: linear-gradient(90deg, #f97316, #facc15); }
+    .bb-btn-special .bb-power-charge {
+      position: absolute; left: 14%; right: 14%; bottom: 8px; height: 5px; border-radius: 99px;
+      background: rgba(9,13,22,0.45); overflow: hidden; pointer-events: none; z-index: 2;
+    }
+    .bb-btn-special .bb-power-charge > i { display: block; height: 100%; width: 0%; background: #fde047; }
+
     .bb-hype-ready {
       border-color: #facc15 !important;
       box-shadow: 0 4px 0 #090d16, 0 0 18px rgba(250, 204, 21, 0.78) !important;
@@ -1286,6 +1297,8 @@ setTimeout(done,20000);
           <span id="bb-special-lbl">0%</span>
         </div>
         <div class="bb-hype-bar"><div id="bb-hype-fill"></div></div>
+        <div class="bb-stamina-row"><span>STAMINA</span><span id="bb-stamina-lbl">100%</span></div>
+        <div class="bb-stamina-bar"><div id="bb-stamina-fill"></div></div>
       </div>
 
       <div id="bb-charge-wrap" class="hidden">
