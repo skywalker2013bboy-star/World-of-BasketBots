@@ -426,7 +426,117 @@ def build_hoop():
 
 
 if __name__ == "__main__":
-    build_stickman()
-    build_basketball()
-    build_hoop()
-    print("ALL GLB ASSETS BUILT SUCCESSFULLY!")
+    if os.environ.get("BB_POWER_PROPS") == "1":
+        build_power_props()
+        print("POWER PROPS BUILT")
+    else:
+        build_stickman()
+        build_basketball()
+        build_hoop()
+        print("ALL GLB ASSETS BUILT SUCCESSFULLY!")
+
+# =============================================================================
+# POWER PROPS (cel-shaded): court crack + debris, shockwave ring, teleport portal,
+# ghost trail silhouette, stadium light rig.
+# =============================================================================
+def _mat(name, color, alpha=1.0):
+    return make_mat(name, color, alpha=alpha)
+
+def build_power_props():
+    clear_scene()
+    outline = make_mat("PropOutline", (0.035, 0.05, 0.09, 1.0), unlit=True)
+    crack_mat = make_mat("CrackDark", (0.05, 0.04, 0.04, 1.0), roughness=0.9)
+    debris_mat = make_mat("DebrisWood", (0.55, 0.32, 0.14, 1.0), roughness=0.7)
+    root = add_empty("CourtCrack")
+    import random
+    random.seed(7)
+    for i in range(9):
+        ang = i * math.tau / 9 + random.uniform(-0.15, 0.15)
+        length = random.uniform(1.3, 2.6)
+        bpy.ops.mesh.primitive_cube_add(size=1)
+        seg = bpy.context.active_object
+        seg.name = f"CrackSeg{i}"
+        seg.scale = (0.10 + random.uniform(0, 0.06), length, 0.035)
+        seg.location = (math.cos(ang) * length * 0.55, math.sin(ang) * length * 0.55, 0.02)
+        seg.rotation_euler = (0, 0, ang + math.pi / 2)
+        seg.data.materials.append(crack_mat)
+        seg.parent = root
+        bpy.ops.mesh.primitive_cube_add(size=1)
+        chunk = bpy.context.active_object
+        chunk.name = f"Debris{i}"
+        s = random.uniform(0.16, 0.32)
+        chunk.scale = (s, s * 0.8, s * 0.55)
+        chunk.location = (math.cos(ang) * (length + 0.35), math.sin(ang) * (length + 0.35), s * 0.3)
+        chunk.rotation_euler = (random.uniform(-0.5, 0.5), random.uniform(-0.5, 0.5), ang)
+        chunk.data.materials.append(debris_mat)
+        add_inverted_outline(chunk, f"DebrisOutline{i}", 0.025, outline, parent=chunk)
+        chunk.parent = root
+    export_glb(os.path.join(OUT_DIR, "court_crack.glb"))
+
+    clear_scene()
+    bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.09, major_segments=48, minor_segments=10)
+    ring = bpy.context.active_object
+    ring.name = "ShockwaveRing"
+    ring.data.materials.append(make_mat("ShockGold", (0.99, 0.85, 0.2, 1.0), unlit=True))
+    set_smooth(ring)
+    export_glb(os.path.join(OUT_DIR, "shockwave_ring.glb"))
+
+    clear_scene()
+    portal = add_empty("TeleportPortal")
+    for i, (rad, col) in enumerate([(1.0, (0.45, 0.4, 0.98, 1)), (0.78, (0.7, 0.66, 1.0, 1)), (0.55, (0.3, 0.85, 1.0, 1))]):
+        bpy.ops.mesh.primitive_torus_add(major_radius=rad, minor_radius=0.07 - i * 0.012, major_segments=40, minor_segments=8)
+        t = bpy.context.active_object
+        t.name = f"PortalRing{i}"
+        t.rotation_euler = (math.pi / 2, 0, 0)
+        t.location = (0, 0, 1.25)
+        t.data.materials.append(make_mat(f"Portal{i}", col, unlit=True))
+        set_smooth(t)
+        t.parent = portal
+    for i in range(6):
+        a = i * math.tau / 6
+        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.09, depth=0.42)
+        sp = bpy.context.active_object
+        sp.name = f"PortalSpark{i}"
+        sp.location = (math.cos(a) * 1.15, 0, 1.25 + math.sin(a) * 1.15)
+        sp.rotation_euler = (0, a, 0)
+        sp.data.materials.append(make_mat("PortalSpark", (0.85, 0.95, 1.0, 1), unlit=True))
+        sp.parent = portal
+    export_glb(os.path.join(OUT_DIR, "teleport_portal.glb"))
+
+    clear_scene()
+    trail = add_empty("GhostTrail")
+    ghost_mat = make_mat("GhostBody", (0.72, 0.66, 0.98, 0.45), alpha=0.45)
+    add_sphere("GhostHead", 0.46, (0, 0, 2.25), ghost_mat, parent=trail)
+    add_capsule("GhostBody", 0.13, 0.7, (0, 0, 1.35), mat=ghost_mat, parent=trail)
+    add_capsule("GhostLegL", 0.08, 0.7, (-0.16, 0, 0.5), mat=ghost_mat, parent=trail)
+    add_capsule("GhostLegR", 0.08, 0.7, (0.16, 0, 0.5), mat=ghost_mat, parent=trail)
+    export_glb(os.path.join(OUT_DIR, "ghost_trail.glb"))
+
+    clear_scene()
+    rig = add_empty("StadiumLightRig")
+    steel = make_mat("RigSteel", (0.12, 0.16, 0.24, 1), metallic=0.6, roughness=0.4)
+    lamp = make_mat("RigLamp", (1.0, 0.98, 0.9, 1), unlit=True)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.22, depth=14, vertices=10)
+    pole = bpy.context.active_object
+    pole.name = "RigPole"
+    pole.location = (0, 0, 7)
+    pole.data.materials.append(steel)
+    pole.parent = rig
+    bpy.ops.mesh.primitive_cube_add(size=1)
+    head = bpy.context.active_object
+    head.name = "RigHead"
+    head.scale = (3.2, 0.5, 1.6)
+    head.location = (0, 0, 14.2)
+    head.data.materials.append(steel)
+    head.parent = rig
+    for ix in range(4):
+        for iz in range(2):
+            bpy.ops.mesh.primitive_cube_add(size=1)
+            l = bpy.context.active_object
+            l.name = f"RigLamp{ix}{iz}"
+            l.scale = (0.6, 0.12, 0.55)
+            l.location = (-1.15 + ix * 0.77, -0.3, 13.8 + iz * 0.75)
+            l.data.materials.append(lamp)
+            l.parent = rig
+    export_glb(os.path.join(OUT_DIR, "stadium_light_rig.glb"))
+

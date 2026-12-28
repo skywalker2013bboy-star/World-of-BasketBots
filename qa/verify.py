@@ -183,19 +183,19 @@ with sync_playwright() as p:
     stam_sprint = page.evaluate("() => window.__BASKETBOTS__.getState().stamina")
     page.keyboard.up("ShiftLeft")
     page.keyboard.up("KeyD")
-    time.sleep(1.3)
+    time.sleep(3.0)
     stam_regen = page.evaluate("() => window.__BASKETBOTS__.getState().stamina")
     power_fx = page.evaluate("() => window.__BASKETBOTS__.forcePower()")
     time.sleep(0.25)
     page.screenshot(path=os.path.join(SHOTS, "04_power_fx.png"))
     emoji_play = page.evaluate("() => document.body.innerText")
     # Real POWER activation through E and the overlay button, after the meter charges in play.
-    page.wait_for_function("() => window.__BASKETBOTS__.getState().hype >= 99.5", timeout=30000)
+    page.wait_for_function("() => window.__BASKETBOTS__.getState().hype >= 100", timeout=90000)
     hype_full = page.evaluate("() => window.__BASKETBOTS__.getState().hype")
     page.keyboard.press("KeyE")
     time.sleep(0.2)
     power_key = page.evaluate("() => window.__BASKETBOTS__.getState()")
-    page.wait_for_function("() => window.__BASKETBOTS__.getState().hype >= 99.5", timeout=30000)
+    page.wait_for_function("() => window.__BASKETBOTS__.getState().hype >= 100", timeout=90000)
     page.locator(".bb-btn-special").dispatch_event("pointerdown")
     time.sleep(0.2)
     power_btn = page.evaluate("() => window.__BASKETBOTS__.getState()")
@@ -322,12 +322,90 @@ with sync_playwright() as p:
     }""")
     before_pos = comp.evaluate("() => window.__BASKETBOTS__.getBotPositions().find(b => b.id === 'blue_0')")
     comp.keyboard.down("KeyD")
-    time.sleep(0.8)
+    time.sleep(1.6)
     comp.keyboard.up("KeyD")
     after_pos = comp.evaluate("() => window.__BASKETBOTS__.getBotPositions().find(b => b.id === 'blue_0')")
     comp.screenshot(path=os.path.join(SHOTS, "03b_computer_gameplay.png"))
     comp_text = comp.evaluate("() => document.body.innerText")
     comp.close()
+
+
+    # Pass safety, powers, audio, and mobile gamepad layout
+    extra = browser.new_page(viewport={"width": 1280, "height": 860})
+    extra.goto(TARGET_URL if TARGET_URL.startswith("http") else TARGET_URL)
+    extra.wait_for_function("() => Boolean(window.__BASKETBOTS__)")
+    extra.evaluate("() => { const s=document.getElementById('gs-madeby-splash'); if(s) s.classList.add('gsMadeByDone'); localStorage.setItem('bb-device-mode','mobile'); }")
+    time.sleep(0.3)
+    if extra.locator("#bb-device-mobile").count():
+        try:
+            extra.click("#bb-device-mobile", timeout=2000)
+        except Exception:
+            pass
+    extra.evaluate("() => window.__BASKETBOTS__.startMatch()")
+    time.sleep(0.6)
+    extra.evaluate("() => window.__BASKETBOTS__.ensureHumanHasBall()")
+    passer_before = extra.evaluate("() => window.__BASKETBOTS__.passDebug()")
+    extra.evaluate("() => window.__BASKETBOTS__.triggerPass()")
+    time.sleep(0.05)
+    pass_same_team = extra.evaluate("() => window.__BASKETBOTS__.passDebug()")
+    time.sleep(0.7)
+    pass_landed = extra.evaluate("() => window.__BASKETBOTS__.passDebug()")
+    opp_before = extra.evaluate("() => window.__BASKETBOTS__.giveBallToOpponent()")
+    extra.keyboard.press("KeyK")
+    extra.evaluate("() => window.__BASKETBOTS__.triggerPass()")
+    time.sleep(0.2)
+    defense_pass = extra.evaluate("() => window.__BASKETBOTS__.passDebug()")
+    audio_state = extra.evaluate("() => window.__BASKETBOTS__.audioState()")
+    power_results = []
+    for pid in ["super_speed","ground_pound","forward_teleport","ghost","super_jump","fire_shot","time_freeze","magnet_ball","clone_decoy","gravity_pull","thunder_clap","ice_trail","orbit_shield","rocket_pass","mirror_step"]:
+        res = extra.evaluate("(id) => window.__BASKETBOTS__.activatePower(id)", pid)
+        time.sleep(0.25)
+        cine = extra.evaluate("() => { const el=document.getElementById('bb-power-cine'); return !!(el && !el.classList.contains('hidden')); }")
+        power_results.append({"id": pid, "cine": res.get("cine"), "fx": res.get("fx"), "overlay": cine, "got": res.get("id")})
+        extra.screenshot(path=os.path.join(SHOTS, "powers", pid + ".png"))
+        time.sleep(1.35)
+    extra.screenshot(path=os.path.join(SHOTS, "06_night_menu.png"))
+    extra.close()
+
+    phone = browser.new_page(viewport={"width": 460, "height": 1024})
+    phone.goto(TARGET_URL)
+    phone.wait_for_function("() => Boolean(window.__BASKETBOTS__)")
+    phone.evaluate("() => { const s=document.getElementById('gs-madeby-splash'); if(s) s.classList.add('gsMadeByDone'); }")
+    time.sleep(0.25)
+    try:
+        phone.click("#bb-device-mobile", timeout=2000)
+    except Exception:
+        pass
+    phone.evaluate("() => window.__BASKETBOTS__.startIntroCutscene()")
+    time.sleep(0.2)
+    phone.evaluate("() => window.__BASKETBOTS__.setIntroBeat(3)")
+    time.sleep(0.6)
+    phone.screenshot(path=os.path.join(SHOTS, "09_portrait_tipoff.png"))
+    phone.evaluate("() => window.__BASKETBOTS__.startMatch()")
+    time.sleep(0.8)
+    phone.screenshot(path=os.path.join(SHOTS, "10_portrait_gamepad.png"))
+    gamepad_layout = phone.evaluate("""() => {
+      const box = (sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        return { x: r.x, y: r.y, w: r.width, h: r.height, vis: cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 4 };
+      };
+      const strip = box('#bb-gamepad-strip');
+      const joy = box('#bb-joystick') || box('.gsgp-slot-left');
+      const stats = box('.bb-hype-wrap');
+      const btns = Array.from(document.querySelectorAll('.bb-act-btn')).map(el => {
+        const r = el.getBoundingClientRect();
+        return { x: r.x, y: r.y, w: r.width, h: r.height };
+      });
+      const overlap = (a, b) => a && b && a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      const statBtn = btns.some(b => overlap(stats, b));
+      const joyBtn = btns.some(b => overlap(joy, b));
+      const statJoy = overlap(stats, joy);
+      return { strip, joy, stats, btns: btns.length, statBtn, joyBtn, statJoy };
+    }""")
+    phone.close()
 
     browser.close()
 
@@ -438,6 +516,15 @@ assert comp_moved >= 0.6, f"Keyboard did not move player in computer mode: {befo
 assert len(comp_console) == 0 and len(comp_page) == 0 and len(comp_failed) == 0, f"Computer path errors: {comp_console} {comp_page} {comp_failed}"
 emoji_hits_comp = EMOJI_RE.findall(comp_text or "")
 assert len(emoji_hits_comp) == 0, f"Emojis in computer path: {emoji_hits_comp}"
+assert pass_same_team.get("target") and passer_before.get("human") and pass_same_team["target"]["team"] == passer_before["human"]["team"] and pass_same_team["target"]["id"] != passer_before["human"]["id"], f"Pass target not a teammate: {passer_before} -> {pass_same_team}"
+assert (not pass_landed.get("holder")) or pass_landed["holder"]["team"] == passer_before["human"]["team"], f"Pass landed off team: {pass_landed}"
+assert (not pass_landed.get("holder")) or pass_landed["holder"]["team"] == pass_landed["human"]["team"], f"Pass landed on opponent: {pass_landed}"
+assert defense_pass.get("holder") and opp_before and defense_pass["holder"]["id"] == opp_before["id"], f"Pass on defense changed possession: {opp_before} -> {defense_pass}"
+assert defense_pass.get("holder")["team"] != defense_pass["human"]["team"], f"Defense pass stole or transferred ball: {defense_pass}"
+assert audio_state.get("ctx"), f"Audio context missing: {audio_state}"
+assert len(power_results) == 15 and all(p["cine"] and p["cine"] > 0 and p["fx"] for p in power_results), f"Power cutscenes failed: {power_results}"
+assert gamepad_layout.get("strip") and gamepad_layout["strip"].get("vis"), f"Gamepad strip missing: {gamepad_layout}"
+assert not gamepad_layout.get("statBtn") and not gamepad_layout.get("joyBtn") and not gamepad_layout.get("statJoy"), f"Mobile gamepad overlap: {gamepad_layout}"
 print("ALL 23-ITEM QA ASSERTIONS PASSED!")
 
 

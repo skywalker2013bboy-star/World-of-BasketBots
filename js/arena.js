@@ -206,12 +206,17 @@ function makeSkyTexture() {
   const ctx = c.getContext("2d");
   // Item 19: Vibrant open-air cel-shaded stadium sky (rich sky blue to crisp golden-sunset horizon!)
   const grad = ctx.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0.0, "#1d6fe8");
-  grad.addColorStop(0.32, "#38a3f7");
-  grad.addColorStop(0.56, "#7dd3fc");
-  grad.addColorStop(0.74, "#fed7aa");
-  grad.addColorStop(0.86, "#fb923c");
+  grad.addColorStop(0.0, "#020617");
+  grad.addColorStop(0.38, "#071433");
+  grad.addColorStop(0.68, "#0b1f4a");
+  grad.addColorStop(0.86, "#16325f");
   grad.addColorStop(1.0, "#1e293b");
+  for (let i = 0; i < 90; i++) {
+    const sx = Math.random() * 64;
+    const sy = Math.random() * 300;
+    ctx.fillStyle = i % 5 === 0 ? "#fde68a" : "#e2e8f0";
+    ctx.fillRect(sx, sy, 1.2, 1.2);
+  }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 64, 512);
   const tex = new THREE.CanvasTexture(c);
@@ -333,10 +338,37 @@ export function buildArena(scene, gltfLoader) {
   );
   scene.add(skyDome);
 
+  // Late-night city skyline with flickering window lights
+  const skyline = new THREE.Group();
+  skyline.name = "citySkyline";
+  const bldgMat = new THREE.MeshBasicMaterial({ color: 0x0b1224 });
+  const winMats = [];
+  for (let i = 0; i < 28; i++) {
+    const w = 3.2 + (i % 4) * 1.1;
+    const h = 8 + ((i * 7) % 16);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 3.2), bldgMat);
+    const ang = (i / 28) * Math.PI * 2;
+    b.position.set(Math.sin(ang) * 78, h * 0.5 - 2, Math.cos(ang) * 78);
+    b.lookAt(0, h * 0.5, 0);
+    skyline.add(b);
+    const wins = new THREE.Mesh(
+      new THREE.PlaneGeometry(w * 0.72, h * 0.62),
+      new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xfde68a : 0x93c5fd, transparent: true, opacity: 0.85 })
+    );
+    wins.position.copy(b.position);
+    wins.position.y += 0.4;
+    wins.lookAt(0, wins.position.y, 0);
+    wins.translateZ(1.7);
+    skyline.add(wins);
+    winMats.push(wins.material);
+  }
+  scene.add(skyline);
+
+
   // Bright warm stylized sun disc in upper sky
   const sunMesh = new THREE.Mesh(
     new THREE.CircleGeometry(6.8, 28),
-    new THREE.MeshBasicMaterial({ color: 0xfff3b0, fog: false })
+    new THREE.MeshBasicMaterial({ color: 0xe2e8f0, fog: false })
   );
   sunMesh.position.set(-28, 36, -68);
   sunMesh.lookAt(0, 4, 0);
@@ -346,8 +378,8 @@ export function buildArena(scene, gltfLoader) {
   const cloudGroup = new THREE.Group();
   scene.add(cloudGroup);
   const clouds = [];
-  const cloudWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
-  const cloudShadeMat = new THREE.MeshBasicMaterial({ color: 0xdbeafe, fog: false });
+  const cloudWhiteMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, fog: false });
+  const cloudShadeMat = new THREE.MeshBasicMaterial({ color: 0x64748b, fog: false });
   const cloudOutlineMat = new THREE.MeshBasicMaterial({ color: 0x090d16, side: THREE.BackSide, fog: false });
 
   function createCelCloud(scale = 1.0) {
@@ -520,15 +552,18 @@ export function buildArena(scene, gltfLoader) {
   const ribbonTex = makeRibbonTexture();
   const ribbonMat = new THREE.MeshBasicMaterial({ map: ribbonTex });
   const backRibbon = new THREE.Mesh(new THREE.PlaneGeometry(44, 1.15), ribbonMat);
+  backRibbon.name = "backRibbon";
   backRibbon.position.set(0, 5.6, -22.0);
   arenaGroup.add(backRibbon);
 
   const leftRibbon = new THREE.Mesh(new THREE.PlaneGeometry(28, 1.15), ribbonMat);
+  leftRibbon.name = "sideRibbon";
   leftRibbon.position.set(-29.6, 4.8, 0);
   leftRibbon.rotation.y = Math.PI / 2;
   arenaGroup.add(leftRibbon);
 
   const rightRibbon = new THREE.Mesh(new THREE.PlaneGeometry(28, 1.15), ribbonMat);
+  rightRibbon.name = "sideRibbon";
   rightRibbon.position.set(29.6, 4.8, 0);
   rightRibbon.rotation.y = -Math.PI / 2;
   arenaGroup.add(rightRibbon);
@@ -550,9 +585,10 @@ export function buildArena(scene, gltfLoader) {
   }
   // Stair aisles slicing through back stands
   [-12, 0, 12].forEach((sx) => {
-    const stair = new THREE.Mesh(new THREE.BoxGeometry(1.5, 5.2, 7.6), stairMat);
-    stair.position.set(sx * 1.15, 2.45, -19.4);
-    stair.rotation.x = -0.54;
+    const stair = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.18, 7.2), stairMat);
+    stair.position.set(sx * 1.15, 0.22, -19.2);
+    stair.rotation.x = -0.18;
+    stair.name = "stairAisle";
     arenaGroup.add(stair);
   });
 
@@ -1081,6 +1117,11 @@ export function buildArena(scene, gltfLoader) {
     update(dt) {
       elapsed += dt;
       ribbonTex.offset.x += dt * 0.14;
+      if (typeof winMats !== "undefined") {
+        winMats.forEach((m, i) => {
+          m.opacity = 0.45 + 0.5 * (0.5 + 0.5 * Math.sin(elapsed * (1.3 + (i % 5) * 0.35) + i));
+        });
+      }
 
       // Item 19: Actively drift cel-shaded clouds across the bright open sky!
       for (const c of clouds) {

@@ -251,6 +251,7 @@ export class BasketballAI {
     const minOpp = 1.65;
     for (const other of bots) {
       if (other === bot) continue;
+      if ((bot.ghostTimer || 0) > 0 || (other.ghostTimer || 0) > 0) continue;
       const sameTeam = other.team === bot.team;
       const minD = sameTeam ? minMate : minOpp;
       const dx = tx - other.pos.x;

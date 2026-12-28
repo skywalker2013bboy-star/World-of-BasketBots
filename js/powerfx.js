@@ -70,6 +70,24 @@ export class PowerFx {
   }
 
   _build(id) {
+    const alias = {
+      super_speed: "lightning_dash",
+      fire_shot: "inferno_cross",
+      super_jump: "meteor_dunk",
+      forward_teleport: "blink_spin",
+      ground_pound: "shockwave_slam",
+      time_freeze: "zero_g_sniper",
+      magnet_ball: "venom_steal",
+      clone_decoy: "blink_spin",
+      gravity_pull: "gravity_well",
+      ghost: "blink_spin",
+      thunder_clap: "lightning_dash",
+      ice_trail: "zero_g_sniper",
+      orbit_shield: "shockwave_slam",
+      rocket_pass: "inferno_cross",
+      mirror_step: "blink_spin",
+    };
+    id = alias[id] || id;
     const g = this.group;
     if (id === "lightning_dash") {
       const ground = ring(0.7, 1.15, 0x22d3ee, 0.9);

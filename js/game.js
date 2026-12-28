@@ -1,5 +1,9 @@
 import * as THREE from "../vendor/three.module.js";
 import { GLTFLoader } from "../vendor/loaders/GLTFLoader.js";
+import { EffectComposer } from "../vendor/postprocessing/EffectComposer.js";
+import { RenderPass } from "../vendor/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "../vendor/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "../vendor/postprocessing/OutputPass.js";
 import { SoundEngine } from "./audio.js";
 import { buildArena, COURT } from "./arena.js";
 import {
@@ -14,6 +18,7 @@ import {
   CUSTOM_ARCHETYPES,
   loadCustomBot,
   saveCustomBot,
+  POWER_CATALOG,
 } from "./stickman.js";
 import { BasketballPhysics, GRAVITY } from "./physics.js";
 import { BasketballAI } from "./ai.js";
@@ -551,6 +556,27 @@ class BasketBotsGame {
       archWrap.appendChild(b);
     });
 
+    const powerWrap = document.getElementById("bb-cf-powers");
+    if (powerWrap && POWER_CATALOG) {
+      POWER_CATALOG.forEach((pw) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "bb-chip" + ((this.customBot.powerId || "super_speed") === pw.id ? " active" : "");
+        b.textContent = pw.name;
+        b.dataset.power = pw.id;
+        b.addEventListener("click", () => {
+          this.sound.playMenuClick();
+          this.customBot.powerId = pw.id;
+          saveCustomBot(this.customBot);
+          powerWrap.querySelectorAll(".bb-chip").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          this._renderRosterInfo();
+          this._applyPreviewToHero();
+        });
+        powerWrap.appendChild(b);
+      });
+    }
+
     this._renderRosterInfo();
   }
 
@@ -558,7 +584,8 @@ class BasketBotsGame {
     const cfg = this._getSelectedPlayerConfig();
     document.getElementById("bb-info-name").textContent = `${cfg.name} (${cfg.role})`;
     document.getElementById("bb-info-special").innerHTML = `${iconForPower(cfg.special.id)}<span>${cfg.special.name}</span>`;
-    document.getElementById("bb-info-desc").textContent = cfg.special.desc;
+    const nimDesc = NIM_CONTENT && NIM_CONTENT.powerCutscenes && cfg.special && NIM_CONTENT.powerCutscenes[cfg.special.id];
+    document.getElementById("bb-info-desc").textContent = (nimDesc && nimDesc.description) || cfg.special.desc;
     const st = cfg.stats;
     document.getElementById("bb-st-spd").style.width = st.speed + "%";
     document.getElementById("bb-st-spd-v").textContent = String(st.speed);
@@ -574,6 +601,7 @@ class BasketBotsGame {
     if (this.csMode === "custom") {
       const arch = CUSTOM_ARCHETYPES[this.customBot.archetype] || CUSTOM_ARCHETYPES.dunker;
       const specBot = ROSTER_BOTS[this.customBot.specialIndex || 0] || ROSTER_BOTS[0];
+      const picked = (POWER_CATALOG || []).find((p) => p.id === this.customBot.powerId);
       return {
         key: specBot.key,
         name: this.customBot.name || "GIO CUSTOM",
@@ -583,7 +611,7 @@ class BasketBotsGame {
         accent: this.customBot.accent ?? 0xf9fafb,
         headStyle: this.customBot.headStyle || "visor",
         stats: arch.stats,
-        special: specBot.special,
+        special: picked || specBot.special,
       };
     }
     const r = ROSTER_BOTS[this.selectedRosterIndex] || ROSTER_BOTS[0];
@@ -786,8 +814,8 @@ class BasketBotsGame {
     this.scene = new THREE.Scene();
     this.powerFx = null;
     this.previewSpin = 0;
-    this.scene.background = new THREE.Color(0x38a3f7);
-    this.scene.fog = new THREE.Fog(0x7dd3fc, 62, 138);
+    this.scene.background = new THREE.Color(0x071433);
+    this.scene.fog = new THREE.Fog(0x0b1f4a, 70, 160);
 
     this.camera = new THREE.PerspectiveCamera(48, 16 / 10, 0.1, 180);
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: "high-performance" });
@@ -797,20 +825,22 @@ class BasketBotsGame {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
 
-    const resize = () => {
+    this._resizeRenderer = () => {
       const vp = this.canvas.parentElement;
       if (!vp) return;
-      const w = Math.max(320, vp.clientWidth);
-      const h = Math.max(200, vp.clientHeight);
+      const rect = this.canvas.getBoundingClientRect();
+      const w = Math.max(320, rect.width || vp.clientWidth);
+      const h = Math.max(200, rect.height || vp.clientHeight);
       this.renderer.setSize(w, h, false);
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
+      if (this.composer) this.composer.setSize(w, h);
     };
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", this._resizeRenderer);
     if (typeof ResizeObserver !== "undefined" && this.canvas.parentElement) {
-      new ResizeObserver(resize).observe(this.canvas.parentElement);
+      new ResizeObserver(this._resizeRenderer).observe(this.canvas.parentElement);
     }
-    setTimeout(resize, 0);
+    setTimeout(this._resizeRenderer, 0);
   }
 
   _bindInputs() {
@@ -869,6 +899,7 @@ class BasketBotsGame {
     this.arena = buildArena(this.scene, loader);
     this.powerFx = new PowerFx(this.scene);
     const { stickmanTemplate, ballTemplate, gradientMap } = await loadModels(loader);
+    this._loadPowerProps(loader);
     await this.arena.hoopReady;
 
     this.ball = new BasketballPhysics(this.scene, ballTemplate, this.sound, this.arena);
@@ -1003,6 +1034,15 @@ class BasketBotsGame {
       },
       getComboCooldown: () => this.comboCooldown || 0,
       triggerCombo: () => this.handleCombo(),
+      activatePower: (id) => {
+        if (this.state !== "playing") this.startMatch();
+        if (id) this.humanBot.special = { ...(this.humanBot.special || {}), id, name: id.replace(/_/g, " ").toUpperCase() };
+        this.hype = 100;
+        this.handleSpecial();
+        return { id: this.powerEffectId, cine: this.powerCineTimer || 0, fx: !!(this.powerFx && this.powerFx.isVisible()) };
+      },
+      audioState: () => ({ ctx: !!(this.sound && this.sound.ctx), music: !!(this.sound && this.sound.musicPlaying), ambient: !!(this.sound && this.sound._ambientNode) }),
+      passDebug: () => ({ holder: this.ball.holder ? { id: this.ball.holder.id, team: this.ball.holder.team } : null, target: this.ball.passTarget ? { id: this.ball.passTarget.id, team: this.ball.passTarget.team } : null, human: this.humanBot ? { id: this.humanBot.id, team: this.humanBot.team } : null }),
       forcePower: () => {
         if (this.state !== "playing") this.startMatch();
         this.hype = 100;
@@ -1040,6 +1080,16 @@ class BasketBotsGame {
         if (this.state !== "playing") this.startMatch();
         this.score[team] = WIN_TARGET - 2;
         this._onScore(team, 2, team === "blue" ? "right" : "left", true);
+      },
+      giveBallToOpponent: () => {
+        const opp = this.bots.find((b) => b.team !== this.humanBot.team);
+        if (opp) {
+          this.ball.holder = opp;
+          this.ball.isPassInFlight = false;
+          this.ball.isShotInFlight = false;
+          this.ball.passTarget = null;
+        }
+        return this.ball.holder ? { id: this.ball.holder.id, team: this.ball.holder.team } : null;
       },
       giveBallToTeammate: () => {
         const mate = this.bots.find((b) => b.team === "blue" && b !== this.humanBot);
@@ -1446,9 +1496,16 @@ class BasketBotsGame {
   handlePass() {
     if (this.state !== "playing") return;
     const hb = this.humanBot;
+    const holder = this.ball.holder;
+    // Never pass unless the controlled player is holding the ball.
+    if (holder !== hb) {
+      // Teammate has it: call for the ball. Opponent possession: do nothing.
+      if (holder && holder.team === hb.team && holder !== hb) this.handleCallForPass();
+      return;
+    }
     if (this.ball.holder === hb && !this.charge.active) {
       const target = this.getPassTarget();
-      if (target) {
+      if (target && target.team === hb.team && target !== hb) {
         hb.animMode = "pass";
         hb.actionTimer = 0.26;
         hb.yaw = Math.atan2(target.pos.x - hb.pos.x, target.pos.z - hb.pos.z);
@@ -1457,10 +1514,6 @@ class BasketBotsGame {
         this._addHype(8);
         this._showCallout(`PASS > ${target.name}`, "#38bdf8");
       }
-    } else if (this.ball.holder && this.ball.holder.team === "blue" && this.ball.holder !== hb) {
-      this.handleCallForPass();
-    } else {
-      this.handleSwitchOrScreen();
     }
   }
 
@@ -1486,7 +1539,7 @@ class BasketBotsGame {
   _syncOverlayActionLabels() {
     if (!this.btnPass) return;
     const holder = this.ball && this.ball.holder;
-    const teammateHasBall = holder && holder.team === "blue" && holder !== this.humanBot;
+    const teammateHasBall = holder && this.humanBot && holder.team === this.humanBot.team && holder !== this.humanBot;
     const ico = this.btnPass.querySelector(".bb-act-ico");
     const lbl = this.btnPass.querySelector(".bb-act-lbl");
     if (ico) ico.innerHTML = teammateHasBall ? iconSvg("call") : iconSvg("pass");
@@ -1498,7 +1551,7 @@ class BasketBotsGame {
     if (this.state !== "playing") return;
     const hb = this.humanBot;
     const holder = this.ball.holder;
-    if (holder && holder.team === "blue" && holder !== hb) {
+    if (holder && holder.team === hb.team && holder !== hb) {
       hb.callPulseTimer = 0.6;
       this.sound.playCallForPass();
       this._showCallout("CALL FOR PASS!", "#38bdf8");
@@ -1560,7 +1613,7 @@ class BasketBotsGame {
     const distToRightHoop = Math.hypot(COURT.HOOP_X - hb.pos.x, 0 - hb.pos.z);
     const speed = Math.hypot(hb.vel.x, hb.vel.z);
     const isSprinting = this.keys.has("ShiftLeft") || this.keys.has("ShiftRight") || this.padButtons.sprint;
-    const dunkReach = 5.4 + this.activeBuff.dunkBonus + (hb.specialTimer > 0 && ["meteor_dunk", "skyline_leap"].includes(hb.special.id) ? 3.2 : 0) + (this.powerEffectTimer > 0 && ["meteor_dunk", "skyline_leap", "venom_steal"].includes(this.powerEffectId) ? 4.2 : 0);
+    const dunkReach = 5.4 + this.activeBuff.dunkBonus + (hb.specialTimer > 0 && ["super_jump", "meteor_dunk", "skyline_leap"].includes(hb.special.id) ? 3.2 : 0) + (this.powerEffectTimer > 0 && ["super_jump", "meteor_dunk", "skyline_leap"].includes(this.powerEffectId) ? 4.2 : 0);
     const isDunk = distToRightHoop < dunkReach && (speed > 2.2 || isSprinting || distToRightHoop < 3.4);
 
     this.charge.active = true;
@@ -1618,7 +1671,7 @@ class BasketBotsGame {
       return;
     }
 
-    const powerShot = this.powerEffectTimer > 0 && ["zero_g_sniper", "starburst_fade"].includes(this.powerEffectId);
+    const powerShot = this.powerEffectTimer > 0 && ["fire_shot", "zero_g_sniper", "starburst_fade"].includes(this.powerEffectId);
     const greenBonus = this.activeBuff.greenBonus + (hb.specialTimer > 0 && ["zero_g_sniper", "starburst_fade"].includes(hb.special.id) ? 0.16 : 0) + (powerShot ? 0.45 : 0);
     // Quick taps still launch a real high-arc shot. Never a weak drop.
     const tapped = val < 0.18;
@@ -1762,6 +1815,7 @@ class BasketBotsGame {
   }
 
   _executeBallPoke(defender, holder) {
+    if (holder && ((holder.ghostTimer || 0) > 0 || (holder.shieldTimer || 0) > 0)) return;
     defender.animMode = "steal";
     defender.actionTimer = 0.28;
     defender.stealCooldown = 1.65;
@@ -1815,40 +1869,506 @@ class BasketBotsGame {
     this._showCallout(`${spec.name}!!`, "#facc15");
 
     const id = spec.id;
-    if (id === "lightning_dash" || id === "inferno_cross") {
-      hb.vel.x += Math.sin(hb.yaw) * 11.5;
-      hb.vel.z += Math.cos(hb.yaw) * 11.5;
+    this._activateSignaturePower(id, hb);
+    this._startPowerCutscene(spec);
+  }
+
+  _activateSignaturePower(id, hb) {
+    const fx = Math.sin(hb.yaw);
+    const fz = Math.cos(hb.yaw);
+    const knock = (radius, force) => {
       for (const opp of this.bots) {
-        if (opp.team !== hb.team && Math.hypot(opp.pos.x - hb.pos.x, opp.pos.z - hb.pos.z) < 5.5) {
+        if (opp === hb) continue;
+        const dx = opp.pos.x - hb.pos.x;
+        const dz = opp.pos.z - hb.pos.z;
+        const d = Math.hypot(dx, dz) || 1;
+        if (d < radius) {
+          opp.vel.x += (dx / d) * force;
+          opp.vel.z += (dz / d) * force;
+          opp.triggerSlip(1);
+          opp.stunTimer = Math.max(opp.stunTimer || 0, 0.7);
+        }
+      }
+    };
+    if (id === "super_speed") {
+      hb.vel.x += fx * 22;
+      hb.vel.z += fz * 22;
+      this.dashTimer = 0.9;
+      knock(5.2, 15);
+    } else if (id === "ground_pound") {
+      hb.vy = 10.5;
+      hb.onGround = false;
+      this.poundPending = true;
+    } else if (id === "forward_teleport") {
+      this._spawnAfterimage(hb);
+      if (this.powerProps && this.powerProps.portal) {
+        const portal = this.powerProps.portal.clone(true);
+        portal.position.set(hb.pos.x + fx * 7.2, 0, hb.pos.z + fz * 7.2);
+        portal.rotation.y = hb.yaw;
+        portal.rotation.x = Math.PI / 2;
+        portal.scale.setScalar(1.15);
+        this.scene.add(portal);
+        this.afterimages = this.afterimages || [];
+        this.afterimages.push({ mesh: portal, life: 1.1 });
+      }
+      hb.pos.x = Math.max(-COURT.HALF_W + 1, Math.min(COURT.HALF_W - 1, hb.pos.x + fx * 7.2));
+      hb.pos.z = Math.max(-COURT.HALF_D + 1, Math.min(COURT.HALF_D - 1, hb.pos.z + fz * 7.2));
+    } else if (id === "ghost") {
+      if (this.powerProps && this.powerProps.ghost) {
+        const trail = this.powerProps.ghost.clone(true);
+        trail.position.set(hb.pos.x - Math.sin(hb.yaw) * 1.2, 0, hb.pos.z - Math.cos(hb.yaw) * 1.2);
+        trail.rotation.y = hb.yaw;
+        this.scene.add(trail);
+        this.afterimages = this.afterimages || [];
+        this.afterimages.push({ mesh: trail, life: 1.4 });
+      }
+      hb.ghostTimer = 5.2;
+      this._setGhostVisual(hb, true);
+    } else if (id === "super_jump") {
+      hb.vy = 15;
+      hb.onGround = false;
+      this.superJumpTimer = 2.6;
+      if (this.ball.holder === hb) this.ball.setFire(2.2);
+    } else if (id === "fire_shot") {
+      this.ball.setFire(4.5);
+      this.fireShotReady = true;
+    } else if (id === "time_freeze") {
+      for (const opp of this.bots) {
+        if (opp.team === hb.team) continue;
+        if (Math.hypot(opp.pos.x - hb.pos.x, opp.pos.z - hb.pos.z) < 8.5) {
+          opp.stunTimer = Math.max(opp.stunTimer || 0, 2.8);
+          opp.vel.set(0, 0, 0);
+        }
+      }
+    } else if (id === "magnet_ball") {
+      const holder = this.ball.holder;
+      if (!holder || holder !== hb) {
+        if (holder) holder.stunTimer = 0.35;
+        this.ball.holder = hb;
+        this.ball.isPassInFlight = false;
+        this.ball.isShotInFlight = false;
+      }
+    } else if (id === "clone_decoy") {
+      this._spawnDecoy(hb);
+    } else if (id === "gravity_pull") {
+      for (const opp of this.bots) {
+        if (opp.team === hb.team) continue;
+        const dx = hb.pos.x - opp.pos.x;
+        const dz = hb.pos.z - opp.pos.z;
+        const d = Math.hypot(dx, dz) || 1;
+        if (d < 9) {
+          opp.vel.x += (dx / d) * 10;
+          opp.vel.z += (dz / d) * 10;
+        }
+      }
+      if (!this.ball.holder) {
+        this.ball.holder = hb;
+        this.ball.isPassInFlight = false;
+      }
+    } else if (id === "thunder_clap") {
+      knock(7.4, 7);
+      for (const opp of this.bots) {
+        if (opp.team !== hb.team && Math.hypot(opp.pos.x - hb.pos.x, opp.pos.z - hb.pos.z) < 7.4) {
+          opp.stunTimer = Math.max(opp.stunTimer || 0, 1.8);
+        }
+      }
+    } else if (id === "ice_trail") {
+      for (const opp of this.bots) {
+        if (opp.team !== hb.team && Math.hypot(opp.pos.x - hb.pos.x, opp.pos.z - hb.pos.z) < 7.5) {
+          opp.slipTimer = Math.max(opp.slipTimer || 0, 2.4);
+          opp.vel.multiplyScalar(0.3);
+        }
+      }
+    } else if (id === "orbit_shield") {
+      hb.shieldTimer = 5.2;
+      knock(3.6, 8);
+    } else if (id === "rocket_pass") {
+      if (this.ball.holder === hb) {
+        const target = this.getPassTarget();
+        if (target && target.team === hb.team && target !== hb) {
+          this.ball.launchPass(hb, target);
+          this._setHumanBot(target);
+        }
+      }
+    } else if (id === "mirror_step") {
+      this._spawnAfterimage(hb);
+      hb.pos.x += -fz * 4.2;
+      hb.pos.z += fx * 4.2;
+      const holder = this.ball.holder;
+      if (holder && holder.team !== hb.team && Math.hypot(holder.pos.x - hb.pos.x, holder.pos.z - hb.pos.z) < 3.4) {
+        this.ball.holder = hb;
+      }
+    }
+  }
+
+  _startPowerCutscene(spec) {
+    this.powerCineTimer = 1.55;
+    if (this.humanBot && this.camera) {
+      const hb = this.humanBot;
+      this.camera.position.set(
+        THREE.MathUtils.clamp(hb.pos.x, -12, 12),
+        Math.max(9.2, hb.y + 8.4),
+        THREE.MathUtils.clamp(hb.pos.z + 5.4, -4, 6.2)
+      );
+    }
+    this.powerCineName = spec.name || "POWER";
+    this.targetTimeScale = 0.32;
+    const el = document.getElementById("bb-power-cine");
+    if (el) {
+      el.classList.remove("hidden");
+      const title = el.querySelector(".bb-power-cine-name");
+      if (title) title.textContent = spec.name || "POWER";
+      let sub = el.querySelector(".bb-power-cine-line");
+      if (!sub) {
+        sub = document.createElement("div");
+        sub.className = "bb-power-cine-line";
+        el.appendChild(sub);
+      }
+      const nimLine = NIM_CONTENT && NIM_CONTENT.powerCutscenes && NIM_CONTENT.powerCutscenes[spec.id];
+      sub.textContent = nimLine && nimLine.announcer ? nimLine.announcer : "";
+    }
+    this.powerCutsceneCount = (this.powerCutsceneCount || 0) + 1;
+  }
+
+  _tickPowerCutscene(realDt) {
+    if (!(this.powerCineTimer > 0)) return;
+    this.powerCineTimer = Math.max(0, this.powerCineTimer - realDt);
+    if (this.powerCineTimer <= 0) {
+      this.targetTimeScale = 1;
+      const el = document.getElementById("bb-power-cine");
+      if (el) el.classList.add("hidden");
+    }
+  }
+
+  _cloneBotVisual(hb, color, opacity) {
+    const src = hb.model || hb.group;
+    const clone = src.clone(true);
+    clone.traverse((o) => {
+      if (!o.isMesh) return;
+      o.material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+      if (o.name && /outline/i.test(o.name)) o.visible = false;
+    });
+    clone.position.set(0, 0, 0);
+    const wrap = new THREE.Group();
+    wrap.add(clone);
+    wrap.rotation.y = hb.group.rotation.y;
+    return wrap;
+  }
+
+
+  _loadPowerProps(loader) {
+    this.powerProps = {};
+    const load = (file, key) => loader.load("assets/" + file, (gltf) => {
+      this.powerProps[key] = gltf.scene;
+      if (key === "rig" && this.scene) {
+        [[-26, -20], [26, -20], [-26, 18], [26, 18]].forEach(([x, z], i) => {
+          const rig = gltf.scene.clone(true);
+          rig.position.set(x, 0, z);
+          rig.rotation.y = Math.atan2(-x, -z);
+          rig.name = "stadiumLightRig" + i;
+          this.scene.add(rig);
+        });
+      }
+    });
+    load("court_crack.glb", "crack");
+    load("shockwave_ring.glb", "ring");
+    load("teleport_portal.glb", "portal");
+    load("ghost_trail.glb", "ghost");
+    load("stadium_light_rig.glb", "rig");
+  }
+
+  _spawnAfterimage(hb) {
+    const ghost = this.powerProps && this.powerProps.ghost && hb.special && hb.special.id === "ghost"
+      ? this.powerProps.ghost.clone(true)
+      : this._cloneBotVisual(hb, 0xc4b5fd, 0.45);
+    ghost.position.set(hb.pos.x, 0, hb.pos.z);
+    ghost.rotation.y = hb.group.rotation.y;
+    this.scene.add(ghost);
+    this.afterimages = this.afterimages || [];
+    this.afterimages.push({ mesh: ghost, life: 0.9 });
+  }
+
+  _spawnDecoy(hb) {
+    if (this.decoy && this.decoy.mesh) this.scene.remove(this.decoy.mesh);
+    const decoy = this._cloneBotVisual(hb, hb.scarfHex || 0x10b981, 0.62);
+    decoy.position.set(hb.pos.x + 2.4, 0, hb.pos.z - 1.6);
+    this.scene.add(decoy);
+    this.decoy = { mesh: decoy, life: 4.5 };
+  }
+
+  _setGhostVisual(hb, on) {
+    if (!hb || !hb.model) return;
+    hb.model.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach((m) => {
+        m.transparent = true;
+        m.opacity = on ? 0.38 : 1;
+        m.depthWrite = !on;
+      });
+    });
+  }
+
+  _spawnGroundCrack(x, z) {
+    let crack;
+    if (this.powerProps && this.powerProps.crack) {
+      crack = this.powerProps.crack.clone(true);
+      crack.position.set(x, 0.02, z);
+    } else {
+      crack = new THREE.Mesh(
+        new THREE.RingGeometry(0.35, 2.8, 16),
+        new THREE.MeshBasicMaterial({ color: 0x1c1917, transparent: true, opacity: 0.88, side: THREE.DoubleSide })
+      );
+      crack.rotation.x = -Math.PI / 2;
+      crack.position.set(x, 0.03, z);
+    }
+    this.scene.add(crack);
+    let wave;
+    if (this.powerProps && this.powerProps.ring) {
+      wave = this.powerProps.ring.clone(true);
+      wave.position.set(x, 0.08, z);
+    } else {
+      wave = new THREE.Mesh(
+        new THREE.RingGeometry(0.7, 1.05, 32),
+        new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.92, side: THREE.DoubleSide })
+      );
+      wave.rotation.x = -Math.PI / 2;
+      wave.position.set(x, 0.05, z);
+    }
+    this.scene.add(wave);
+    this.groundFx = this.groundFx || [];
+    this.groundFx.push({ crack, wave, life: 2.4 });
+  }
+
+
+  _tickAbilityFx(dt) {
+    const hb = this.humanBot;
+    this._tickPowerCutscene(dt);
+    if (this.dashTimer > 0 && hb) {
+      this.dashTimer -= dt;
+      for (const opp of this.bots) {
+        if (opp === hb) continue;
+        const d = Math.hypot(opp.pos.x - hb.pos.x, opp.pos.z - hb.pos.z);
+        if (d < 2.3) {
+          const dx = opp.pos.x - hb.pos.x;
+          const dz = opp.pos.z - hb.pos.z;
+          const len = Math.hypot(dx, dz) || 1;
+          opp.vel.x += (dx / len) * 16;
+          opp.vel.z += (dz / len) * 16;
           opp.triggerSlip(1);
         }
       }
-    } else if (id === "shockwave_slam" || id === "gravity_well") {
+    }
+    if (this.poundPending && hb && hb.onGround && hb.vy <= 0) {
+      this.poundPending = false;
+      this._spawnGroundCrack(hb.pos.x, hb.pos.z);
+      this.camShake = 0.7;
       for (const opp of this.bots) {
-        if (opp.team !== hb.team) {
-          const dx = opp.pos.x - hb.pos.x;
-          const dz = opp.pos.z - hb.pos.z;
+        if (opp === hb) continue;
+        const dx = opp.pos.x - hb.pos.x;
+        const dz = opp.pos.z - hb.pos.z;
+        const d = Math.hypot(dx, dz) || 1;
+        if (d < 8.5) {
+          opp.vel.x += (dx / d) * 16;
+          opp.vel.z += (dz / d) * 16;
+          opp.vy = 5.5;
+          opp.onGround = false;
+          opp.triggerSlip(1);
+        }
+      }
+    }
+    if (hb && hb.ghostTimer > 0) {
+      hb.ghostTimer -= dt;
+      if (hb.ghostTimer <= 0) this._setGhostVisual(hb, false);
+    }
+    if (this.afterimages) {
+      for (const a of this.afterimages) {
+        a.life -= dt;
+        a.mesh.traverse((o) => {
+          if (!o.material) return;
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          mats.forEach((m) => { m.transparent = true; m.opacity = Math.max(0, Math.min(1, a.life * 0.5)); });
+        });
+        if (a.life <= 0) this.scene.remove(a.mesh);
+      }
+      this.afterimages = this.afterimages.filter((a) => a.life > 0);
+    }
+    if (this.decoy) {
+      this.decoy.life -= dt;
+      this.decoy.mesh.rotation.y += dt * 2;
+      if (this.decoy.life <= 0) {
+        this.scene.remove(this.decoy.mesh);
+        this.decoy = null;
+      } else {
+        for (const opp of this.bots) {
+          if (opp.team === (hb && hb.team)) continue;
+          const dx = this.decoy.mesh.position.x - opp.pos.x;
+          const dz = this.decoy.mesh.position.z - opp.pos.z;
           const d = Math.hypot(dx, dz) || 1;
-          if (d < 6.5) {
-            opp.vel.x += (dx / d) * 12;
-            opp.vel.z += (dz / d) * 12;
-            opp.triggerSlip(1);
+          if (d < 10) {
+            opp.vel.x += (dx / d) * 6 * dt * 4;
+            opp.vel.z += (dz / d) * 6 * dt * 4;
           }
         }
       }
-    } else if (id === "venom_steal" || id === "blink_spin") {
-      if (this.ball.holder && this.ball.holder.team !== hb.team) {
-        this.ball.holder.stunTimer = 0.55;
-        this.ball.holder = hb;
-        this._showCallout("MAGNETIC STEAL!", "#ef4444");
-      } else {
-        hb.vel.x += Math.sin(hb.yaw) * 10;
-        hb.vel.z += Math.cos(hb.yaw) * 10;
+    }
+    if (this.groundFx) {
+      for (const g of this.groundFx) {
+        g.life -= dt;
+        const s = 1 + (2.4 - g.life) * 2.4;
+        g.wave.scale.setScalar(Math.min(s, 3.2));
+        const fade = (obj, op) => obj.traverse((o) => {
+          if (o.material) {
+            o.material.transparent = true;
+            o.material.opacity = op;
+          }
+        });
+        fade(g.wave, Math.max(0, g.life * 0.4));
+        fade(g.crack, Math.max(0, Math.min(0.88, g.life * 0.5)));
+        if (g.life <= 0) {
+          this.scene.remove(g.crack);
+          this.scene.remove(g.wave);
+        }
       }
-    } else if (id === "meteor_dunk" || id === "skyline_leap") {
-      if (this.ball.holder === hb) {
-        this.ball.setFire(2.6);
-        this.handleShootDown();
+      this.groundFx = this.groundFx.filter((g) => g.life > 0);
+    }
+    if (this.powerEffectTimer > 0 && hb && this.powerEffectId === "super_jump" && this.ball.holder === hb) {
+      const hoopX = hb.team === "blue" ? COURT.HOOP_X : -COURT.HOOP_X;
+      if (Math.hypot(hoopX - hb.pos.x, hb.pos.z) < 9.5 && hb.y > 1.2 && !this.charge.active) {
+        // keep leap available; dunk range handled elsewhere
+      }
+    }
+  }
+
+  _layoutPortraitNameTags() {
+    if (!this._tagLayer) {
+      const layer = document.createElement("div");
+      layer.id = "bb-portrait-tags";
+      layer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden;";
+      document.body.appendChild(layer);
+      this._tagLayer = layer;
+      this._tagEls = new Map();
+    }
+    const show = this.state === "intro_cutscene" || this.state === "playing" || this.state === "scored";
+    this._tagLayer.style.display = show ? "block" : "none";
+    if (!show) return;
+    const rect = this.canvas.getBoundingClientRect();
+    const items = [];
+    for (const b of this.bots) {
+      if (b.nameTagSprite) b.nameTagSprite.visible = false;
+      const wp = new THREE.Vector3();
+      b.group.updateMatrixWorld(true);
+      if (b.nameTagSprite) b.nameTagSprite.getWorldPosition(wp);
+      else wp.set(b.pos.x, 3.05, b.pos.z);
+      const ndc = wp.project(this.camera);
+      let el = this._tagEls.get(b.id);
+      if (!el) {
+        el = document.createElement("div");
+        el.style.cssText = "position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:800 11px system-ui,sans-serif;padding:2px 7px;border-radius:999px;border:2px solid #060911;line-height:1.2;";
+        this._tagLayer.appendChild(el);
+        this._tagEls.set(b.id, el);
+      }
+      const human = !!b.isHuman;
+      el.textContent = b.name;
+      el.style.background = human ? "#facc15" : (b.team === "blue" ? "#0284c7" : "#ea580c");
+      el.style.color = human ? "#090d16" : "#ffffff";
+      el.style.display = ndc.z > 1 ? "none" : "block";
+      const w = el.offsetWidth || 70;
+      const h = el.offsetHeight || 16;
+      let x = rect.left + (ndc.x * 0.5 + 0.5) * rect.width;
+      let y = rect.top + (-ndc.y * 0.5 + 0.5) * rect.height;
+      x = Math.max(rect.left + w / 2 + 4, Math.min(rect.right - w / 2 - 4, x));
+      y = Math.max(rect.top + h / 2 + 46, Math.min(rect.bottom - h / 2 - 4, y));
+      items.push({ el, x, y, w, h });
+    }
+    items.sort((a, b) => a.y - b.y);
+    const placed = [];
+    for (const it of items) {
+      for (let k = 0; k < 8; k++) {
+        let hit = false;
+        for (const p of placed) {
+          if (Math.abs(it.x - p.x) < (it.w + p.w) / 2 + 3 && Math.abs(it.y - p.y) < (it.h + p.h) / 2 + 2) {
+            it.y = p.y + (it.h + p.h) / 2 + 3;
+            hit = true;
+          }
+        }
+        if (!hit) break;
+      }
+      it.y = Math.min(rect.bottom - it.h / 2 - 4, it.y);
+      placed.push(it);
+      it.el.style.left = it.x + "px";
+      it.el.style.top = it.y + "px";
+    }
+  }
+
+  _layoutNameTags() {
+    if (!this.camera || !this.bots) return;
+    const portrait = window.innerHeight > window.innerWidth * 1.05;
+    if (portrait) {
+      this._layoutPortraitNameTags();
+      return;
+    }
+    if (this._tagLayer) this._tagLayer.style.display = "none";
+    for (const b of this.bots) {
+      if (b.nameTagSprite && b.hudVisible !== false) b.nameTagSprite.visible = true;
+    }
+    const placed = [];
+    const tags = [];
+    const vFov = (this.camera.fov * Math.PI) / 180;
+    const aspect = this.camera.aspect || 1;
+    for (const b of this.bots) {
+      const spr = b.nameTagSprite;
+      if (!spr || !spr.visible) continue;
+      spr.scale.set(portrait ? 0.95 : 2.15, portrait ? 0.28 : 0.58, 1);
+      spr.position.set(0, 3.05, 0);
+      b.group.updateMatrixWorld(true);
+      const wp = new THREE.Vector3();
+      spr.getWorldPosition(wp);
+      const dist = Math.max(0.5, wp.distanceTo(this.camera.position));
+      const worldH = 2 * dist * Math.tan(vFov / 2);
+      const worldW = worldH * aspect;
+      this.camera.updateMatrixWorld(true);
+      const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0).normalize();
+      const up = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 1).normalize();
+      const ndc0 = wp.clone().project(this.camera);
+      const ndcR = wp.clone().addScaledVector(right, spr.scale.x / 2).project(this.camera);
+      const ndcU = wp.clone().addScaledVector(up, spr.scale.y / 2).project(this.camera);
+      let halfW = Math.max(0.02, Math.abs(ndcR.x - ndc0.x)) * (portrait ? 1.45 : 1.1);
+      let halfH = Math.max(0.01, Math.abs(ndcU.y - ndc0.y)) * 1.15;
+      if (portrait && halfW > 0.30) {
+        const k = 0.30 / halfW;
+        spr.scale.x *= k;
+        spr.scale.y *= k;
+        halfW *= k;
+        halfH *= k;
+      }
+      const ndc = wp.clone().project(this.camera);
+      tags.push({ spr, bot: b, ndc, halfW, halfH });
+    }
+    tags.sort((a, b) => b.ndc.y - a.ndc.y);
+    for (const tag of tags) {
+      const pad = 0.03;
+      const minX = -1 + tag.halfW + pad;
+      const maxX = 1 - tag.halfW - pad;
+      let x = Math.max(minX, Math.min(maxX, tag.ndc.x));
+      let y = Math.max(-0.9 + tag.halfH, Math.min(0.72, tag.ndc.y));
+      for (let iter = 0; iter < 8; iter++) {
+        let moved = false;
+        for (const p of placed) {
+          if (Math.abs(x - p.x) < tag.halfW + p.halfW + 0.02 && Math.abs(y - p.y) < tag.halfH + p.halfH + 0.012) {
+            y -= tag.halfH + p.halfH + 0.02;
+            moved = true;
+          }
+        }
+        if (!moved) break;
+      }
+      y = Math.max(-0.92, y);
+      placed.push({ x, y, halfW: tag.halfW, halfH: tag.halfH });
+      if (Math.abs(x - tag.ndc.x) > 0.001 || Math.abs(y - tag.ndc.y) > 0.001) {
+        const target = new THREE.Vector3(x, y, tag.ndc.z);
+        target.unproject(this.camera);
+        const local = tag.bot.group.worldToLocal(target.clone());
+        tag.spr.position.copy(local);
       }
     }
   }
@@ -1914,7 +2434,34 @@ class BasketBotsGame {
 
     if (this.powerFx && this.state !== "charselect") this.powerFx.update(realDt);
     this.arena.update(realDt);
-    this.renderer.render(this.scene, this.camera);
+    this._layoutNameTags();
+    if (this.scene) {
+      const portrait = window.innerHeight > window.innerWidth * 1.05;
+      this.scene.traverse((o) => {
+        if (o.name === "backRibbon" || o.name === "sideRibbon") o.visible = !portrait;
+      });
+    }
+    if (this._resizeRenderer) {
+      const rr = this.canvas.getBoundingClientRect();
+      if (Math.abs(rr.width - (this._lastCanvasW || 0)) > 1 || Math.abs(rr.height - (this._lastCanvasH || 0)) > 1) {
+        this._lastCanvasW = rr.width; this._lastCanvasH = rr.height;
+        this._resizeRenderer();
+      }
+    }
+        if (!this.composer && !this._composerFailed) {
+          try {
+            const sz = this.renderer.getSize(new THREE.Vector2());
+            this.composer = new EffectComposer(this.renderer);
+            this.composer.addPass(new RenderPass(this.scene, this.camera));
+            this.composer.addPass(new UnrealBloomPass(sz, 0.32, 0.55, 0.82));
+            this.composer.addPass(new OutputPass());
+          } catch (e) {
+            this._composerFailed = true;
+            this.composer = null;
+          }
+        }
+        if (this.composer) this.composer.render();
+        else this.renderer.render(this.scene, this.camera);
   }
 
   // Item 14: Fixed Menu Spinning-Ball Pose — right arm cleanly extended OUT to the side/front,
@@ -2001,7 +2548,7 @@ class BasketBotsGame {
       if ((b.stamina ?? 100) < 22 && spd > 6.2) b.vel.multiplyScalar(0.92);
     }
     if (this.state === "playing") {
-      this._addHype(22 * dt);
+      this._addHype(11 * dt);
     }
     if (this.powerEffectTimer > 0) {
       this.powerEffectTimer = Math.max(0, this.powerEffectTimer - dt);
@@ -2072,6 +2619,7 @@ class BasketBotsGame {
 
   _updatePlaying(dt, realDt) {
     this._tickStaminaAndPower(realDt);
+    this._tickAbilityFx(realDt);
     this.gameClock = Math.max(0, this.gameClock - realDt);
     this.shotClock = Math.max(0, this.shotClock - dt);
     this.ai.updateGlobal(dt);
@@ -2129,6 +2677,7 @@ class BasketBotsGame {
         this.ball.launchShot(bot, rimSide, q, q > 0.85);
       },
       onAIPass: (fromBot, toBot) => {
+        if (!toBot || toBot.team !== fromBot.team || toBot === fromBot) return;
         fromBot.animMode = "pass";
         fromBot.actionTimer = 0.25;
         this.ball.launchPass(fromBot, toBot);
@@ -2208,6 +2757,8 @@ class BasketBotsGame {
       for (const b of this.bots) {
         if (b.stunTimer > 0 || b.slipTimer > 0) continue;
         if (this.ball.isPassInFlight && b === this.ball.lastShooter) continue;
+        // A pass in flight can only be caught by its intended teammate.
+        if (this.ball.isPassInFlight && this.ball.passTarget && b !== this.ball.passTarget) continue;
         const dx = this.ball.pos.x - b.pos.x;
         const dz = this.ball.pos.z - b.pos.z;
         const horiz = Math.hypot(dx, dz);
@@ -2223,7 +2774,8 @@ class BasketBotsGame {
           break;
         }
 
-        if (horiz < 1.15 && dy < 1.35 && (!this.ball.isShotInFlight || this.ball.pos.y < 2.25)) {
+        const catchR = (this.ball.isPassInFlight && b === this.ball.passTarget) ? 1.85 : 1.15;
+        if (horiz < catchR && dy < 1.6 && (!this.ball.isShotInFlight || this.ball.pos.y < 2.25)) {
           const prevTeam = this.ball.shotTeam;
           this.ball.holder = b;
           this.ball.isPassInFlight = false;
@@ -2278,7 +2830,7 @@ class BasketBotsGame {
       const sprinting = wantsSprint && stamina > 4;
       this.humanSprinting = sprinting;
       const statBoost = ((hb.stats?.speed || 88) - 85) * 0.055;
-      const powerSpeed = this.powerEffectTimer > 0 && ["lightning_dash", "inferno_cross", "skyline_leap"].includes(this.powerEffectId) ? 3.4 : 0;
+      const powerSpeed = this.powerEffectTimer > 0 && ["super_speed", "lightning_dash"].includes(this.powerEffectId) ? 5.2 : 0;
       const specialBoost = (hb.specialTimer > 0 ? 2.1 : 0) + powerSpeed;
       const sprintSpeed = stamina < 28 ? 9.6 : 11.8;
       const speed = ((sprinting ? sprintSpeed : 8.8) + statBoost + specialBoost) * this.activeBuff.speedMult;
@@ -2364,6 +2916,7 @@ class BasketBotsGame {
     this.arena.triggerCheer(isFireDunk || pts === 3);
     this.sound.playScoreJingle(isFireDunk || pts === 3);
     this.sound.playCrowdCheer(isFireDunk || pts === 3);
+    if (this.sound.swellCrowd) this.sound.swellCrowd(isFireDunk ? 0.28 : 0.18);
     this._triggerScoreFlash();
 
     if (scoringTeam === "blue") this._addHype(22);
@@ -2453,7 +3006,16 @@ class BasketBotsGame {
     let desiredPos;
     let desiredLook;
 
-    if (this.ankleCutsceneTimer > 0) {
+    if (this.powerCineTimer > 0 && this.humanBot) {
+      const hb = this.humanBot;
+      const orbit = (1.55 - this.powerCineTimer) * 0.9;
+      desiredPos = new THREE.Vector3(
+        THREE.MathUtils.clamp(hb.pos.x + Math.sin(orbit) * 1.6, -12, 12),
+        Math.max(9.2, hb.y + 8.4),
+        THREE.MathUtils.clamp(hb.pos.z + 5.4, -4, 6.2)
+      );
+      desiredLook = new THREE.Vector3(hb.pos.x, hb.y + 1.1, hb.pos.z);
+    } else if (this.ankleCutsceneTimer > 0) {
       // Item 22: Snappy close-up zoom-in camera punch on the Ankle-Breaker trip!
       desiredPos = new THREE.Vector3(this.ankleFocusPos.x - 2.2, 2.5, this.ankleFocusPos.z + 5.2);
       desiredLook = new THREE.Vector3(this.ankleFocusPos.x, 1.15, this.ankleFocusPos.z);

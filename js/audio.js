@@ -404,6 +404,15 @@ export class SoundEngine {
     osc.stop(t + 0.48);
   }
 
+  swellCrowd(amount = 0.18) {
+    if (!this.ctx || !this.ambientGain || this.musicMuted) return;
+    const t = this.ctx.currentTime;
+    const base = 0.085 + (this._intensity || 0) * 0.075;
+    this.ambientGain.gain.cancelScheduledValues(t);
+    this.ambientGain.gain.setTargetAtTime(Math.min(0.42, base + amount), t, 0.05);
+    this.ambientGain.gain.setTargetAtTime(base, t + 1.4, 0.45);
+  }
+
   playCrowdCheer(massive = false) {
     if (!this._ready() || !this._longNoiseBuf) return;
     const t = this.ctx.currentTime;

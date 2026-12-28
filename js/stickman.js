@@ -27,62 +27,62 @@ export const ROSTER_BOTS = [
     key: "blue_bolt", team: "blue", name: "BLUE BOLT", role: "PG",
     scarf: 0x1d9bf0, scarfCss: "#1d9bf0", accent: 0xf9fafb, headStyle: "classic",
     stats: { speed: 96, shot: 85, dunk: 78, def: 82 },
-    special: { id: "lightning_dash", icon: "", name: "LIGHTNING DASH", desc: "Electric cyan turbo burst + ankle-breaker aura", color: 0x38bdf8 }
+    special: { id: "super_speed", icon: "", name: "SUPER SPEED", desc: "Dash across the court and knock every defender out of the way", color: 0x38bdf8 }
   },
   {
     key: "cyan_pulse", team: "blue", name: "CYAN PULSE", role: "SG",
     scarf: 0x06b6d4, scarfCss: "#06b6d4", accent: 0x67e8f9, headStyle: "visor",
     stats: { speed: 85, shot: 97, dunk: 75, def: 81 },
-    special: { id: "zero_g_sniper", icon: "", name: "ZERO-G SNIPER", desc: "Widened green sweet-spot + plasma 3PT arc", color: 0x22d3ee }
+    special: { id: "fire_shot", icon: "", name: "FIRE SHOT", desc: "Ignite the ball and drain the next shot from deep", color: 0x22d3ee }
   },
   {
     key: "cobalt_sky", team: "blue", name: "COBALT SKY", role: "SF",
     scarf: 0x3b82f6, scarfCss: "#3b82f6", accent: 0x93c5fd, headStyle: "headband",
     stats: { speed: 90, shot: 82, dunk: 97, def: 85 },
-    special: { id: "meteor_dunk", icon: "", name: "METEOR DUNK", desc: "Super-leap from deep straight into a fire slam!", color: 0x60a5fa }
+    special: { id: "super_jump", icon: "", name: "SUPER JUMP", desc: "Huge leap that can dunk from far outside the paint", color: 0x60a5fa }
   },
   {
     key: "indigo_phantom", team: "blue", name: "INDIGO PHANTOM", role: "PF",
     scarf: 0x6366f1, scarfCss: "#6366f1", accent: 0xc4b5fd, headStyle: "stars",
     stats: { speed: 87, shot: 81, dunk: 89, def: 95 },
-    special: { id: "blink_spin", icon: "", name: "BLINK SPIN", desc: "Phase-spin past defenders or magnetic ball-rip", color: 0x818cf8 }
+    special: { id: "forward_teleport", icon: "", name: "FORWARD TELEPORT", desc: "Blink ahead and leave a fading afterimage", color: 0x818cf8 }
   },
   {
     key: "gold_titan", team: "blue", name: "GOLD TITAN", role: "C",
     scarf: 0xeab308, scarfCss: "#eab308", accent: 0xfef08a, headStyle: "headband",
     stats: { speed: 78, shot: 77, dunk: 96, def: 97 },
-    special: { id: "shockwave_slam", icon: "", name: "SHOCKWAVE SLAM", desc: "Golden shockwave knocks back defenders + rim power", color: 0xfacc15 }
+    special: { id: "ground_pound", icon: "", name: "GROUND POUND", desc: "Leap and slam the court, cracking it with a shockwave that knocks players back", color: 0xfacc15 }
   },
   // SOLAR STRIKERS (ORANGE SQUAD 5..9)
   {
     key: "blaze_runner", team: "orange", name: "BLAZE RUNNER", role: "PG",
     scarf: 0xf97316, scarfCss: "#f97316", accent: 0xfdba74, headStyle: "headband",
     stats: { speed: 95, shot: 86, dunk: 81, def: 81 },
-    special: { id: "inferno_cross", icon: "", name: "INFERNO CROSS", desc: "Blazing double-crossover stumbles all defenders", color: 0xf97316 }
+    special: { id: "time_freeze", icon: "", name: "TIME FREEZE", desc: "Freeze nearby defenders inside a slow-time zone", color: 0xf97316 }
   },
   {
     key: "crimson_viper", team: "orange", name: "CRIMSON VIPER", role: "SG",
     scarf: 0xef4444, scarfCss: "#ef4444", accent: 0xfca5a5, headStyle: "visor",
     stats: { speed: 91, shot: 89, dunk: 83, def: 94 },
-    special: { id: "venom_steal", icon: "", name: "VENOM STEAL", desc: "Wide-arc lunge strip + turbo breakaway burst", color: 0xef4444 }
+    special: { id: "magnet_ball", icon: "", name: "MAGNET BALL", desc: "Pull the ball to your hands from a wide radius", color: 0xef4444 }
   },
   {
     key: "emerald_hawk", team: "orange", name: "EMERALD HAWK", role: "SF",
     scarf: 0x10b981, scarfCss: "#10b981", accent: 0x6ee7b7, headStyle: "stars",
     stats: { speed: 89, shot: 84, dunk: 95, def: 89 },
-    special: { id: "skyline_leap", icon: "", name: "SKYLINE LEAP", desc: "Gravity-defying super leap for dunks & blocks", color: 0x10b981 }
+    special: { id: "clone_decoy", icon: "", name: "CLONE DECOY", desc: "Drop a decoy clone that draws defenders away", color: 0x10b981 }
   },
   {
     key: "rose_nova", team: "orange", name: "ROSE NOVA", role: "PF",
     scarf: 0xf43f5e, scarfCss: "#f43f5e", accent: 0xfda4af, headStyle: "visor",
     stats: { speed: 86, shot: 96, dunk: 83, def: 84 },
-    special: { id: "starburst_fade", icon: "", name: "STARBURST FADE", desc: "Unblockable high-arc fadeaway with hot hand", color: 0xf43f5e }
+    special: { id: "gravity_pull", icon: "", name: "GRAVITY PULL", desc: "Pull nearby defenders and loose balls toward you", color: 0xf43f5e }
   },
   {
     key: "violet_apex", team: "orange", name: "VIOLET APEX", role: "C",
     scarf: 0xa855f7, scarfCss: "#a855f7", accent: 0xd8b4fe, headStyle: "classic",
     stats: { speed: 80, shot: 80, dunk: 94, def: 96 },
-    special: { id: "gravity_well", icon: "", name: "GRAVITY WELL", desc: "Magnetic rebound pull + defender pushback", color: 0xa855f7 }
+    special: { id: "ghost", icon: "", name: "GHOST", desc: "Turn translucent, pass through defenders, and cannot be stolen from", color: 0xa855f7 }
   },
 ];
 
@@ -90,6 +90,25 @@ export const TEAM_PALETTES = {
   blue: ROSTER_BOTS.slice(0, 5),
   orange: ROSTER_BOTS.slice(5, 10),
 };
+
+
+export const POWER_CATALOG = [
+  { id: "super_speed", name: "SUPER SPEED", desc: "Dash across the court and knock every defender out of the way", color: 0x38bdf8 },
+  { id: "ground_pound", name: "GROUND POUND", desc: "Leap and slam the court, cracking it with a shockwave that knocks players back", color: 0xfacc15 },
+  { id: "forward_teleport", name: "FORWARD TELEPORT", desc: "Blink ahead and leave a fading afterimage", color: 0x818cf8 },
+  { id: "ghost", name: "GHOST", desc: "Turn translucent, pass through defenders, and cannot be stolen from", color: 0xc4b5fd },
+  { id: "super_jump", name: "SUPER JUMP", desc: "Huge leap that can dunk from far outside the paint", color: 0x60a5fa },
+  { id: "fire_shot", name: "FIRE SHOT", desc: "Ignite the ball and drain the next shot from deep", color: 0xf97316 },
+  { id: "time_freeze", name: "TIME FREEZE", desc: "Freeze nearby defenders inside a slow-time zone", color: 0x67e8f9 },
+  { id: "magnet_ball", name: "MAGNET BALL", desc: "Pull the ball to your hands from a wide radius", color: 0xef4444 },
+  { id: "clone_decoy", name: "CLONE DECOY", desc: "Drop a decoy clone that draws defenders away", color: 0x10b981 },
+  { id: "gravity_pull", name: "GRAVITY PULL", desc: "Pull nearby defenders and loose balls toward you", color: 0xf43f5e },
+  { id: "thunder_clap", name: "THUNDER CLAP", desc: "Stun every nearby opponent with a thunder burst", color: 0xfde047 },
+  { id: "ice_trail", name: "ICE TRAIL", desc: "Freeze the floor so nearby defenders slide and slow down", color: 0xbae6fd },
+  { id: "orbit_shield", name: "ORBIT SHIELD", desc: "Orbiting shield blocks steals and bumps defenders away", color: 0x34d399 },
+  { id: "rocket_pass", name: "ROCKET PASS", desc: "Fire a rocket-speed pass to the most open teammate", color: 0xfb7185 },
+  { id: "mirror_step", name: "MIRROR STEP", desc: "Sidestep through a mirror flash and steal if a defender is close", color: 0xa78bfa },
+];
 
 export const CUSTOM_SCARF_COLORS = [
   { name: "Sky",     hex: 0x1d9bf0, css: "#1d9bf0" },
@@ -1093,8 +1112,9 @@ export class StickmanBot {
     }
 
     // 8. VELOCITY-MATCHED BASKETBALL LOCOMOTION (Idle Bounce / Walk / Hustle Jog / Full Sprint / Defensive Slide / Dribble Crouch!)
-    const strideFreq = speed > 0.35 ? (4.5 + speed * 1.45) : 3.2;
-    this.stridePhase += dt * strideFreq;
+    const strideLen = 1.15 + Math.min(1.1, speed * 0.08);
+    if (speed > 0.35) this.stridePhase += (speed * dt / strideLen) * Math.PI;
+    else this.stridePhase += dt * 2.2;
     if (hasBall) this.dribblePhase += dt * (8.5 + speed * 0.7);
 
     const crouchDrop = this.isDefending ? 0.19 : (hasBall ? 0.14 : (0.04 + moveRatio * 0.06));

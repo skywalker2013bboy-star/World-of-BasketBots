@@ -1203,7 +1203,122 @@
       .bb-device-opt svg { width: 56px; height: 56px; }
     }
 
-  </style>
+
+    /* Mobile gamepad separator strip */
+    #bb-gamepad-strip {
+      display: none;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: 228px;
+      z-index: -1;
+      background: linear-gradient(180deg, #111827 0%, #090d16 100%);
+      border-top: 4px solid #0b1220;
+      box-shadow: 0 -8px 0 rgba(250, 204, 21, 0.18);
+      pointer-events: none;
+    }
+    body.bb-device-mobile.bb-playing #bb-gamepad-strip { display: block; }
+    body.bb-device-mobile.bb-playing #bb-canvas {
+      height: calc(100dvh - 228px) !important;
+      bottom: 228px !important;
+    }
+    body.bb-device-mobile.bb-playing .gsgp-slot-left {
+      bottom: 18px !important;
+      left: 12px !important;
+    }
+    body.bb-device-mobile.bb-playing .gsgp-slot-right {
+      bottom: 14px !important;
+      right: 8px !important;
+    }
+    body.bb-device-mobile.bb-playing .bb-hype-wrap {
+      left: 50% !important;
+      right: auto !important;
+      bottom: 168px !important;
+      transform: translateX(-50%);
+      min-width: 118px;
+      max-width: 150px;
+      z-index: 6;
+    }
+    body.bb-device-mobile.bb-playing .bb-ab-cluster {
+      grid-template-columns: repeat(3, 68px);
+      grid-template-rows: repeat(2, 68px);
+      gap: 8px;
+    }
+    body.bb-device-mobile.bb-playing .bb-act-btn,
+    body.bb-device-mobile.bb-playing .bb-btn-combo,
+    body.bb-device-mobile.bb-playing .bb-btn-special {
+      width: 68px !important;
+      height: 68px !important;
+    }
+    .bb-power-cine-line {
+      margin-top: 10px; font-weight: 800; color: #fde68a; font-size: clamp(14px, 2.4vw, 24px);
+      text-shadow: 0 3px 0 #090d16; text-align: center; padding: 0 16px;
+    }
+    #bb-power-cine { flex-direction: column; align-items: center;
+      position: fixed; inset: 0; z-index: 20; pointer-events: none;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding-top: 18vh;
+      background: radial-gradient(circle at 50% 45%, rgba(0,0,0,0) 30%, rgba(2,6,23,0.45) 100%);
+    }
+    #bb-power-cine.hidden { display: none !important; }
+    .bb-power-cine-name {
+      font-weight: 900; letter-spacing: 0.08em; color: #fff;
+      font-size: clamp(28px, 6vw, 64px);
+      text-shadow: 0 5px 0 #090d16, 0 0 24px #facc15;
+      -webkit-text-stroke: 2px #090d16;
+    }
+    body.bb-device-computer #bb-key-legend {
+      font-size: 14px;
+      padding: 12px 14px;
+      max-width: 340px;
+      line-height: 1.55;
+    }
+    #bb-canvas { filter: contrast(1.06) saturate(1.08); }
+    @media (max-aspect-ratio: 3/4) {
+      .bb-intro-top { padding-right: 0; flex-wrap: wrap; }
+      .bb-vs-badge { font-size: 11px; padding: 5px 10px; max-width: 62vw; }
+      body .gsgp-slot-bottom { top: 46px !important; }
+      #bb-skip-cutscene-btn { margin-top: 2px; }
+    }
+    @media (orientation: portrait) {
+      body.bb-device-mobile.bb-playing #bb-gamepad-strip { height: 246px; }
+      body.bb-device-mobile.bb-playing #bb-canvas {
+        height: calc(100dvh - 246px) !important;
+        bottom: 246px !important;
+      }
+    }
+
+  /* portrait action cluster */
+
+    @media (orientation: portrait) {
+      body.bb-device-mobile.bb-playing .gsgp-slot-right {
+        right: 4px !important;
+        width: 210px !important;
+        height: 150px !important;
+      }
+      body.bb-device-mobile.bb-playing .bb-ab-cluster {
+        grid-template-columns: repeat(3, 62px);
+        grid-template-rows: repeat(2, 62px);
+        gap: 6px;
+      }
+      body.bb-device-mobile.bb-playing .bb-act-btn,
+      body.bb-device-mobile.bb-playing .bb-btn-combo,
+      body.bb-device-mobile.bb-playing .bb-btn-special {
+        width: 62px !important;
+        height: 62px !important;
+      }
+      body.bb-device-mobile.bb-playing .gsgp-slot-left {
+        width: 108px !important;
+        height: 108px !important;
+      }
+      body.bb-device-mobile.bb-playing .bb-joystick-base {
+        width: 104px !important;
+        height: 104px !important;
+      }
+      .gsgp-slot-bottom { top: 52px !important; right: 6px !important; }
+      .bb-pill-btn { font-size: 10px !important; padding: 4px 7px !important; }
+    }
+
+</style>
 <style id="gs-madeby-splash-style">
 #gs-madeby-splash{position:fixed;inset:0;z-index:2147483647;background:#000;display:flex;align-items:center;justify-content:center;opacity:1}
 #gs-madeby-splash.gsMadeByDone{display:none!important;pointer-events:none!important}
@@ -1291,6 +1406,8 @@ setTimeout(done,20000);
   <div><b>DEFEND</b> I &nbsp; <b>POWER</b> E</div>
 </div>
 
+  <div id="bb-gamepad-strip" aria-hidden="true"></div>
+  <div id="bb-power-cine" class="hidden"><div class="bb-power-cine-name">POWER</div></div>
   <div id="bb-host"></div>
 
   <template id="bb-overlay-tpl">
@@ -1347,6 +1464,10 @@ setTimeout(done,20000);
           <div class="bb-cf-row">
             <span class="bb-cf-label">Build</span>
             <div id="bb-cf-archetypes" class="bb-chip-row"></div>
+          </div>
+          <div class="bb-cf-row">
+            <span class="bb-cf-label">Power</span>
+            <div id="bb-cf-powers" class="bb-chip-row"></div>
           </div>
         </div>
 
