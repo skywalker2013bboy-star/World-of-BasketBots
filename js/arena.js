@@ -1,4 +1,4 @@
-import * as THREE from "../vendor/three.module.js";
+import * as THREE from "../vendor/three.module.js?v=d70974d-1798460891";
 
 // Even bigger 44m x 26m court for huge 5v5 spacing.
 export const COURT = {

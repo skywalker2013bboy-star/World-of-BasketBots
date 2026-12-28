@@ -1,7 +1,8 @@
-import * as THREE from "../vendor/three.module.js";
-import { COURT } from "./arena.js";
+import * as THREE from "../vendor/three.module.js?v=d70974d-1798460891";
+import { COURT } from "./arena.js?v=d70974d-1798460891";
 
 export const BALL_R = 0.145 * 1.68; // ~1.68x larger, still fits the rim
+export const SCORE_R = COURT.RIM_R * 1.6; // forgiving scoring radius
 export const GRAVITY = -21.5;
 
 export class BasketballPhysics {
@@ -424,7 +425,10 @@ export class BasketballPhysics {
 
             const vn = this.vel.x * cx + this.vel.y * cy + this.vel.z * cz;
             if (vn < 0) {
-              const e = 0.56;
+              // Forgiving rim: a ball dropping onto the iron keeps less bounce and is
+              // funnelled toward the hoop center instead of kicking back out.
+              const dropping = this.vel.y < 0.5 && cy > -0.35;
+              const e = dropping ? 0.22 : 0.56;
               this.vel.x -= (1 + e) * vn * cx;
               this.vel.y -= (1 + e) * vn * cy;
               this.vel.z -= (1 + e) * vn * cz;
@@ -433,13 +437,45 @@ export class BasketballPhysics {
                 this.sound.playRimClank(Math.min(1, Math.abs(vn) / 8));
                 this.lastBounceSfx = 0.10;
               }
+              if (dropping) {
+                const hx = hoop.rimPos.x - this.pos.x;
+                const hz = hoop.rimPos.z - this.pos.z;
+                const hl = Math.hypot(hx, hz);
+                if (hl > 0.001) {
+                  this.vel.x += (hx / hl) * 2.6;
+                  this.vel.z += (hz / hl) * 2.6;
+                }
+                // Cancel outward horizontal speed so the ball falls in, not away.
+                const outward = this.vel.x * nx + this.vel.z * nz;
+                if (outward > 0) {
+                  this.vel.x -= outward * nx;
+                  this.vel.z -= outward * nz;
+                }
+                if (this.vel.y > -1.0) this.vel.y = -1.8;
+              }
             }
+          }
+        }
+
+        // Soft funnel: a descending ball near the rim is drawn toward the hoop center.
+        if (this.isShotInFlight && this.vel.y < 0 && ry < 0.7 && ry > -0.45 && horizDist > 0.01 && horizDist < SCORE_R + BALL_R) {
+          const pull = Math.min(horizDist, 7.0 * sdt);
+          this.pos.x -= (rx / horizDist) * pull;
+          this.pos.z -= (rz / horizDist) * pull;
+          const radial = (this.vel.x * rx + this.vel.z * rz) / horizDist;
+          if (radial > 0) {
+            this.vel.x -= (rx / horizDist) * radial * 0.6;
+            this.vel.z -= (rz / horizDist) * radial * 0.6;
           }
         }
 
         // Score Detection
         if (!this.scoredThisFlight && this.prevY >= hoop.rimPos.y - 0.05 && this.pos.y < hoop.rimPos.y - 0.05) {
-          if (horizDist < COURT.RIM_R - 0.02 && this.vel.y < 0) {
+          // Bigger scoring box: count a make when the ball descends through rim height
+          // anywhere within about 1.6x the rim radius.
+          const sdx = this.pos.x - hoop.rimPos.x;
+          const sdz = this.pos.z - hoop.rimPos.z;
+          if (Math.hypot(sdx, sdz) < SCORE_R && this.vel.y < 0) {
             this.scoredThisFlight = true;
             this.isShotInFlight = false;
             hoop.net.triggerSwish(this.vel.x, this.vel.z);

@@ -1,4 +1,4 @@
-import * as THREE from "../vendor/three.module.js";
+import * as THREE from "../vendor/three.module.js?v=d70974d-1798460891";
 
 function mat(color, opacity = 0.85) {
   return new THREE.MeshBasicMaterial({

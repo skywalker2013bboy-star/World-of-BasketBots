@@ -1,4 +1,4 @@
-import * as THREE from "../vendor/three.module.js";
+import * as THREE from "../vendor/three.module.js?v=d70974d-1798460891";
 
 // 3-step nearest-filtered toon gradient map for crisp cel shading
 export function createToonGradient() {

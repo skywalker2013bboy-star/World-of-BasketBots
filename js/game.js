@@ -1,11 +1,11 @@
-import * as THREE from "../vendor/three.module.js";
-import { GLTFLoader } from "../vendor/loaders/GLTFLoader.js";
-import { EffectComposer } from "../vendor/postprocessing/EffectComposer.js";
-import { RenderPass } from "../vendor/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "../vendor/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "../vendor/postprocessing/OutputPass.js";
-import { SoundEngine } from "./audio.js";
-import { buildArena, COURT } from "./arena.js";
+import * as THREE from "../vendor/three.module.js?v=d70974d-1798460891";
+import { GLTFLoader } from "../vendor/loaders/GLTFLoader.js?v=d70974d-1798460891";
+import { EffectComposer } from "../vendor/postprocessing/EffectComposer.js?v=d70974d-1798460891";
+import { RenderPass } from "../vendor/postprocessing/RenderPass.js?v=d70974d-1798460891";
+import { UnrealBloomPass } from "../vendor/postprocessing/UnrealBloomPass.js?v=d70974d-1798460891";
+import { OutputPass } from "../vendor/postprocessing/OutputPass.js?v=d70974d-1798460891";
+import { SoundEngine } from "./audio.js?v=d70974d-1798460891";
+import { buildArena, COURT } from "./arena.js?v=d70974d-1798460891";
 import {
   loadModels,
   StickmanBot,
@@ -19,11 +19,11 @@ import {
   loadCustomBot,
   saveCustomBot,
   POWER_CATALOG,
-} from "./stickman.js";
-import { BasketballPhysics, GRAVITY } from "./physics.js";
-import { BasketballAI } from "./ai.js";
-import { NIM_CONTENT } from "./nim-content.js";
-import { PowerFx } from "./powerfx.js";
+} from "./stickman.js?v=d70974d-1798460891";
+import { BasketballPhysics, GRAVITY } from "./physics.js?v=d70974d-1798460891";
+import { BasketballAI } from "./ai.js?v=d70974d-1798460891";
+import { NIM_CONTENT } from "./nim-content.js?v=d70974d-1798460891";
+import { PowerFx } from "./powerfx.js?v=d70974d-1798460891";
 
 // Item 5 & 8: Longer 5:00 match clock + First to 21 win target!
 const GAME_DURATION = 300;
