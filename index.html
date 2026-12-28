@@ -1328,6 +1328,68 @@
 @keyframes gsMadeByIn{from{opacity:0}to{opacity:1}}
 @keyframes gsMadeByOut{from{opacity:1}to{opacity:0}}
 @keyframes gsMadeByOverlay{0%,85.25%{opacity:1;visibility:visible}99.99%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden}}
+
+    /* Portrait phone: device picker fits inside the card and screen */
+    @media (max-width: 640px), (orientation: portrait) {
+      .bb-device-card { width: min(720px, 92vw); max-width: 92vw; padding: 20px 14px 18px; overflow: hidden; }
+      .bb-device-options { grid-template-columns: minmax(0, 1fr); width: 100%; }
+      .bb-device-opt { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+      .bb-device-opt .bb-device-sub { white-space: normal; }
+    }
+    .bb-cf-steps { display: none; }
+    .bb-tile-ico { display: none; }
+    /* Portrait phone character select: preview on top, controls as a bottom sheet */
+    @media (orientation: portrait) {
+      #bb-charselect {
+        flex-direction: column; justify-content: flex-end; align-items: stretch;
+        padding: 0;
+        background: linear-gradient(180deg, rgba(6,10,20,0) 0%, rgba(6,10,20,0.05) 40%, rgba(6,10,20,0.55) 50%, rgba(6,10,20,0.9) 56%);
+      }
+      #bb-charselect .bb-cs-panel {
+        width: 100% !important; max-width: 100%;
+        height: 54dvh; max-height: 54dvh;
+        border-radius: 20px 20px 0 0;
+        border-left: 0; border-right: 0; border-bottom: 0;
+        padding: 8px 10px 6px;
+        overflow: hidden !important;
+        display: flex; flex-direction: column; gap: 5px;
+      }
+      #bb-charselect .bb-cs-header { flex: 0 0 auto; }
+      #bb-charselect .bb-cs-title { font-size: 13px; }
+      #bb-roster-view { flex: 0 0 auto; }
+      #bb-charselect .bb-wheel-wrap { min-height: 92px; }
+      #bb-charselect .bb-roster-wheel { height: 92px; }
+      #bb-custom-view { flex: 1 1 auto; min-height: 0; overflow-y: auto; gap: 5px; padding: 6px 8px; }
+      #bb-custom-view .bb-cf-row { gap: 4px; }
+      .bb-cf-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex: 0 0 auto; }
+      .bb-cf-step {
+        border: 2px solid #090d16; border-radius: 999px; padding: 5px 4px;
+        font-size: 11px; font-weight: 900; letter-spacing: 0.06em;
+        background: #1e293b; color: #cbd5e1;
+      }
+      .bb-cf-step.active { background: linear-gradient(180deg, #facc15, #f59e0b); color: #090d16; }
+      #bb-custom-view .bb-cf-row[data-step] { display: none; }
+      #bb-custom-view[data-step="look"] .bb-cf-row[data-step="look"],
+      #bb-custom-view[data-step="build"] .bb-cf-row[data-step="build"],
+      #bb-custom-view[data-step="power"] .bb-cf-row[data-step="power"] { display: flex; }
+      #bb-custom-view .bb-cf-label { min-width: 54px; font-size: 9px; }
+      #bb-cf-heads, #bb-cf-archetypes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      #bb-cf-powers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+      #bb-custom-view .bb-cf-row[data-step="power"] { flex-direction: column; align-items: stretch; }
+      #bb-cf-heads .bb-chip, #bb-cf-archetypes .bb-chip, #bb-cf-powers .bb-chip {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+        padding: 4px 2px; min-height: 50px; text-align: center; font-size: 8.5px; line-height: 1.05;
+      }
+      #bb-cf-heads .bb-tile-ico, #bb-cf-archetypes .bb-tile-ico, #bb-cf-powers .bb-tile-ico { display: block; width: 24px; height: 24px; }
+      #bb-cf-heads .bb-tile-ico svg, #bb-cf-archetypes .bb-tile-ico svg, #bb-cf-powers .bb-tile-ico svg { width: 24px; height: 24px; display: block; }
+      #bb-charselect .bb-info-card { flex: 0 0 auto; padding: 5px 8px; gap: 3px; }
+      #bb-charselect .bb-info-desc { font-size: 10px; line-height: 1.2; }
+      #bb-charselect .bb-cs-footer {
+        flex: 0 0 auto; position: sticky; bottom: 0; margin-top: 0;
+        padding-top: 4px; background: rgba(11, 18, 36, 0.96);
+      }
+      #bb-charselect .bb-tipoff-btn { padding: 9px 18px; font-size: 13px; }
+    }
 </style>
 </head>
 <body class="gsgp-page">
@@ -1444,28 +1506,33 @@ setTimeout(done,20000);
           </div>
         </div>
 
-        <div id="bb-custom-view" class="bb-custom-form hidden">
-          <div class="bb-cf-row">
+        <div id="bb-custom-view" class="bb-custom-form hidden" data-step="look">
+          <div class="bb-cf-steps" role="tablist">
+            <button type="button" class="bb-cf-step active" data-step="look">LOOK</button>
+            <button type="button" class="bb-cf-step" data-step="build">BUILD</button>
+            <button type="button" class="bb-cf-step" data-step="power">POWER</button>
+          </div>
+          <div class="bb-cf-row" data-step="look">
             <span class="bb-cf-label">Name Tag</span>
             <input id="bb-cf-name" class="bb-cf-input" type="text" maxlength="14" value="GIO CUSTOM">
           </div>
-          <div class="bb-cf-row">
+          <div class="bb-cf-row" data-step="look">
             <span class="bb-cf-label">Scarf</span>
             <div id="bb-cf-scarves" class="bb-swatches"></div>
           </div>
-          <div class="bb-cf-row">
+          <div class="bb-cf-row" data-step="look">
             <span class="bb-cf-label">Accent</span>
             <div id="bb-cf-accents" class="bb-swatches"></div>
           </div>
-          <div class="bb-cf-row">
+          <div class="bb-cf-row" data-step="look">
             <span class="bb-cf-label">Head Style</span>
             <div id="bb-cf-heads" class="bb-chip-row"></div>
           </div>
-          <div class="bb-cf-row">
+          <div class="bb-cf-row" data-step="build">
             <span class="bb-cf-label">Build</span>
             <div id="bb-cf-archetypes" class="bb-chip-row"></div>
           </div>
-          <div class="bb-cf-row">
+          <div class="bb-cf-row" data-step="power">
             <span class="bb-cf-label">Power</span>
             <div id="bb-cf-powers" class="bb-chip-row"></div>
           </div>
@@ -1499,7 +1566,7 @@ setTimeout(done,20000);
 
         <div class="bb-cs-footer">
           <button id="bb-cs-back" class="bb-back-btn" type="button">BACK</button>
-          <button id="bb-tipoff-btn" class="bb-tipoff-btn" type="button">TIP OFF (5V5) ></button>
+          <button id="bb-tipoff-btn" class="bb-tipoff-btn" type="button">PLAY (5V5) ></button>
         </div>
       </div>
     </div>

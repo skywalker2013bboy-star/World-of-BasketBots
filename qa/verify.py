@@ -405,6 +405,38 @@ with sync_playwright() as p:
       const statJoy = overlap(stats, joy);
       return { strip, joy, stats, btns: btns.length, statBtn, joyBtn, statJoy };
     }""")
+    # Portrait phone 460x1024: PLAY must be inside the viewport on roster and custom screens
+    phone.evaluate("() => window.__BASKETBOTS__.openCharSelect()")
+    time.sleep(0.8)
+    PLAY_JS = """() => {
+      const b = document.getElementById('bb-tipoff-btn');
+      const r = b.getBoundingClientRect();
+      const cs = getComputedStyle(b);
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const hit = document.elementFromPoint(cx, cy);
+      return {
+        text: b.textContent.replace(/\s+/g, ' ').trim(),
+        top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right),
+        vw, vh,
+        visible: cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0.05 && r.width > 20 && r.height > 10,
+        inViewport: r.top >= 0 && r.left >= 0 && r.bottom <= vh + 1 && r.right <= vw + 1,
+        hittable: !!(hit && (hit === b || b.contains(hit))),
+        steps: Array.from(document.querySelectorAll('.bb-cf-step')).map(x => x.textContent.trim()),
+      };
+    }"""
+    roster_play = phone.evaluate(PLAY_JS)
+    phone.screenshot(path=os.path.join(SHOTS, "11_portrait_roster.png"))
+    phone.click("#bb-tab-custom")
+    time.sleep(0.6)
+    custom_play = {}
+    for st in ["look", "build", "power"]:
+        phone.click(f".bb-cf-step[data-step='{st}']")
+        time.sleep(0.5)
+        custom_play[st] = phone.evaluate(PLAY_JS)
+        phone.screenshot(path=os.path.join(SHOTS, f"12_portrait_custom_{st}.png"))
+    portrait_play_buttons = {"roster": roster_play, "custom": custom_play}
+
     phone.close()
 
     browser.close()
@@ -431,6 +463,7 @@ report = {
     "court_size": [play_state["courtW"], play_state["courtD"]],
     "ball_scale": play_state.get("ballScale"),
     "bot_scale": play_state.get("botScale"),
+    "portrait_play_buttons": portrait_play_buttons,
     "cam_y": play_state.get("camPos", {}).get("y"),
     "canvas": canvas_box,
     "char_select": cs_layout,
@@ -525,6 +558,11 @@ assert audio_state.get("ctx"), f"Audio context missing: {audio_state}"
 assert len(power_results) == 15 and all(p["cine"] and p["cine"] > 0 and p["fx"] for p in power_results), f"Power cutscenes failed: {power_results}"
 assert gamepad_layout.get("strip") and gamepad_layout["strip"].get("vis"), f"Gamepad strip missing: {gamepad_layout}"
 assert not gamepad_layout.get("statBtn") and not gamepad_layout.get("joyBtn") and not gamepad_layout.get("statJoy"), f"Mobile gamepad overlap: {gamepad_layout}"
+for _name, _pb in [("roster", portrait_play_buttons["roster"])] + [(f"custom/{k}", v) for k, v in portrait_play_buttons["custom"].items()]:
+    assert _pb["vw"] == 460 and _pb["vh"] == 1024, f"Portrait viewport wrong: {_pb}"
+    assert _pb["visible"] and _pb["inViewport"] and _pb["hittable"], f"PLAY not within 460x1024 viewport on {_name}: {_pb}"
+    assert "PLAY" in _pb["text"], f"Button is not PLAY on {_name}: {_pb}"
+print("PORTRAIT PLAY IN VIEWPORT (roster + custom look/build/power):", json.dumps(portrait_play_buttons))
 print("ALL 23-ITEM QA ASSERTIONS PASSED!")
 
 

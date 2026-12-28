@@ -63,13 +63,26 @@ const SVG_ICONS = {
   ring: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="#fde047" stroke-width="3"/><circle cx="12" cy="12" r="3" fill="#facc15"/></svg>',
 };
 function iconSvg(name) { return SVG_ICONS[name] || SVG_ICONS.star; }
+function headTileSvg(id) {
+  const face = '<circle cx="12" cy="12" r="8.5" fill="#f8fafc" stroke="#090d16" stroke-width="2"/>';
+  if (id === "visor") return `<svg viewBox="0 0 24 24" aria-hidden="true">${face}<rect x="4" y="9" width="16" height="4.5" rx="2" fill="#22d3ee" stroke="#090d16" stroke-width="1.4"/></svg>`;
+  if (id === "headband") return `<svg viewBox="0 0 24 24" aria-hidden="true">${face}<path d="M4 8.5h16" stroke="#ef4444" stroke-width="3"/><path d="M7 14h3M14 14h3" stroke="#090d16" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  if (id === "stars") return `<svg viewBox="0 0 24 24" aria-hidden="true">${face}<path d="M8.5 11l.8 1.7 1.8.2-1.3 1.3.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.3 1.8-.2zM15.5 11l.8 1.7 1.8.2-1.3 1.3.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.3 1.8-.2z" fill="#facc15" stroke="#090d16" stroke-width="0.6"/></svg>`;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${face}<path d="M6.5 12h11" stroke="#090d16" stroke-width="2" stroke-linecap="round"/></svg>`;
+}
+
 function iconForPower(id) {
   if (!id) return iconSvg("star");
   if (id.includes("lightning") || id.includes("bolt")) return iconSvg("bolt");
   if (id.includes("sniper") || id.includes("arc") || id.includes("catch")) return iconSvg("target");
   if (id.includes("meteor") || id.includes("inferno") || id.includes("blaze") || id.includes("dunk")) return iconSvg("flame");
   if (id.includes("magnet") || id.includes("gold") || id.includes("gravity") || id.includes("violet")) return iconSvg("ring");
-  if (id.includes("steal") || id.includes("viper") || id.includes("defend")) return iconSvg("shield");
+  if (id.includes("steal") || id.includes("viper") || id.includes("defend") || id.includes("orbit")) return iconSvg("shield");
+  if (id.includes("speed") || id.includes("thunder") || id.includes("rocket")) return iconSvg("bolt");
+  if (id.includes("jump") || id.includes("pound")) return iconSvg("ball");
+  if (id.includes("fire")) return iconSvg("flame");
+  if (id.includes("teleport") || id.includes("ghost") || id.includes("freeze") || id.includes("ice") || id.includes("decoy") || id.includes("mirror")) return iconSvg("ring");
+  if (id.includes("pass")) return iconSvg("pass");
   return iconSvg("star");
 }
 
@@ -423,6 +436,14 @@ class BasketBotsGame {
   _initCharSelectUI() {
     const tabRoster = document.getElementById("bb-tab-roster");
     const tabCustom = document.getElementById("bb-tab-custom");
+    document.querySelectorAll(".bb-cf-step").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const view = document.getElementById("bb-custom-view");
+        if (view) view.dataset.step = btn.dataset.step;
+        document.querySelectorAll(".bb-cf-step").forEach((x) => x.classList.toggle("active", x === btn));
+        if (this.sound) this.sound.playMenuClick();
+      });
+    });
     const rosterView = document.getElementById("bb-roster-view");
     const customView = document.getElementById("bb-custom-view");
 
@@ -526,7 +547,7 @@ class BasketBotsGame {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "bb-chip" + (this.customBot.headStyle === hs.id ? " active" : "");
-      b.textContent = hs.label;
+      b.innerHTML = `<span class="bb-tile-ico">${headTileSvg(hs.id)}</span><span>${hs.label}</span>`;
       b.addEventListener("click", () => {
         this.sound.playMenuClick();
         this.customBot.headStyle = hs.id;
@@ -543,7 +564,7 @@ class BasketBotsGame {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "bb-chip" + (this.customBot.archetype === key ? " active" : "");
-      b.textContent = arch.label;
+      b.innerHTML = `<span class="bb-tile-ico">${iconSvg(key === "speedster" ? "sprint" : key === "sharpshooter" ? "target" : key === "dunker" ? "ball" : "star")}</span><span>${arch.label}</span>`;
       b.addEventListener("click", () => {
         this.sound.playMenuClick();
         this.customBot.archetype = key;
@@ -562,7 +583,7 @@ class BasketBotsGame {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "bb-chip" + ((this.customBot.powerId || "super_speed") === pw.id ? " active" : "");
-        b.textContent = pw.name;
+        b.innerHTML = `<span class="bb-tile-ico">${iconForPower(pw.id)}</span><span>${pw.name}</span>`;
         b.dataset.power = pw.id;
         b.addEventListener("click", () => {
           this.sound.playMenuClick();
@@ -823,7 +844,7 @@ class BasketBotsGame {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.toneMappingExposure = 0.92;
 
     this._resizeRenderer = () => {
       const vp = this.canvas.parentElement;
@@ -833,6 +854,8 @@ class BasketBotsGame {
       const h = Math.max(200, rect.height || vp.clientHeight);
       this.renderer.setSize(w, h, false);
       this.camera.aspect = w / h;
+      this.camera.fov = h > w * 1.05 ? 76 : 48;
+      if (h > w * 1.05 && this.state === "charselect") this.camera.fov = 50;
       this.camera.updateProjectionMatrix();
       if (this.composer) this.composer.setSize(w, h);
     };
@@ -1134,6 +1157,7 @@ class BasketBotsGame {
   }
 
   _setupMenuScene() {
+    this.sound.startMenuMusic();
     this.state = "menu";
     this.arena.setExteriorVisible(false);
     this.elMenu.classList.remove("hidden");
@@ -1160,6 +1184,7 @@ class BasketBotsGame {
   }
 
   openCharSelect() {
+    this.sound.startMenuMusic();
     this.state = "charselect";
     this.arena.setExteriorVisible(false);
     this.elMenu.classList.add("hidden");
@@ -2249,7 +2274,7 @@ class BasketBotsGame {
       this._tagLayer = layer;
       this._tagEls = new Map();
     }
-    const show = this.state === "intro_cutscene" || this.state === "playing" || this.state === "scored";
+    const show = (this.state === "intro_cutscene" || this.state === "playing" || this.state === "scored") && !(this.powerCineTimer > 0);
     this._tagLayer.style.display = show ? "block" : "none";
     if (!show) return;
     const rect = this.canvas.getBoundingClientRect();
@@ -2309,9 +2334,11 @@ class BasketBotsGame {
       return;
     }
     if (this._tagLayer) this._tagLayer.style.display = "none";
+    const cineTags = this.powerCineTimer > 0;
     for (const b of this.bots) {
-      if (b.nameTagSprite && b.hudVisible !== false) b.nameTagSprite.visible = true;
+      if (b.nameTagSprite && b.hudVisible !== false) b.nameTagSprite.visible = !cineTags;
     }
+    if (cineTags) return;
     const placed = [];
     const tags = [];
     const vFov = (this.camera.fov * Math.PI) / 180;
@@ -2453,7 +2480,7 @@ class BasketBotsGame {
             const sz = this.renderer.getSize(new THREE.Vector2());
             this.composer = new EffectComposer(this.renderer);
             this.composer.addPass(new RenderPass(this.scene, this.camera));
-            this.composer.addPass(new UnrealBloomPass(sz, 0.32, 0.55, 0.82));
+            this.composer.addPass(new UnrealBloomPass(sz, 0.22, 0.5, 0.88));
             this.composer.addPass(new OutputPass());
           } catch (e) {
             this._composerFailed = true;
@@ -2493,8 +2520,15 @@ class BasketBotsGame {
     this.ball._updateShadowTrailAndFire(dt);
 
     if (this.state === "charselect") {
-      this.camera.position.lerp(new THREE.Vector3(1.35, 2.15, 6.4), Math.min(1, dt * 6));
-      this.camLookAt.lerp(new THREE.Vector3(0.85, 1.55, 0), Math.min(1, dt * 6));
+      const portraitCs = window.innerHeight > window.innerWidth * 1.05;
+      if (portraitCs) {
+        // Bot centered horizontally, sitting in the top ~45% of the screen above the bottom sheet.
+        this.camera.position.lerp(new THREE.Vector3(0, 2.3, 7.6), Math.min(1, dt * 6));
+        this.camLookAt.lerp(new THREE.Vector3(0, -0.55, 0), Math.min(1, dt * 6));
+      } else {
+        this.camera.position.lerp(new THREE.Vector3(1.35, 2.15, 6.4), Math.min(1, dt * 6));
+        this.camLookAt.lerp(new THREE.Vector3(0.85, 1.55, 0), Math.min(1, dt * 6));
+      }
     } else {
       this.camera.position.lerp(new THREE.Vector3(0.35, 1.55, 4.6), Math.min(1, dt * 6));
       this.camLookAt.lerp(new THREE.Vector3(0.2, 1.28, 0), Math.min(1, dt * 6));

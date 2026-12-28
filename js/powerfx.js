@@ -214,7 +214,7 @@ export class PowerFx {
     this.time += dt;
     const bot = this.follow;
     this.group.position.set(bot.pos.x, bot.y || 0, bot.pos.z);
-    this.group.scale.setScalar(this.preview ? 1.05 : 1.85);
+    this.group.scale.setScalar(this.preview ? (window.innerHeight > window.innerWidth * 1.05 ? 0.5 : 1.05) : 1.85);
     this.group.visible = true;
     for (const p of this.parts) {
       if (p.kind === "spin") p.mesh.rotation.z += dt * p.speed;

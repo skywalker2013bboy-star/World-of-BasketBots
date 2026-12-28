@@ -77,6 +77,9 @@ export class SoundEngine {
 
   toggleMusic() {
     this.musicMuted = !this.musicMuted;
+    if (this.ctx && this.lofiGain) {
+      this.lofiGain.gain.setTargetAtTime(this.musicMuted || !this.lofiActive ? 0 : 0.55, this.ctx.currentTime, 0.08);
+    }
     if (this.ctx && this.musicGain && this.ambientGain) {
       const t = this.ctx.currentTime;
       this.musicGain.gain.setTargetAtTime(this.musicMuted ? 0 : 0.52, t, 0.04);
@@ -94,7 +97,123 @@ export class SoundEngine {
     }
   }
 
+  // Chill lo-fi menu beat (Web Audio generated). Loops on a lookahead scheduler so it stays seamless.
+  startMenuMusic() {
+    this.unlock();
+    if (!this.ctx) return;
+    if (!this.lofiGain) {
+      this.lofiGain = this.ctx.createGain();
+      this.lofiGain.gain.value = 0;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 2400;
+      this.lofiGain.connect(lp);
+      lp.connect(this.master);
+    }
+    const t0 = this.ctx.currentTime;
+    this.lofiGain.gain.cancelScheduledValues(t0);
+    this.lofiGain.gain.setTargetAtTime(this.musicMuted ? 0 : 0.55, t0, 0.6);
+    this.lofiActive = true;
+    if (this._lofiTimer) return;
+    const bpm = 76;
+    const beat = 60 / bpm;
+    this._lofiStep = 0;
+    this._lofiNext = t0 + 0.08;
+    // ii-V-I-vi style jazzy chords (Fmaj7, Em7, Dm7, Cmaj7) in a low register
+    const chords = [
+      [174.61, 220.0, 261.63, 329.63],
+      [164.81, 196.0, 246.94, 293.66],
+      [146.83, 174.61, 220.0, 261.63],
+      [130.81, 164.81, 196.0, 246.94],
+    ];
+    const bass = [87.31, 82.41, 73.42, 65.41];
+    const scheduleStep = (step, t) => {
+      const bar = Math.floor(step / 8) % 4;
+      const inBar = step % 8;
+      const out = this.lofiGain;
+      if (inBar === 0 || inBar === 5) {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(bass[bar] * (inBar === 5 ? 1.5 : 1), t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + beat * 1.6);
+        o.connect(g); g.connect(out);
+        o.start(t); o.stop(t + beat * 1.7);
+      }
+      if (inBar === 0 || inBar === 6) {
+        chords[bar].forEach((f, i) => {
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = "triangle";
+          o.frequency.value = f;
+          o.detune.value = (i % 2 ? 6 : -6);
+          const st = t + i * 0.018;
+          g.gain.setValueAtTime(0.0001, st);
+          g.gain.exponentialRampToValueAtTime(0.11, st + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0001, st + beat * 1.9);
+          o.connect(g); g.connect(out);
+          o.start(st); o.stop(st + beat * 2);
+        });
+      }
+      // soft kick on beats 1 and 3, rim on 2 and 4 (eighth-note grid: 0,4 and 2,6)
+      if (inBar === 0 || inBar === 4) {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(120, t);
+        o.frequency.exponentialRampToValueAtTime(45, t + 0.18);
+        g.gain.setValueAtTime(0.55, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+        o.connect(g); g.connect(out);
+        o.start(t); o.stop(t + 0.3);
+      }
+      if ((inBar === 2 || inBar === 6) && this._noiseBuf) {
+        const n = this.ctx.createBufferSource();
+        n.buffer = this._noiseBuf;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = "bandpass"; bp.frequency.value = 1800; bp.Q.value = 1.2;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.16, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+        n.connect(bp); bp.connect(g); g.connect(out);
+        n.start(t); n.stop(t + 0.1);
+      }
+      if (this._noiseBuf) {
+        const n = this.ctx.createBufferSource();
+        n.buffer = this._noiseBuf;
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = "highpass"; hp.frequency.value = 6500;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(inBar % 2 ? 0.05 : 0.03, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+        n.connect(hp); hp.connect(g); g.connect(out);
+        n.start(t); n.stop(t + 0.05);
+      }
+    };
+    const eighth = beat / 2;
+    this._lofiTimer = setInterval(() => {
+      if (!this.ctx) return;
+      while (this._lofiNext < this.ctx.currentTime + 0.25) {
+        if (this.lofiActive && this.ctx.state === "running") scheduleStep(this._lofiStep, this._lofiNext);
+        this._lofiStep++;
+        this._lofiNext += eighth;
+      }
+    }, 60);
+  }
+
+  stopMenuMusic(fade = 1.2) {
+    this.lofiActive = false;
+    if (this.ctx && this.lofiGain) {
+      const t = this.ctx.currentTime;
+      this.lofiGain.gain.cancelScheduledValues(t);
+      this.lofiGain.gain.setTargetAtTime(0, t, fade / 3);
+    }
+  }
+
   startMusic() {
+    this.stopMenuMusic(1.4);
     this.unlock();
     if (!this.ctx) return;
 

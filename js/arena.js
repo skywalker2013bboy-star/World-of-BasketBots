@@ -135,6 +135,9 @@ function makeHardwoodTexture() {
   ctx.arc(wx(COURT.HOOP_X), wz(0), COURT.THREE_PT_R * sx, Math.PI * 0.56, Math.PI * 1.44);
   ctx.stroke();
 
+  // Night arena grade: pull the hardwood down to a dim, cool evening tone
+  ctx.fillStyle = "rgba(5, 8, 24, 0.82)";
+  ctx.fillRect(0, 0, c.width, c.height);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
@@ -211,14 +214,14 @@ function makeSkyTexture() {
   grad.addColorStop(0.68, "#0b1f4a");
   grad.addColorStop(0.86, "#16325f");
   grad.addColorStop(1.0, "#1e293b");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 512);
   for (let i = 0; i < 90; i++) {
     const sx = Math.random() * 64;
     const sy = Math.random() * 300;
     ctx.fillStyle = i % 5 === 0 ? "#fde68a" : "#e2e8f0";
     ctx.fillRect(sx, sy, 1.2, 1.2);
   }
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 64, 512);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -427,10 +430,10 @@ export function buildArena(scene, gltfLoader) {
   });
 
   // 1. Lighting: Crisp bright open-air daylight + warm sun key + cool arena fill
-  const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.08);
+  const hemi = new THREE.HemisphereLight(0x93b4e6, 0x1e293b, 0.42);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xfff7e6, 1.65);
+  const keyLight = new THREE.DirectionalLight(0xdbe7ff, 0.62);
   keyLight.position.set(10, 26, 16);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
@@ -455,11 +458,45 @@ export function buildArena(scene, gltfLoader) {
   const courtTex = makeHardwoodTexture();
   const courtMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(COURT.W + 3.2, COURT.D + 2.4),
-    new THREE.MeshStandardMaterial({ map: courtTex, roughness: 0.30, metalness: 0.05 })
+    new THREE.MeshStandardMaterial({ map: courtTex, color: 0x1b2336, roughness: 0.92, metalness: 0.0 })
   );
   courtMesh.rotation.x = -Math.PI / 2;
   courtMesh.receiveShadow = true;
+  courtMesh.name = "courtFloor";
   arenaGroup.add(courtMesh);
+
+  // Night arena: overhead spotlights throwing warm pools onto the dimmed floor
+  const poolCanvas = document.createElement("canvas");
+  poolCanvas.width = 256; poolCanvas.height = 256;
+  const pctx = poolCanvas.getContext("2d");
+  const pg = pctx.createRadialGradient(128, 128, 8, 128, 128, 126);
+  pg.addColorStop(0, "rgba(255, 236, 190, 0.95)");
+  pg.addColorStop(0.45, "rgba(255, 214, 150, 0.55)");
+  pg.addColorStop(0.8, "rgba(255, 200, 130, 0.16)");
+  pg.addColorStop(1, "rgba(255, 200, 130, 0)");
+  pctx.fillStyle = pg;
+  pctx.fillRect(0, 0, 256, 256);
+  const poolTex = new THREE.CanvasTexture(poolCanvas);
+  poolTex.colorSpace = THREE.SRGBColorSpace;
+  const poolGroup = new THREE.Group();
+  poolGroup.name = "spotlightPools";
+  [[-13, 0, 11], [0, 0, 13], [13, 0, 11], [-7, -5, 8], [7, -5, 8], [-16, 6, 7], [16, 6, 7]].forEach(([px, pz, pr]) => {
+    const pool = new THREE.Mesh(
+      new THREE.CircleGeometry(pr, 40),
+      new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending })
+    );
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.set(px, 0.012, pz);
+    poolGroup.add(pool);
+  });
+  arenaGroup.add(poolGroup);
+  [[-12, 0], [0, 0], [12, 0]].forEach(([sx, sz]) => {
+    const spot = new THREE.SpotLight(0xfff1d6, 10, 48, 0.62, 0.55, 1.2);
+    spot.position.set(sx, 22, sz + 2);
+    spot.target.position.set(sx, 0, sz);
+    scene.add(spot);
+    scene.add(spot.target);
+  });
 
   // Full stadium concourse apron floor (NO empty void!)
   const outerFloor = new THREE.Mesh(
@@ -672,7 +709,7 @@ export function buildArena(scene, gltfLoader) {
     const z = -16.2 - t * 2.15;
     const y = 1.62 + t * 1.25;
     for (let x = -26.0; x <= 26.0; x += 1.55) {
-      if (Math.abs(x) < 1.1 || Math.abs(Math.abs(x) - 12.0) < 1.1) continue; // leave stair aisles open
+      if (Math.abs(x + (t % 2) * 0.35) < 2.6 || Math.abs(x) < 2.3 || Math.abs(Math.abs(x) - 12.0) < 1.1) continue; // leave stair aisles open (center aisle behind broadcast desk stays clear)
       if ((Math.abs(Math.round(x * 7 + t * 13)) % 6) === 0) continue;
       crowdEntries.push({
         x: x + (t % 2) * 0.35,
@@ -946,22 +983,48 @@ export function buildArena(scene, gltfLoader) {
     pennants.push({ flag, baseX: px + 1.7, phase: idx * 1.4 });
   });
 
-  // Bright cel-shaded sun with halo and rays, placed in the Beat 1 sky
+  // Late-night moon with soft halo and craters, placed in the Beat 1 sky (replaces the daytime sun)
   const extSun = new THREE.Group();
+  extSun.name = "exteriorMoon";
   extSun.position.set(16, 24, 28);
-  const sunCore = new THREE.Mesh(new THREE.CircleGeometry(4.6, 28), new THREE.MeshBasicMaterial({ color: 0xfff7c2, fog: false }));
-  const sunHalo = new THREE.Mesh(new THREE.CircleGeometry(6.6, 28), new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.55, fog: false }));
-  sunHalo.position.z = -0.2;
-  extSun.add(sunHalo, sunCore);
-  for (let i = 0; i < 10; i++) {
-    const ray = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 4.2), new THREE.MeshBasicMaterial({ color: 0xfef08a, fog: false, side: THREE.DoubleSide }));
-    const a = (i / 10) * Math.PI * 2;
-    ray.position.set(Math.cos(a) * 7.4, Math.sin(a) * 7.4, -0.1);
-    ray.rotation.z = a - Math.PI / 2;
-    extSun.add(ray);
-  }
+  const moonHalo = new THREE.Mesh(new THREE.CircleGeometry(7.2, 32), new THREE.MeshBasicMaterial({ color: 0xbfdbfe, transparent: true, opacity: 0.16, fog: false, depthWrite: false }));
+  moonHalo.position.z = -0.3;
+  const moonHalo2 = new THREE.Mesh(new THREE.CircleGeometry(5.6, 32), new THREE.MeshBasicMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.22, fog: false, depthWrite: false }));
+  moonHalo2.position.z = -0.2;
+  const sunCore = new THREE.Mesh(new THREE.CircleGeometry(4.2, 32), new THREE.MeshBasicMaterial({ color: 0xf1f5f9, fog: false }));
+  extSun.add(moonHalo, moonHalo2, sunCore);
+  [[-1.3, 1.2, 0.9], [1.4, -0.6, 1.2], [0.2, -2.0, 0.6], [1.0, 2.0, 0.55], [-2.2, -1.0, 0.5]].forEach(([cx, cy, cr]) => {
+    const crater = new THREE.Mesh(new THREE.CircleGeometry(cr, 20), new THREE.MeshBasicMaterial({ color: 0xcbd5e1, fog: false }));
+    crater.position.set(cx, cy, 0.05);
+    extSun.add(crater);
+  });
   extSun.lookAt(0, 8, 48);
   exteriorGroup.add(extSun);
+
+  // Lit late-night city skyline rising behind the stadium exterior
+  const extCity = new THREE.Group();
+  extCity.name = "exteriorCitySkyline";
+  for (let i = 0; i < 22; i++) {
+    const w = 4 + (i % 3) * 1.6;
+    const h = 10 + ((i * 5) % 14);
+    const side = i < 11 ? -1 : 1;
+    const x = side * (33 + (i % 11) * 5.2);
+    const z = -8 - (i % 3) * 7;
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 4), new THREE.MeshBasicMaterial({ color: 0x0a1124 }));
+    b.position.set(x, h * 0.5 - 1, z);
+    extCity.add(b);
+    const cols = Math.max(2, Math.floor(w / 1.4));
+    const rows = Math.max(3, Math.floor(h / 2.2));
+    for (let cxi = 0; cxi < cols; cxi++) {
+      for (let ryi = 0; ryi < rows; ryi++) {
+        if ((i * 7 + cxi * 3 + ryi * 5) % 4 === 0) continue;
+        const win = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.8), new THREE.MeshBasicMaterial({ color: (i + ryi) % 3 === 0 ? 0x93c5fd : 0xfde68a, fog: false }));
+        win.position.set(x - w * 0.5 + 0.9 + cxi * 1.3, 1.2 + ryi * 2.0, z + 2.05);
+        extCity.add(win);
+      }
+    }
+  }
+  exteriorGroup.add(extCity);
 
   // Big drifting clouds behind and above the stadium roof
   const extClouds = [];
