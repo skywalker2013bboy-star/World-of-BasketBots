@@ -57,7 +57,34 @@ with sync_playwright() as p:
     # Wait for game boot & dismiss splash quickly for testing
     page.wait_for_function("() => Boolean(window.__BASKETBOTS__)", timeout=20000)
     page.evaluate("() => { const s = document.getElementById('gs-madeby-splash'); if (s) s.classList.add('gsMadeByDone'); }")
-    time.sleep(0.6)
+    page.wait_for_function("() => { const p = document.getElementById('bb-device-picker'); return p && !p.hidden && p.classList.contains('show'); }", timeout=8000)
+    time.sleep(0.45)
+    picker_info = page.evaluate("""() => {
+      const p = document.getElementById('bb-device-picker');
+      const mobile = document.getElementById('bb-device-mobile');
+      const computer = document.getElementById('bb-device-computer');
+      const splash = document.getElementById('gs-madeby-splash');
+      return {
+        visible: !!(p && !p.hidden && p.classList.contains('show')),
+        splashDone: !splash || splash.classList.contains('gsMadeByDone'),
+        mobile: !!(mobile && mobile.offsetWidth),
+        computer: !!(computer && computer.offsetWidth),
+        mobileSvg: !!(mobile && mobile.querySelector('svg')),
+        computerSvg: !!(computer && computer.querySelector('svg')),
+        suggested: [mobile, computer].filter(b => b && b.classList.contains('suggested')).map(b => b.dataset.device),
+        text: p ? p.innerText : '',
+      };
+    }""")
+    page.screenshot(path=os.path.join(SHOTS, "01b_device_picker.png"))
+    page.click("#bb-device-mobile")
+    page.wait_for_function("() => { const p = document.getElementById('bb-device-picker'); return p && (p.hidden || !p.classList.contains('show')); }", timeout=5000)
+    time.sleep(0.45)
+    mobile_choice = page.evaluate("() => ({ device: document.body.dataset.device, saved: localStorage.getItem('bb-device-mode'), toggle: (document.getElementById('bb-device-toggle')||{}).textContent, toggleHidden: !!(document.getElementById('bb-device-toggle')||{}).hidden })")
+    mobile_controls = page.evaluate("""() => {
+      const joy = document.getElementById('bb-joystick');
+      const btns = Array.from(document.querySelectorAll('.bb-act-btn'));
+      return { device: document.body.dataset.device, joy: !!joy, buttons: btns.length };
+    }""")
 
     # 1. Verify Main Menu: arm-extended spinning ball clear of head + 9 ROUND Game Boy buttons + clouds!
     menu_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
@@ -131,6 +158,18 @@ with sync_playwright() as p:
     page.keyboard.up("KeyD")
     play_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
     page.screenshot(path=os.path.join(SHOTS, "03_gameplay.png"))
+    mobile_play_controls = page.evaluate("""() => {
+      const vis = (el) => {
+        if (!el) return false;
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return cs.visibility !== 'hidden' && cs.display !== 'none' && r.width > 8 && r.height > 8;
+      };
+      const left = document.querySelector('.gsgp-slot-left');
+      const right = document.querySelector('.gsgp-slot-right');
+      const pills = Array.from(document.querySelectorAll('.bb-pill-btn')).map(b => ({ t: b.textContent.trim(), vis: vis(b) }));
+      return { left: vis(left), right: vis(right), buttons: document.querySelectorAll('.bb-act-btn').length, pills };
+    }""")
     crowd_a = page.evaluate("() => window.__BASKETBOTS__.getState().crowdMetrics")
     time.sleep(0.45)
     crowd_b = page.evaluate("() => window.__BASKETBOTS__.getState().crowdMetrics")
@@ -226,6 +265,70 @@ with sync_playwright() as p:
     win_state = page.evaluate("() => window.__BASKETBOTS__.getState()")
     page.screenshot(path=os.path.join(SHOTS, "05_win_cutscene.png"))
 
+    # Computer path: picker again, hide touch controls, keyboard still plays.
+    comp = page
+    comp_console, comp_page, comp_failed = [], [], []
+    comp.on("console", lambda msg: comp_console.append(msg.text) if msg.type == "error" else None)
+    comp.on("pageerror", lambda err: comp_page.append(str(err)))
+    comp.on("requestfailed", lambda req: comp_failed.append(f"{req.url} ({req.failure})"))
+    comp.add_init_script("""
+      window.__speechCalls = 0;
+      const bump = () => { window.__speechCalls = (window.__speechCalls || 0) + 1; };
+      try { if (window.speechSynthesis) window.speechSynthesis.speak = function() { bump(); }; } catch (e) {}
+    """)
+    comp.goto(TARGET_URL, wait_until="domcontentloaded", timeout=30000)
+    comp.wait_for_function("() => Boolean(window.__BASKETBOTS__)", timeout=20000)
+    comp.evaluate("() => { const s = document.getElementById('gs-madeby-splash'); if (s) s.classList.add('gsMadeByDone'); }")
+    comp.wait_for_function("() => { const p = document.getElementById('bb-device-picker'); return p && !p.hidden && p.classList.contains('show'); }", timeout=8000)
+    time.sleep(0.4)
+    comp_picker = comp.evaluate("""() => {
+      const saved = localStorage.getItem('bb-device-mode');
+      const suggested = Array.from(document.querySelectorAll('.bb-device-opt.suggested')).map(b => b.dataset.device);
+      return { saved, suggested, visible: true };
+    }""")
+    comp.click("#bb-device-computer")
+    time.sleep(0.55)
+    comp_menu = comp.evaluate("""() => ({
+      device: document.body.dataset.device,
+      saved: localStorage.getItem('bb-device-mode'),
+      toggle: (document.getElementById('bb-device-toggle')||{}).textContent || '',
+      toggleHidden: !!(document.getElementById('bb-device-toggle')||{}).hidden,
+      legend: !!(document.getElementById('bb-key-legend') && document.getElementById('bb-key-legend').classList.contains('show')),
+      legendText: (document.getElementById('bb-key-legend')||{}).innerText || '',
+      menu: window.__BASKETBOTS__.getState().state,
+    })""")
+    comp.click("#bb-play-btn")
+    time.sleep(0.4)
+    comp.click("#bb-tipoff-btn")
+    time.sleep(0.35)
+    comp.click("#bb-skip-cutscene-btn")
+    time.sleep(0.6)
+    comp_controls = comp.evaluate("""() => {
+      const vis = (el) => {
+        if (!el) return false;
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) !== 0 && r.width > 8 && r.height > 8;
+      };
+      return {
+        state: window.__BASKETBOTS__.getState().state,
+        device: document.body.dataset.device,
+        left: vis(document.querySelector('.gsgp-slot-left')),
+        right: vis(document.querySelector('.gsgp-slot-right')),
+        joy: vis(document.getElementById('bb-joystick')),
+        pills: Array.from(document.querySelectorAll('.bb-pill-btn')).map(b => ({ t: b.textContent.trim(), vis: vis(b) })),
+        legend: !!(document.getElementById('bb-key-legend') && document.getElementById('bb-key-legend').classList.contains('show')),
+      };
+    }""")
+    before_pos = comp.evaluate("() => window.__BASKETBOTS__.getBotPositions().find(b => b.id === 'blue_0')")
+    comp.keyboard.down("KeyD")
+    time.sleep(0.8)
+    comp.keyboard.up("KeyD")
+    after_pos = comp.evaluate("() => window.__BASKETBOTS__.getBotPositions().find(b => b.id === 'blue_0')")
+    comp.screenshot(path=os.path.join(SHOTS, "03b_computer_gameplay.png"))
+    comp_text = comp.evaluate("() => document.body.innerText")
+    comp.close()
+
     browser.close()
 
 if server:
@@ -318,4 +421,23 @@ assert power_key.get("powerEffectTimer", 0) > 0 and power_key.get("powerFxActive
 assert power_btn.get("powerEffectTimer", 0) > 0 and power_btn.get("powerFxActive"), f"POWER button did not activate power: {power_btn.get('powerEffectTimer')} {power_btn.get('powerFxActive')}"
 assert speech_calls == 0, f"speechSynthesis was called {speech_calls} times"
 assert stamina_bar and stamina_bar.get("visible"), f"Stamina bar missing: {stamina_bar}"
+assert picker_info.get("visible") and picker_info.get("splashDone"), f"Device picker missing after splash: {picker_info}"
+assert picker_info.get("mobile") and picker_info.get("computer"), f"Device options missing: {picker_info}"
+assert picker_info.get("mobileSvg") and picker_info.get("computerSvg"), f"Device icons missing: {picker_info}"
+assert "MOBILE" in picker_info.get("text", "") and "COMPUTER" in picker_info.get("text", ""), f"Device picker text: {picker_info}"
+assert mobile_choice.get("device") == "mobile" and mobile_choice.get("saved") == "mobile", f"Mobile choice not saved: {mobile_choice}"
+assert mobile_play_controls.get("left") and mobile_play_controls.get("right"), f"MOBILE touch controls hidden: {mobile_play_controls}"
+assert comp_picker.get("saved") == "mobile" and "mobile" in (comp_picker.get("suggested") or []), f"Saved mobile choice not highlighted on relaunch: {comp_picker}"
+assert comp_menu.get("device") == "computer" and comp_menu.get("saved") == "computer", f"Computer choice not saved: {comp_menu}"
+assert comp_menu.get("legend"), f"Computer key legend missing on menu: {comp_menu}"
+assert comp_controls.get("state") == "playing", f"Computer path did not reach play: {comp_controls}"
+assert not comp_controls.get("left") and not comp_controls.get("right") and not comp_controls.get("joy"), f"Computer still shows touch controls: {comp_controls}"
+assert comp_controls.get("pills") and all(p.get("vis") for p in comp_controls["pills"]), f"Computer pills not clickable/visible: {comp_controls}"
+comp_moved = ((after_pos["x"] - before_pos["x"]) ** 2 + (after_pos["z"] - before_pos["z"]) ** 2) ** 0.5
+assert comp_moved >= 0.6, f"Keyboard did not move player in computer mode: {before_pos} -> {after_pos}"
+assert len(comp_console) == 0 and len(comp_page) == 0 and len(comp_failed) == 0, f"Computer path errors: {comp_console} {comp_page} {comp_failed}"
+emoji_hits_comp = EMOJI_RE.findall(comp_text or "")
+assert len(emoji_hits_comp) == 0, f"Emojis in computer path: {emoji_hits_comp}"
 print("ALL 23-ITEM QA ASSERTIONS PASSED!")
+
+

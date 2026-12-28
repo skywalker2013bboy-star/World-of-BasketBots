@@ -1107,6 +1107,102 @@
     .bb-act-ico svg, .bb-roster-swatch svg, .bb-buff-icon svg { width: 26px; height: 26px; display: block; }
     .bb-roster-wheel .bb-roster-name { font-size: 11px; font-weight: 800; letter-spacing: 0.02em; line-height: 1.1; text-align: center; }
 
+
+    /* Device choice: MOBILE or COMPUTER */
+    #bb-device-picker {
+      position: fixed; inset: 0; z-index: 2147483000;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(6, 12, 24, 0.72);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.38s ease;
+    }
+    #bb-device-picker.show { opacity: 1; pointer-events: auto; }
+    #bb-device-picker[hidden] { display: none !important; }
+    .bb-device-card {
+      width: min(720px, 92vw);
+      padding: 28px 26px 24px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, #f8fbff 0%, #e7eef8 100%);
+      border: 4px solid #0b1220;
+      box-shadow: 0 10px 0 #0b1220, 0 24px 48px rgba(0,0,0,0.35);
+      text-align: center;
+      transform: translateY(16px) scale(0.98);
+      transition: transform 0.38s ease;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    #bb-device-picker.show .bb-device-card { transform: translateY(0) scale(1); }
+    .bb-device-kicker {
+      display: inline-block; margin-bottom: 8px;
+      padding: 4px 12px; border-radius: 999px;
+      background: #0b1220; color: #fde047;
+      font-size: 12px; font-weight: 800; letter-spacing: 0.16em;
+    }
+    .bb-device-card h2 {
+      margin: 0 0 18px; color: #0b1220;
+      font-size: clamp(26px, 4.4vw, 42px); font-weight: 900; letter-spacing: 0.04em;
+    }
+    .bb-device-options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .bb-device-opt {
+      appearance: none; cursor: pointer;
+      min-height: 168px; padding: 18px 12px 16px;
+      border-radius: 22px; border: 4px solid #0b1220;
+      background: #ffffff; color: #0b1220;
+      box-shadow: 0 6px 0 #0b1220;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      font-weight: 900; letter-spacing: 0.06em;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .bb-device-opt:hover { transform: translateY(-2px); }
+    .bb-device-opt:active { transform: translateY(3px); box-shadow: 0 2px 0 #0b1220; }
+    .bb-device-opt svg { width: 72px; height: 72px; }
+    .bb-device-opt .bb-device-name { font-size: 22px; }
+    .bb-device-opt .bb-device-sub { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: #334155; }
+    .bb-device-opt.suggested {
+      background: #fef08a;
+      outline: 4px solid #f59e0b;
+      outline-offset: 3px;
+    }
+    .bb-device-opt .bb-device-saved {
+      display: none; font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+      background: #0b1220; color: #fde047; border-radius: 999px; padding: 2px 8px;
+    }
+    .bb-device-opt.suggested .bb-device-saved { display: inline-block; }
+    #bb-device-toggle {
+      position: fixed; left: 12px; top: 12px; z-index: 12;
+      border: 2px solid rgba(255,255,255,0.8);
+      background: rgba(9, 13, 22, 0.62);
+      color: #fff; font-weight: 800; letter-spacing: 0.06em;
+      border-radius: 999px; padding: 7px 12px; font-size: 12px;
+      cursor: pointer;
+    }
+    #bb-device-toggle[hidden] { display: none !important; }
+    #bb-key-legend {
+      position: fixed; left: 12px; bottom: 14px; z-index: 8;
+      display: none;
+      background: rgba(9, 13, 22, 0.72);
+      color: #f8fafc;
+      border: 2px solid rgba(255,255,255,0.55);
+      border-radius: 14px;
+      padding: 8px 10px;
+      font: 700 11px/1.45 "Segoe UI", system-ui, sans-serif;
+      letter-spacing: 0.03em;
+      pointer-events: none;
+      max-width: 280px;
+    }
+    #bb-key-legend b { color: #fde047; }
+    body.bb-device-computer #bb-key-legend.show { display: block; }
+    body.bb-device-computer.bb-playing .gsgp-slot-left,
+    body.bb-device-computer.bb-playing .gsgp-slot-right {
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    @media (max-width: 640px) {
+      .bb-device-options { grid-template-columns: 1fr; }
+      .bb-device-opt { min-height: 120px; flex-direction: row; justify-content: flex-start; padding-left: 22px; gap: 16px; }
+      .bb-device-opt svg { width: 56px; height: 56px; }
+    }
+
   </style>
 <style id="gs-madeby-splash-style">
 #gs-madeby-splash{position:fixed;inset:0;z-index:2147483647;background:#000;display:flex;align-items:center;justify-content:center;opacity:1}
@@ -1149,6 +1245,51 @@ function frame(now){
 render();requestAnimationFrame(frame);
 setTimeout(done,20000);
 })();</script>
+
+  
+<div id="bb-device-picker" hidden aria-hidden="true">
+  <div class="bb-device-card" role="dialog" aria-modal="true" aria-labelledby="bb-device-title">
+    <div class="bb-device-kicker">CHOOSE YOUR DEVICE</div>
+    <h2 id="bb-device-title">MOBILE OR COMPUTER</h2>
+    <div class="bb-device-options">
+      <button id="bb-device-mobile" class="bb-device-opt" type="button" data-device="mobile">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="18" y="4" width="28" height="56" rx="6" fill="#0b1220"/>
+          <rect x="22" y="10" width="20" height="38" rx="2" fill="#7dd3fc"/>
+          <circle cx="32" cy="54" r="2.4" fill="#f8fafc"/>
+          <rect x="27" y="6.5" width="10" height="2" rx="1" fill="#94a3b8"/>
+        </svg>
+        <span class="bb-device-name">MOBILE</span>
+        <span class="bb-device-sub">Touch joystick and buttons</span>
+        <span class="bb-device-saved">SAVED</span>
+      </button>
+      <button id="bb-device-computer" class="bb-device-opt" type="button" data-device="computer">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="34" rx="4" fill="#0b1220"/>
+          <rect x="10" y="10" width="44" height="26" rx="2" fill="#7dd3fc"/>
+          <rect x="26" y="40" width="12" height="6" fill="#0b1220"/>
+          <rect x="18" y="46" width="28" height="4" rx="1" fill="#0b1220"/>
+          <rect x="8" y="52" width="48" height="8" rx="2" fill="#0b1220"/>
+          <rect x="12" y="54" width="6" height="4" rx="1" fill="#fde047"/>
+          <rect x="20" y="54" width="6" height="4" rx="1" fill="#f8fafc"/>
+          <rect x="28" y="54" width="6" height="4" rx="1" fill="#f8fafc"/>
+          <rect x="36" y="54" width="6" height="4" rx="1" fill="#f8fafc"/>
+          <rect x="44" y="54" width="8" height="4" rx="1" fill="#fde047"/>
+        </svg>
+        <span class="bb-device-name">COMPUTER</span>
+        <span class="bb-device-sub">Keyboard controls</span>
+        <span class="bb-device-saved">SAVED</span>
+      </button>
+    </div>
+  </div>
+</div>
+<button id="bb-device-toggle" type="button" hidden>DEVICE: MOBILE</button>
+<div id="bb-key-legend" aria-hidden="true">
+  <div><b>MOVE</b> WASD / ARROWS</div>
+  <div><b>SHOOT</b> J / SPACE &nbsp; <b>PASS</b> K</div>
+  <div><b>DRIBBLE COMBO</b> L &nbsp; <b>SPRINT</b> SHIFT</div>
+  <div><b>DEFEND</b> I &nbsp; <b>POWER</b> E</div>
+</div>
 
   <div id="bb-host"></div>
 
@@ -1336,5 +1477,106 @@ setTimeout(done,20000);
     })();
   </script>
   <script type="module" src="./js/game.js"></script>
+
+<script id="bb-device-choice">
+(function () {
+  var KEY = "bb-device-mode";
+  var picker = document.getElementById("bb-device-picker");
+  var toggle = document.getElementById("bb-device-toggle");
+  var legend = document.getElementById("bb-key-legend");
+  var splash = document.getElementById("gs-madeby-splash");
+  var chosen = null;
+  function saved() {
+    try {
+      var v = localStorage.getItem(KEY);
+      return (v === "mobile" || v === "computer") ? v : null;
+    } catch (e) { return null; }
+  }
+  function likely() {
+    var s = saved();
+    if (s) return s;
+    var touch = (navigator.maxTouchPoints || 0) > 0 || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    return touch ? "mobile" : "computer";
+  }
+  function apply(mode) {
+    chosen = mode;
+    document.body.classList.toggle("bb-device-mobile", mode === "mobile");
+    document.body.classList.toggle("bb-device-computer", mode === "computer");
+    document.body.dataset.device = mode;
+    if (toggle) toggle.textContent = "DEVICE: " + mode.toUpperCase();
+    updateChrome();
+  }
+  function menuVisible() {
+    var menu = document.getElementById("bb-menu");
+    return !!(menu && !menu.classList.contains("hidden") && menu.offsetParent !== null);
+  }
+  function updateChrome() {
+    var pickerOpen = picker && !picker.hidden && picker.classList.contains("show");
+    if (toggle) toggle.hidden = !(chosen && !pickerOpen && menuVisible());
+    if (legend) {
+      var playing = document.body.classList.contains("bb-playing");
+      var show = chosen === "computer" && !pickerOpen && (menuVisible() || playing);
+      legend.classList.toggle("show", !!show);
+    }
+  }
+  function highlight() {
+    var pick = likely();
+    var stored = saved();
+    ["mobile", "computer"].forEach(function (mode) {
+      var btn = document.getElementById("bb-device-" + mode);
+      if (!btn) return;
+      btn.classList.toggle("suggested", mode === pick);
+      var tag = btn.querySelector(".bb-device-saved");
+      if (tag) tag.textContent = stored ? "SAVED" : "SUGGESTED";
+    });
+  }
+  function showPicker() {
+    if (!picker) return;
+    highlight();
+    picker.hidden = false;
+    picker.setAttribute("aria-hidden", "false");
+    picker.classList.add("show");
+    updateChrome();
+  }
+  function hidePicker() {
+    if (!picker) return;
+    picker.classList.remove("show");
+    picker.setAttribute("aria-hidden", "true");
+    setTimeout(function () {
+      if (!picker.classList.contains("show")) picker.hidden = true;
+      updateChrome();
+    }, 400);
+  }
+  function choose(mode) {
+    apply(mode);
+    try { localStorage.setItem(KEY, mode); } catch (e) {}
+    hidePicker();
+  }
+  document.getElementById("bb-device-mobile").addEventListener("click", function () { choose("mobile"); });
+  document.getElementById("bb-device-computer").addEventListener("click", function () { choose("computer"); });
+  if (toggle) toggle.addEventListener("click", function () { showPicker(); });
+
+  function splashDone() {
+    return !splash || splash.classList.contains("gsMadeByDone");
+  }
+  var shown = false;
+  function maybeShow() {
+    if (shown || !splashDone()) return;
+    shown = true;
+    showPicker();
+  }
+  if (splash) {
+    new MutationObserver(maybeShow).observe(splash, { attributes: true, attributeFilter: ["class"] });
+  }
+  maybeShow();
+  setInterval(updateChrome, 250);
+  window.__BB_DEVICE__ = {
+    get: function () { return chosen; },
+    saved: saved,
+    show: showPicker
+  };
+})();
+</script>
+
 </body>
 </html>
